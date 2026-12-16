@@ -21,6 +21,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS events (
      id INTEGER PRIMARY KEY AUTOINCREMENT, device_id TEXT, ts INTEGER NOT NULL, type TEXT NOT NULL, detail TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_events_device ON events(device_id, id DESC)`,
+  `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT, updated_at INTEGER NOT NULL)`,
 ];
 
 async function ensureSchema(env) {
@@ -98,7 +99,16 @@ async function logEvent(env, deviceId, type, detail) {
       .bind(deviceId, deviceId).run();
   }
 }
-const policyOf = (d) => ({
+// Admin message shown inside the app. Stored in settings as JSON: { id, text }.
+async function getAppMessage(env) {
+  try {
+    const row = await env.DB.prepare("SELECT value FROM settings WHERE key='app_message'").first();
+    if (!row || !row.value) return null;
+    const m = JSON.parse(row.value);
+    return m && m.text ? { id: Number(m.id) || 0, text: String(m.text) } : null;
+  } catch { return null; }
+}
+const policyOf = async (d, env) => ({
   status: d.status,
   can_start: !!d.can_start,
   can_import: !!d.can_import,
@@ -106,6 +116,7 @@ const policyOf = (d) => ({
   offline_hours: d.offline_hours,
   heartbeat_sec: HEARTBEAT_SEC,
   server_time: now(),
+  message: await getAppMessage(env),
 });
 
 // ------------------------------------------------------------------ device API
@@ -133,7 +144,7 @@ async function activate(req, env) {
     await env.DB.prepare('UPDATE devices SET token_hash=?, model=?, app_version=?, os=?, last_seen=? WHERE id=?')
       .bind(tokenHash, model, app, os, ts, existing.id).run();
     await logEvent(env, existing.id, 'reactivated_on_device', null);
-    return json({ device_id: existing.id, token, policy: policyOf(existing) });
+    return json({ device_id: existing.id, token, policy: await policyOf(existing, env) });
   }
 
   const used = await env.DB.prepare(
@@ -151,7 +162,7 @@ async function activate(req, env) {
     c.can_import, c.can_export, c.offline_hours, ts, ts).run();
   await logEvent(env, id, 'activated', code);
   const dev = await env.DB.prepare('SELECT * FROM devices WHERE id=?').bind(id).first();
-  return json({ device_id: id, token, policy: policyOf(dev) });
+  return json({ device_id: id, token, policy: await policyOf(dev, env) });
 }
 
 async function validate(req, env) {
@@ -162,7 +173,7 @@ async function validate(req, env) {
   await env.DB.prepare('UPDATE devices SET last_seen=?, last_validate=?, app_version=COALESCE(?, app_version), state=COALESCE(?, state) WHERE id=?')
     .bind(ts, ts, str(b.app, 20), str(b.state, 16), dev.id).run();
   if (dev.status !== 'active' || !dev.can_start) await logEvent(env, dev.id, 'validate_denied', dev.status);
-  return json({ ok: dev.status === 'active' && !!dev.can_start, policy: policyOf(dev) });
+  return json({ ok: dev.status === 'active' && !!dev.can_start, policy: await policyOf(dev, env) });
 }
 
 async function heartbeat(req, env) {
@@ -174,7 +185,7 @@ async function heartbeat(req, env) {
        calls_today=?, answered_today=?, campaigns=? WHERE id=?`
   ).bind(now(), str(b.app, 20), str(b.state, 16) || 'idle', int(b.called, 0, 1e7, 0), int(b.total, 0, 1e7, 0),
     int(b.calls_today, 0, 1e7, 0), int(b.answered_today, 0, 1e7, 0), int(b.campaigns, 0, 1e5, 0), dev.id).run();
-  return json({ ok: true, policy: policyOf(dev) });
+  return json({ ok: true, policy: await policyOf(dev, env) });
 }
 
 const EVENT_TYPES = ['campaign_start', 'campaign_end', 'app_open'];
@@ -195,7 +206,23 @@ async function adminOverview(env) {
        state, called, total, calls_today, answered_today, campaigns, last_seen, last_validate, last_campaign, created_at
      FROM devices ORDER BY COALESCE(last_seen, created_at) DESC`).all()).results;
   const codes = (await env.DB.prepare('SELECT * FROM codes ORDER BY created_at DESC LIMIT 300').all()).results;
-  return json({ devices, codes, heartbeat_sec: HEARTBEAT_SEC, server_time: now() });
+  return json({ devices, codes, message: await getAppMessage(env), heartbeat_sec: HEARTBEAT_SEC, server_time: now() });
+}
+
+async function adminSetMessage(req, env) {
+  const b = await readJson(req);
+  const text = str(typeof b.text === 'string' ? b.text.trim() : '', 500);
+  if (!text) {
+    await env.DB.prepare("DELETE FROM settings WHERE key='app_message'").run();
+    await logEvent(env, null, 'message_cleared', 'by admin');
+    return json({ ok: true, message: null });
+  }
+  const msg = { id: now(), text };
+  await env.DB.prepare(
+    "INSERT INTO settings (key, value, updated_at) VALUES ('app_message', ?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at"
+  ).bind(JSON.stringify(msg), msg.id).run();
+  await logEvent(env, null, 'message_sent', text);
+  return json({ ok: true, message: msg });
 }
 
 async function adminCreateCodes(req, env) {
@@ -291,6 +318,7 @@ export default {
           if (path === '/api/admin/codes') return await adminCreateCodes(req, env);
           if (path === '/api/admin/codes/revoke') return await adminCodeAction(req, env, 'revoke');
           if (path === '/api/admin/codes/delete') return await adminCodeAction(req, env, 'delete');
+          if (path === '/api/admin/message') return await adminSetMessage(req, env);
           if (path === '/api/admin/devices/update') return await adminUpdateDevice(req, env);
           if (path === '/api/admin/devices/delete') return await adminDeleteDevice(req, env);
         }
@@ -316,7 +344,7 @@ section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:
 h2{font-size:16px;margin:0 0 10px}button,input,select{font:inherit}
 button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;min-height:40px}
 button.p{background:var(--indigo);color:#fff;border-color:var(--indigo)}button.d{color:var(--bad);border-color:#efc6cc}
-button.s{background:var(--soft)}input,select{border:1px solid #cfcde0;border-radius:12px;padding:8px 10px;min-height:40px;background:#fff}
+button.s{background:var(--soft)}textarea{border:1px solid #cfcde0;border-radius:12px;padding:8px 10px;font:inherit;width:100%;background:#fff;resize:vertical}input,select{border:1px solid #cfcde0;border-radius:12px;padding:8px 10px;min-height:40px;background:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1;min-width:140px}
 .card{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
 .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
@@ -339,6 +367,11 @@ button.s{background:var(--soft)}input,select{border:1px solid #cfcde0;border-rad
 <label class="chk"><input id="c-imp" type="checkbox" checked>استيراد أرقام</label><label class="chk"><input id="c-exh" type="checkbox" checked>تصدير ومشاركة</label>
 <button id="mk" class="p">إصدار</button></div><div id="newcodes" style="margin-top:10px"></div>
 <h2 style="margin-top:14px">الأكواد</h2><div id="codes"></div></section>
+<section><h2>رسالة تظهر في التطبيق</h2>
+<p class="muted">اكتب رسالة تظهر لكل الأجهزة المفعّلة داخل التطبيق نفسه (تظهر خلال 5 دقائق كحد أقصى، أو فورًا عند فتح التطبيق أو بدء حملة).</p>
+<textarea id="m-text" rows="3" maxlength="500" placeholder="اكتب الرسالة هنا..."></textarea>
+<div class="row" style="margin-top:8px"><button id="m-send" class="p">إرسال الرسالة</button><button id="m-clear" class="s">مسح الرسالة الحالية</button></div>
+<div id="m-cur" class="muted" style="margin-top:8px"></div></section>
 <section><h2>الأجهزة <span id="cnt" class="muted"></span></h2><div id="devs"></div></section>
 <section><h2>آخر النشاط</h2><div id="allev"></div></section>
 </div></main>
@@ -351,13 +384,14 @@ function api(path,method,body){return fetch(path,{method:method||'GET',headers:{
 function ago(ts){if(!ts)return 'لم يظهر بعد';var s=Math.max(0,Math.round((Date.now()-ts)/1000));if(s<60)return 'الآن';if(s<3600)return 'منذ '+Math.round(s/60)+' د';if(s<86400)return 'منذ '+Math.round(s/3600)+' س';return 'منذ '+Math.round(s/86400)+' يوم'}
 var OFF={0:'إنترنت مطلوب',24:'24 ساعة',72:'3 أيام',168:'أسبوع',9999:'بدون حد'};
 var STATE={idle:'جاهز',running:'يتصل الآن',paused:'متوقف مؤقتا',waiting:'ينتظر وقت العمل'};
-var EV={activated:'تفعيل الجهاز',activate_denied:'محاولة تفعيل مرفوضة',reactivated_on_device:'إعادة تفعيل على الجهاز',validate_denied:'تحقق مرفوض',suspended:'إيقاف الجهاز',reactivated:'إعادة تفعيل من الأدمن',settings_changed:'تغيير إعدادات',campaign_start:'بدء حملة',campaign_end:'انتهاء حملة',app_open:'فتح التطبيق'};
+var EV={activated:'تفعيل الجهاز',activate_denied:'محاولة تفعيل مرفوضة',reactivated_on_device:'إعادة تفعيل على الجهاز',validate_denied:'تحقق مرفوض',suspended:'إيقاف الجهاز',reactivated:'إعادة تفعيل من الأدمن',settings_changed:'تغيير إعدادات',campaign_start:'بدء حملة',campaign_end:'انتهاء حملة',app_open:'فتح التطبيق',message_sent:'إرسال رسالة للتطبيق',message_cleared:'مسح رسالة التطبيق'};
 function login(){TOKEN=$('tok').value.trim();if(!TOKEN)return;api('/api/admin/overview').then(function(d){localStorage.setItem('o2admin',TOKEN);show(true);render(d)}).catch(function(){$('lerr').textContent='الرمز غير صحيح'})}
 function logout(){localStorage.removeItem('o2admin');TOKEN='';show(false)}
 function show(on){$('login').classList.toggle('hide',on);$('app').classList.toggle('hide',!on);$('out').classList.toggle('hide',!on);$('refresh').classList.toggle('hide',!on)}
 function load(){return api('/api/admin/overview').then(render).then(loadEvents)}
 function upd(id,patch){patch.id=id;return api('/api/admin/devices/update','POST',patch).then(load)}
-function render(d){HB=d.heartbeat_sec||300;var devs=$('devs');devs.textContent='';$('cnt').textContent='('+d.devices.length+')';
+function renderMsg(m){var box=$('m-cur');box.textContent='';if(m&&m.text){box.appendChild(h('div',{},[h('b',{text:'الرسالة الحالية: '}),m.text]));box.appendChild(h('div',{class:'muted',text:'أُرسلت '+ago(m.id)}))}else box.textContent='لا توجد رسالة حالية'}
+function render(d){HB=d.heartbeat_sec||300;renderMsg(d.message);var devs=$('devs');devs.textContent='';$('cnt').textContent='('+d.devices.length+')';
 d.devices.forEach(function(v){var online=v.last_seen&&(d.server_time-v.last_seen)<HB*2.5*1000;var sus=v.status!=='active';
 var card=h('div',{class:'card'});
 card.appendChild(h('div',{class:'row'},[h('span',{class:'dot'+(online?' on':'')}),h('b',{class:'grow',text:v.name||'جهاز'}),h('span',{class:'badge '+(sus?'b-bad':'b-ok'),text:sus?'موقوف':'مفعّل'}),h('span',{class:'badge b-mute',text:online?'متصل':'غير متصل'})]));
@@ -382,6 +416,8 @@ function evLine(e,names){return h('div',{class:'ev'},[h('b',{text:(EV[e.type]||e
 function showEvents(id,card){var old=card.querySelector('.evbox');if(old){old.remove();return}var box=h('div',{class:'evbox'});card.appendChild(box);api('/api/admin/events?device='+encodeURIComponent(id)+'&limit=40').then(function(d){d.events.forEach(function(e){box.appendChild(evLine(e))});if(!d.events.length)box.textContent='لا يوجد نشاط'})}
 function loadEvents(){return api('/api/admin/events?limit=25').then(function(d){var box=$('allev');box.textContent='';d.events.forEach(function(e){box.appendChild(evLine(e,{}))});if(!d.events.length)box.textContent='لا يوجد نشاط'})}
 $('mk').addEventListener('click',function(){api('/api/admin/codes','POST',{label:$('c-label').value,max_uses:Number($('c-uses').value),count:Number($('c-count').value),offline_hours:Number($('c-off').value),expires_days:Number($('c-exp').value),can_import:$('c-imp').checked,can_export:$('c-exh').checked}).then(function(r){var box=$('newcodes');box.textContent='';(r.codes||[]).forEach(function(c){box.appendChild(h('div',{class:'row'},[h('span',{class:'code',text:c}),h('button',{text:'نسخ',onclick:function(){navigator.clipboard&&navigator.clipboard.writeText(c)}})]))});load()})});
+$('m-send').addEventListener('click',function(){var t=$('m-text').value.trim();if(!t)return;api('/api/admin/message','POST',{text:t}).then(function(){$('m-text').value='';load()})});
+$('m-clear').addEventListener('click',function(){if(confirm('مسح الرسالة من التطبيق؟'))api('/api/admin/message','POST',{text:''}).then(load)});
 $('go').addEventListener('click',login);$('tok').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
 $('out').addEventListener('click',logout);$('refresh').addEventListener('click',load);
 if(TOKEN){api('/api/admin/overview').then(function(d){show(true);render(d);loadEvents()}).catch(function(){})}
