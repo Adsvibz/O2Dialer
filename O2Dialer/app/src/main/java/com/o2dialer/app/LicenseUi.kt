@@ -1,5 +1,8 @@
 package com.o2dialer.app
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,13 +20,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 /** Asks for the admin-issued activation code. Shown when a campaign is started on a device that is not activated. */
 @Composable
@@ -73,16 +79,49 @@ fun ActivationDialog(act: MainActivity) {
     }
 }
 
-/** Admin message from the dashboard, shown on the main screens until dismissed or replaced. */
+/** Opens a message button link, refusing anything that is not a web address. */
+private fun openLink(ctx: Context, url: String) {
+    val safe = if (url.startsWith("http://") || url.startsWith("https://")) url else "https://$url"
+    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safe))) }
+}
+
+/** Longest wait a banner schedules for hiding itself; anything longer waits for the next heartbeat instead. */
+private const val MAX_HIDE_WAIT_MS = 30L * 24 * 3600 * 1000
+
+/**
+ * Admin message from the dashboard, shown on the main screens until dismissed or replaced.
+ * Tone picks the colour, a button label and url add a button, show seconds hide it after that long, and a start
+ * and end gate when it appears. All of it is optional: a plain id and text behaves exactly as before.
+ */
 @Composable
 fun AdminMessageBanner() {
     if (!License.enabled) return
     val notice = License.visibleMessage
     if (notice.isEmpty()) return
-    Banner(
-        Tk.INFO, T("Message from the administration", "رسالة من الإدارة"), notice,
-        actionText = T("Dismiss", "إخفاء")
-    ) { License.dismissMessage() }
+    val ctx = LocalContext.current
+    var expired by remember(notice) { mutableStateOf(false) }
+    val left = License.messageRemainingMs()
+    LaunchedEffect(notice, left) {
+        expired = false
+        if (left in 1..MAX_HIDE_WAIT_MS) { delay(left); expired = true }
+    }
+    if (expired) return
+    val kind = when (License.msgTone) {
+        "alert", "error", "danger" -> Tk.ERROR
+        "warn", "warning", "strong" -> Tk.WARN
+        "success" -> Tk.SUCCESS
+        else -> Tk.INFO
+    }
+    val title = T("Message from the administration", "رسالة من الإدارة")
+    val dismiss = T("Dismiss", "إخفاء")
+    val url = License.msgButtonUrl
+    if (url.isEmpty()) {
+        Banner(kind, title, notice, actionText = dismiss) { License.dismissMessage() }
+    } else {
+        val label = License.msgButtonLabel.ifBlank { T("Open", "فتح") }
+        Banner(kind, title, notice, actionText = label, onAction = { openLink(ctx, url) },
+            secondaryText = dismiss, onSecondary = { License.dismissMessage() })
+    }
 }
 
 /** Warning shown on the Live and campaign screens when licensing blocks campaigns, plus admin messages. */
