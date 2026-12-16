@@ -176,12 +176,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        License.stopMessagePoll()       // backgrounded: no polling at all
         Store.flush()
     }
 
     override fun onResume() {
         super.onResume()
         Store.permTick = Store.permTick + 1
+        License.startMessagePoll()      // foreground: ask for a message every ten seconds
         if (Store.welcomed) AppUpdates.check(this)
     }
 
