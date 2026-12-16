@@ -34,6 +34,15 @@ internal object UpdateInstaller {
     var allowLegacyInstaller by mutableStateOf(false); private set
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("o2installer", Context.MODE_PRIVATE)
+
+    /** Hands the downloaded APK to Android's own installer, from an activity or from the result receiver. */
+    private fun legacy(ctx: Context, file: File) {
+        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.updates", file)
+        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.clipData = ClipData.newRawUri("O2Dialer update", uri)
+        runCatching { ctx.startActivity(intent) }
+    }
     private fun clear(ctx: Context) { prefs(ctx).edit().clear().apply() }
 
     fun foreground(activity: Activity): Boolean =
@@ -52,19 +61,12 @@ internal object UpdateInstaller {
             if (previous >= 0) runCatching { installer.abandonSession(previous) }
             clear(ctx)
             if (legacy) {
-                val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.updates", file)
-                val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                intent.clipData = ClipData.newRawUri("O2Dialer update", uri)
-                activity.startActivity(intent)
+                legacy(activity, file)
                 return
             }
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
             params.setAppPackageName(ctx.packageName)
             params.setSize(file.length())
-            if (Build.VERSION.SDK_INT >= 31) {
-                params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-            }
             id = withContext(Dispatchers.IO) { installer.createSession(params) }
             withContext(Dispatchers.IO) {
                 installer.openSession(id).use { session ->
@@ -146,8 +148,12 @@ internal object UpdateInstaller {
             AppUpdates.installed()
             return
         }
-        // A rejected or cancelled install must not trigger another installation automatically.
-        allowLegacyInstaller = false
+        // A cancelled install stays cancelled; a refused one goes straight to Android's own installer,
+        // which asks the user in the normal way instead of failing with nothing on screen.
+        val refused = status == PackageInstaller.STATUS_FAILURE_BLOCKED ||
+            status == PackageInstaller.STATUS_FAILURE_INVALID ||
+            status == PackageInstaller.STATUS_FAILURE_CONFLICT
+        allowLegacyInstaller = refused
         message = when (status) {
             PackageInstaller.STATUS_FAILURE_BLOCKED -> T("Android or device policy blocked installation.", "النظام أو سياسة الجهاز تمنع التثبيت.")
             PackageInstaller.STATUS_FAILURE_ABORTED -> T("Installation cancelled.", "تم إلغاء التثبيت.")
@@ -156,6 +162,11 @@ internal object UpdateInstaller {
             PackageInstaller.STATUS_FAILURE_INVALID, PackageInstaller.STATUS_FAILURE_CONFLICT ->
                 T("Android rejected the update package.", "رفض أندرويد حزمة التحديث.")
             else -> T("Installation failed (status $status). Try again.", "فشل التثبيت (رمز $status). حاول مجددًا.")
+        }
+        if (refused) {
+            val update = AppUpdates.available
+            val file = update?.let { File(context.cacheDir, "updates/update-${it.versionCode}.apk") }
+            if (file != null && file.isFile && file.length() == update.size) legacy(context, file)
         }
     }
 }
