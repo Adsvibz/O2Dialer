@@ -4,6 +4,17 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -85,13 +96,13 @@ private fun openLink(ctx: Context, url: String) {
     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safe))) }
 }
 
-/** Longest wait a banner schedules for hiding itself; anything longer waits for the next heartbeat instead. */
+/** Longest wait a card schedules for closing itself; anything longer waits for the next poll instead. */
 private const val MAX_HIDE_WAIT_MS = 30L * 24 * 3600 * 1000
 
 /**
- * Admin message from the dashboard, shown on the main screens until dismissed or replaced.
- * Tone picks the colour, a button label and url add a button, show seconds hide it after that long, and a start
- * and end gate when it appears. All of it is optional: a plain id and text behaves exactly as before.
+ * Admin message as a card in the middle of the screen over a dimmed backdrop: the message itself, a close
+ * button, and a button only when the admin set a label and a link. A tone, when the admin set one, is a small
+ * accent rather than a header. All of it is optional: a plain id and text is just the message and close.
  */
 @Composable
 fun AdminMessageBanner() {
@@ -106,32 +117,50 @@ fun AdminMessageBanner() {
         if (left in 1..MAX_HIDE_WAIT_MS) { delay(left); expired = true }
     }
     if (expired) return
-    val kind = when (License.msgTone) {
-        "alert", "error", "danger" -> Tk.ERROR
-        "warn", "warning", "strong" -> Tk.WARN
-        "success" -> Tk.SUCCESS
-        else -> Tk.INFO
+    val accent = when (License.msgTone) {
+        "alert", "error", "danger" -> Sem.danger
+        "warn", "warning", "strong" -> Sem.warning
+        "success" -> Sem.success
+        else -> null
     }
-    val title = T("Message from the administration", "رسالة من الإدارة")
-    val dismiss = T("Dismiss", "إخفاء")
     val url = License.msgButtonUrl
-    if (url.isEmpty()) {
-        Banner(kind, title, notice, actionText = dismiss) { License.dismissMessage() }
-    } else {
-        val label = License.msgButtonLabel.ifBlank { T("Open", "فتح") }
-        Banner(kind, title, notice, actionText = label, onAction = { openLink(ctx, url) },
-            secondaryText = dismiss, onSecondary = { License.dismissMessage() })
+    Dialog(onDismissRequest = { License.dismissMessage() },
+        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().padding(Sp.xl), contentAlignment = Alignment.Center) {
+            Surface(
+                shape = RoundedCornerShape(Rd.m),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
+            ) {
+                Column(Modifier.padding(Sp.l), verticalArrangement = Arrangement.spacedBy(Sp.m)) {
+                    if (accent != null) {
+                        Box(Modifier.width(28.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(accent))
+                    }
+                    Text(notice, style = MaterialTheme.typography.bodyLarge)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        if (url.isNotEmpty()) {
+                            TextButton(onClick = { openLink(ctx, url) }) {
+                                Text(License.msgButtonLabel.ifBlank { T("Open", "\u0641\u062a\u062d") })
+                            }
+                            Spacer(Modifier.width(Sp.s))
+                        }
+                        TextButton(onClick = { License.dismissMessage() }) {
+                            Text(T("Close", "\u0625\u063a\u0644\u0627\u0642"))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
-/** Warning shown on the Live and campaign screens when licensing blocks campaigns, plus admin messages. */
+/** Warning shown on the Live and campaign screens when licensing blocks campaigns. */
 @Composable
 fun LicenseBanner() {
     if (!License.enabled) return
-    val blocked = !License.activated || License.status == "suspended"
-    if (License.visibleMessage.isEmpty() && !blocked) return
+    if (License.activated && License.status != "suspended") return
     Column(verticalArrangement = Arrangement.spacedBy(Sp.m)) {
-        AdminMessageBanner()
         if (!License.activated) {
             Banner(
                 Tk.WARN, L(R.string.ui_this_device_is_not_activated_5775181c),
