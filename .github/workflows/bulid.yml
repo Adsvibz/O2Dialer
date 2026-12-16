@@ -1,7 +1,7 @@
 name: O2Dialer - Build and Publish Update
 on:
   push:
-    branches: [design/o2dialer-v7-rebuild]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
