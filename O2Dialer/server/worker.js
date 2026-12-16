@@ -151,8 +151,12 @@ async function settingNum(env, key, dflt) {
   const n = Math.trunc(Number(v));
   return Number.isFinite(n) ? n : dflt;
 }
-async function heartbeatSec(env) { return int(await settingNum(env, 'heartbeat_sec', HEARTBEAT_SEC), 30, 3600, HEARTBEAT_SEC); }
-async function maintenanceOn(env) { return Number(await settingNum(env, 'maintenance', 0)) === 1; }
+async function heartbeatSec(env) {
+  try { return int(await settingNum(env, 'heartbeat_sec', HEARTBEAT_SEC), 30, 3600, HEARTBEAT_SEC); } catch { return HEARTBEAT_SEC; }
+}
+async function maintenanceOn(env) {
+  try { return Number(await settingNum(env, 'maintenance', 0)) === 1; } catch { return false; }
+}
 
 const policyOf = async (d, env) => ({
   status: d.status,
@@ -235,6 +239,14 @@ async function heartbeat(req, env) {
   return json({ ok: true, policy: await policyOf(dev, env) });
 }
 
+// Read-only poll for the app: just the message this device may see right now.
+// No writes, no counters, no policy, and it never touches last_seen.
+async function deviceMessage(req, env) {
+  const dev = await deviceAuth(req, env);
+  if (!dev) return json({ error: 'unauthorized' }, 401);
+  return json({ message: await getAppMessage(env, dev) });
+}
+
 const EVENT_TYPES = ['campaign_start', 'campaign_end', 'app_open'];
 async function deviceEvent(req, env) {
   const dev = await deviceAuth(req, env);
@@ -249,16 +261,22 @@ async function deviceEvent(req, env) {
 // ------------------------------------------------------------------ admin API
 const dayKey = (ms) => new Date(ms).toISOString().slice(0, 10);
 async function recordDay(env, deviceId, b) {
-  const calls = int(b.calls_today, 0, 1e7, 0);
-  const answered = int(b.answered_today, 0, 1e7, 0);
-  if (!calls && !answered) return;
-  await env.DB.prepare(
-    `INSERT INTO stats_daily (day, device_id, calls, answered, updated_at) VALUES (?,?,?,?,?)
-     ON CONFLICT(day, device_id) DO UPDATE SET
-       calls=MAX(stats_daily.calls, excluded.calls),
-       answered=MAX(stats_daily.answered, excluded.answered),
-       updated_at=excluded.updated_at`
-  ).bind(dayKey(now()), deviceId, calls, answered, now()).run();
+  // Counters are a side record: nothing here may ever fail a heartbeat, because the
+  // heartbeat is how a device learns its policy and its message.
+  try {
+    const calls = int(b.calls_today, 0, 1e7, 0);
+    const answered = int(b.answered_today, 0, 1e7, 0);
+    if (!calls && !answered) return;
+    const day = dayKey(now());
+    const row = await env.DB.prepare('SELECT calls, answered FROM stats_daily WHERE day=? AND device_id=?').bind(day, deviceId).first();
+    if (row) {
+      await env.DB.prepare('UPDATE stats_daily SET calls=?, answered=?, updated_at=? WHERE day=? AND device_id=?')
+        .bind(Math.max(Number(row.calls) || 0, calls), Math.max(Number(row.answered) || 0, answered), now(), day, deviceId).run();
+    } else {
+      await env.DB.prepare('INSERT INTO stats_daily (day, device_id, calls, answered, updated_at) VALUES (?,?,?,?,?)')
+        .bind(day, deviceId, calls, answered, now()).run();
+    }
+  } catch { /* ignore */ }
 }
 function dayFrom(p) {
   const d = new Date(); d.setUTCHours(0, 0, 0, 0);
@@ -314,12 +332,16 @@ async function adminOverview(env) {
        state, called, total, calls_today, answered_today, campaigns, last_seen, last_validate, last_campaign, created_at
      FROM devices ORDER BY COALESCE(last_seen, created_at) DESC`).all()).results;
   const codes = (await env.DB.prepare('SELECT * FROM codes ORDER BY created_at DESC LIMIT 300').all()).results;
+  // the panel must open even if the counters cannot be read
+  let stats = {}, daily = [];
+  try { stats = await statsPeriods(env, devices); } catch { stats = {}; }
+  try { daily = await dailySeries(env); } catch { daily = []; }
+  let settings = {};
+  try { settings = await readSettings(env); } catch { settings = {}; }
   return json({
     devices, codes,
     message: await rawAppMessage(env),
-    settings: await readSettings(env),
-    stats: await statsPeriods(env, devices),
-    daily: await dailySeries(env),
+    settings, stats, daily,
     heartbeat_sec: await heartbeatSec(env),
     server_time: now(),
   });
@@ -466,6 +488,7 @@ export default {
         if (path === '/api/heartbeat') return await heartbeat(req, env);
         if (path === '/api/event') return await deviceEvent(req, env);
       }
+      if (req.method === 'GET' && path === '/api/message') return await deviceMessage(req, env);
       if (path.startsWith('/api/admin/')) {
         if (!isAdmin(req, env)) return json({ error: 'unauthorized' }, 401);
         if (req.method === 'GET' && path === '/api/admin/overview') return await adminOverview(env);
@@ -488,13 +511,13 @@ export default {
 };
 
 // ------------------------------------------------------------------ admin dashboard (Arabic, RTL)
-const ADMIN_BUILD = 'v10.0 2026-12-16';
+const ADMIN_BUILD = 'v10.2 2026-12-16';
 const ADMIN_HTML = `<!doctype html>
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>try{if(localStorage.getItem('o2admin.lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(e){}</script>
-<meta name="admin-build" content="v10.0 2026-12-16">
+<meta name="admin-build" content="v10.2 2026-12-16">
 <title>O2Dialer — لوحة التحكم</title>
 <style>
 :root{
@@ -2095,7 +2118,7 @@ function openNotice(id){
     '<div class="kv"><span>'+esc(L('الحالة','Status'))+'</span><b id="nt-state">'+esc(L(noticeState(n||{enabled:1}).ar,noticeState(n||{enabled:1}).en))+'</b></div>';
   sheet({
     title:n?L('تعديل رسالة','Edit message'):L('رسالة جديدة','New message'),
-    sub:esc(L('توصل للأجهزة على طول، من غير تحديث','Reaches the devices immediately, no refresh needed')),
+    sub:esc(L('بتظهر في التطبيق مع أول تحديث ليه (٥ دقايق كحد أقصى)، أو في ثواني بعد ما تفتحه','Shows in the app on its next update (5 minutes at most), or seconds after it is opened')),
     body:body, okLabel:L('حفظ','Save'),
     onOk:function(){
       var text=($('nt-text').value||'').trim();
