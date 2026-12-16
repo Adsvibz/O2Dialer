@@ -157,6 +157,7 @@ private fun PrecisionCampaignContent(
             verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
 
+        item { AdminMessageBanner() }
         item {
             O2MetricGrid(listOf(
                 { mod -> O2StatWidget(L(R.string.ui_called_c764210c),displayNumber(called),L(R.string.ui_completed_ccff28ed, (completion*100).toInt()),mod,true,completion) },
