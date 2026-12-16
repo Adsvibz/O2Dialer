@@ -1,6 +1,7 @@
 package com.o2dialer.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -72,22 +73,39 @@ fun ActivationDialog(act: MainActivity) {
     }
 }
 
-/** Warning shown on the Live and campaign screens when licensing blocks campaigns. */
+/** Admin message from the dashboard, shown on the main screens until dismissed or replaced. */
+@Composable
+fun AdminMessageBanner() {
+    if (!License.enabled) return
+    val notice = License.visibleMessage
+    if (notice.isEmpty()) return
+    Banner(
+        Tk.INFO, T("Message from the administration", "رسالة من الإدارة"), notice,
+        actionText = T("Dismiss", "إخفاء")
+    ) { License.dismissMessage() }
+}
+
+/** Warning shown on the Live and campaign screens when licensing blocks campaigns, plus admin messages. */
 @Composable
 fun LicenseBanner() {
     if (!License.enabled) return
-    if (!License.activated) {
-        Banner(
-            Tk.WARN, L(R.string.ui_this_device_is_not_activated_5775181c),
-            L(R.string.ui_enter_your_activation_code_to_start_ca_77e1d831),
-            actionText = L(R.string.ui_activate_4ff5bc7b)
-        ) { License.showActivation = true }
-    } else if (License.status == "suspended") {
-        Banner(
-            Tk.ERROR, L(R.string.ui_this_device_has_been_deactivated_f8f9336d),
-            L(R.string.ui_new_campaigns_are_blocked_contact_your_0548c471),
-            actionText = L(R.string.ui_check_42b80b00)
-        ) { License.check { ok, msg -> Store.notify(if (ok) Tk.SUCCESS else Tk.ERROR, msg) } }
+    val blocked = !License.activated || License.status == "suspended"
+    if (License.visibleMessage.isEmpty() && !blocked) return
+    Column(verticalArrangement = Arrangement.spacedBy(Sp.m)) {
+        AdminMessageBanner()
+        if (!License.activated) {
+            Banner(
+                Tk.WARN, L(R.string.ui_this_device_is_not_activated_5775181c),
+                L(R.string.ui_enter_your_activation_code_to_start_ca_77e1d831),
+                actionText = L(R.string.ui_activate_4ff5bc7b)
+            ) { License.showActivation = true }
+        } else if (License.status == "suspended") {
+            Banner(
+                Tk.ERROR, L(R.string.ui_this_device_has_been_deactivated_f8f9336d),
+                L(R.string.ui_new_campaigns_are_blocked_contact_your_0548c471),
+                actionText = L(R.string.ui_check_42b80b00)
+            ) { License.check { ok, msg -> Store.notify(if (ok) Tk.SUCCESS else Tk.ERROR, msg) } }
+        }
     }
 }
 

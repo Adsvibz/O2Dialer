@@ -57,12 +57,19 @@ object License {
     var policy by mutableStateOf(Policy()); private set
     var lastOkAt by mutableStateOf(0L); private set
     var message by mutableStateOf(""); private set
+    var serverMessage by mutableStateOf(""); private set
+    var serverMessageId by mutableStateOf(0L); private set
+    var dismissedMessageId by mutableStateOf(0L); private set
     var checking by mutableStateOf(false); private set
     var showActivation by mutableStateOf(false)
     var pendingStart: Pair<String, Boolean>? = null
 
     val canImport: Boolean get() = !enabled || !activated || policy.canImport
     val canExport: Boolean get() = !enabled || !activated || policy.canExport
+
+    /** Admin message from the server, unless the user already dismissed it. Empty = nothing to show. */
+    val visibleMessage: String
+        get() = if (serverMessage.isNotEmpty() && serverMessageId != dismissedMessageId) serverMessage else ""
 
     private lateinit var app: Context
     private lateinit var sp: SharedPreferences
@@ -85,7 +92,16 @@ object License {
             sp.getBoolean("can_export", true), sp.getInt("offline_hours", 0)
         )
         intervalMs = sp.getLong("hb_ms", 300_000L).coerceIn(60_000L, 3_600_000L)
+        serverMessage = sp.getString("msg_text", "") ?: ""
+        serverMessageId = sp.getLong("msg_id", 0L)
+        dismissedMessageId = sp.getLong("msg_dismissed", 0L)
         if (enabled && activated) startLoop()
+    }
+
+    /** Hides the current admin message until the admin sends a new one. Main thread only. */
+    fun dismissMessage() {
+        sp.edit().putLong("msg_dismissed", serverMessageId).apply()
+        dismissedMessageId = serverMessageId
     }
 
     /** Stable, privacy-friendly device identifier: a hash of the app-scoped Android ID. */
@@ -179,12 +195,24 @@ object License {
             .putBoolean("can_export", p.canExport).putInt("offline_hours", p.offlineHours)
             .putLong("last_ok", now).putLong("hb_ms", hb).apply()
         status = st; policy = p; lastOkAt = now; intervalMs = hb
+        val msg = j.optJSONObject("message")
+        val msgId = msg?.optLong("id", 0L) ?: 0L
+        val msgText = msg?.optString("text", "")?.trim().orEmpty()
+        if (msgId != serverMessageId || msgText != serverMessage) {
+            val prevId = serverMessageId
+            sp.edit().putLong("msg_id", msgId).putString("msg_text", msgText).apply()
+            serverMessageId = msgId; serverMessage = msgText
+            if (msgId != 0L && msgId != prevId && msgText.isNotEmpty() && msgId != dismissedMessageId) {
+                Store.notify(Tk.INFO, msgText)
+            }
+        }
     }
 
     private fun forget() {
         token = ""; deviceId = ""
-        sp.edit().remove("token").remove("device_id").putString("status", "unknown").apply()
-        activated = false; status = "unknown"
+        sp.edit().remove("token").remove("device_id").putString("status", "unknown")
+            .remove("msg_id").remove("msg_text").apply()
+        activated = false; status = "unknown"; serverMessage = ""; serverMessageId = 0L
     }
 
     private fun offlineOk(): Boolean {
