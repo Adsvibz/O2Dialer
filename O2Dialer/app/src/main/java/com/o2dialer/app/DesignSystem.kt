@@ -423,7 +423,8 @@ fun IconTile(icon: ImageVector, color: Color = Brand, size: Dp = 42.dp) {
 @Composable
 fun Banner(
     kind: Int, title: String, message: String? = null, modifier: Modifier = Modifier,
-    actionText: String? = null, onAction: (() -> Unit)? = null
+    actionText: String? = null, onAction: (() -> Unit)? = null,
+    secondaryText: String? = null, onSecondary: (() -> Unit)? = null
 ) {
     val c = when (kind) { Tk.SUCCESS -> Sem.success; Tk.ERROR -> Sem.danger; Tk.WARN -> Sem.warning; else -> Sem.info }
     val fg = readable(c)
@@ -452,6 +453,14 @@ fun Banner(
                 message, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+        if (secondaryText != null && onSecondary != null) {
+            val secondaryTouch = remember { MutableInteractionSource() }
+            TextButton(onClick = onSecondary, modifier = Modifier.pressScale(secondaryTouch),
+                interactionSource = secondaryTouch) {
+                Text(secondaryText, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge)
+            }
         }
         if (actionText != null && onAction != null) {
             val actionTouch = remember { MutableInteractionSource() }
