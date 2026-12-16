@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -39,6 +40,9 @@ object License {
         val offlineHours: Int = 0
     )
 
+    /** How often the foreground poll asks for a message. The heartbeat cadence is untouched. */
+    private const val MESSAGE_POLL_MS = 10_000L
+
     private sealed class Net {
         class Ok(val j: JSONObject) : Net()
         class Denied(val error: String) : Net()
@@ -60,6 +64,15 @@ object License {
     var serverMessage by mutableStateOf(""); private set
     var serverMessageId by mutableStateOf(0L); private set
     var dismissedMessageId by mutableStateOf(0L); private set
+    // Optional presentation fields the worker may attach to the message. All of them are optional: a server
+    // that sends only id and text keeps the exact behaviour this build had before.
+    var msgTone by mutableStateOf("info"); private set
+    var msgButtonLabel by mutableStateOf(""); private set
+    var msgButtonUrl by mutableStateOf(""); private set
+    var msgShowSec by mutableStateOf(0); private set
+    var msgStartsAt by mutableStateOf(0L); private set
+    var msgEndsAt by mutableStateOf(0L); private set
+    var msgShownAt by mutableStateOf(0L); private set
     var checking by mutableStateOf(false); private set
     var showActivation by mutableStateOf(false)
     var pendingStart: Pair<String, Boolean>? = null
@@ -67,9 +80,28 @@ object License {
     val canImport: Boolean get() = !enabled || !activated || policy.canImport
     val canExport: Boolean get() = !enabled || !activated || policy.canExport
 
-    /** Admin message from the server, unless the user already dismissed it. Empty = nothing to show. */
+    /**
+     * Admin message from the server as it should be shown right now: not dismissed, inside the window the admin
+     * set, and not past its show duration. Empty = nothing to show.
+     */
     val visibleMessage: String
-        get() = if (serverMessage.isNotEmpty() && serverMessageId != dismissedMessageId) serverMessage else ""
+        get() {
+            if (serverMessage.isEmpty() || serverMessageId == dismissedMessageId) return ""
+            val now = System.currentTimeMillis()
+            if (msgStartsAt > 0 && now < msgStartsAt) return ""
+            if (msgEndsAt > 0 && now > msgEndsAt) return ""
+            if (msgShowSec > 0 && msgShownAt > 0 && now - msgShownAt > msgShowSec * 1000L) return ""
+            return serverMessage
+        }
+
+    /** Milliseconds until the banner hides itself; [Long.MAX_VALUE] when it has no limit. */
+    fun messageRemainingMs(): Long {
+        val now = System.currentTimeMillis()
+        var left = Long.MAX_VALUE
+        if (msgEndsAt > 0) left = minOf(left, msgEndsAt - now)
+        if (msgShowSec > 0 && msgShownAt > 0) left = minOf(left, msgShownAt + msgShowSec * 1000L - now)
+        return left.coerceAtLeast(0L)
+    }
 
     private lateinit var app: Context
     private lateinit var sp: SharedPreferences
@@ -95,6 +127,8 @@ object License {
         serverMessage = sp.getString("msg_text", "") ?: ""
         serverMessageId = sp.getLong("msg_id", 0L)
         dismissedMessageId = sp.getLong("msg_dismissed", 0L)
+        msgShownAt = sp.getLong("msg_shown_at", 0L)
+        runCatching { JSONObject(sp.getString("msg_json", "") ?: "") }.getOrNull()?.let { readMessage(it, false) }
         if (enabled && activated) startLoop()
     }
 
@@ -102,6 +136,71 @@ object License {
     fun dismissMessage() {
         sp.edit().putLong("msg_dismissed", serverMessageId).apply()
         dismissedMessageId = serverMessageId
+    }
+
+    /**
+     * Reads the admin message and its optional presentation fields. A field the worker does not send keeps the
+     * old behaviour: no tone means info, no button, no window, and a message that stays until it is dismissed.
+     */
+    private fun readMessage(j: JSONObject?, notifyNew: Boolean) {
+        val id = j?.optLong("id", 0L) ?: 0L
+        val text = j?.optString("text", "")?.trim().orEmpty()
+        msgTone = (j?.optString("tone", "info") ?: "info").trim().lowercase().ifBlank { "info" }
+        msgButtonLabel = (j?.optString("button_label", "") ?: "").trim().take(30)
+        msgButtonUrl = (j?.optString("button_url", "") ?: "").trim().take(300)
+        msgShowSec = (j?.optInt("show_sec", 0) ?: 0).coerceIn(0, 86_400)
+        msgStartsAt = j?.optLong("starts_at", 0L) ?: 0L
+        msgEndsAt = j?.optLong("ends_at", 0L) ?: 0L
+        if (id != serverMessageId || text != serverMessage) {
+            val prevId = serverMessageId
+            serverMessageId = id; serverMessage = text
+            msgShownAt = if (text.isEmpty()) 0L else System.currentTimeMillis()
+            sp.edit().putLong("msg_id", id).putString("msg_text", text)
+                .putString("msg_json", j?.toString() ?: "").putLong("msg_shown_at", msgShownAt).apply()
+            if (notifyNew && id != 0L && id != prevId && text.isNotEmpty() && id != dismissedMessageId) {
+                Store.notify(Tk.INFO, text)
+            }
+        } else if (j != null) {
+            sp.edit().putString("msg_json", j.toString()).apply()
+        }
+    }
+
+    // ---------------------------------------------------------------- message poll (foreground only)
+    private var msgJob: Job? = null
+
+    /**
+     * Foreground only: asks the server every ten seconds whether there is a message for this device, so a message
+     * sent from the dashboard shows within seconds instead of waiting for the next heartbeat. Only one loop can
+     * ever run; a failure shows nothing and repeated failures back off instead of retrying in a tight loop.
+     */
+    fun startMessagePoll() {
+        if (!enabled || token.isEmpty()) return
+        if (msgJob?.isActive == true) return
+        msgJob = scope.launch {
+            var fails = 0
+            while (isActive) {
+                when (val r = getJson("/api/message", token)) {
+                    is Net.Ok -> {
+                        fails = 0
+                        if (r.j.has("message")) {
+                            val m = r.j.optJSONObject("message")
+                            withContext(Dispatchers.Main) { readMessage(m, true) }
+                        }
+                    }
+                    // the heartbeat owns registration: a rejected token stops the poll rather than looping
+                    is Net.Unauthorized -> return@launch
+                    else -> fails++
+                }
+                val wait = if (fails == 0) MESSAGE_POLL_MS
+                           else (MESSAGE_POLL_MS shl (fails - 1).coerceAtMost(4)).coerceAtMost(300_000L)
+                delay(wait)
+            }
+        }
+    }
+
+    /** Stops the poll. Safe to call when it is not running. */
+    fun stopMessagePoll() {
+        msgJob?.cancel(); msgJob = null
     }
 
     /** Stable, privacy-friendly device identifier: a hash of the app-scoped Android ID. */
@@ -139,6 +238,36 @@ object License {
             return Resp(code, runCatching { JSONObject(text) }.getOrNull())
         } finally {
             conn.disconnect()
+        }
+    }
+
+    private fun get(path: String, auth: String?): Resp {
+        val conn = URL(serverUrl + path).openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = "GET"
+            conn.connectTimeout = 8000
+            conn.readTimeout = 8000
+            if (auth != null) conn.setRequestProperty("Authorization", "Bearer $auth")
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            return Resp(code, runCatching { JSONObject(text) }.getOrNull())
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private suspend fun getJson(path: String, auth: String?): Net = withContext(Dispatchers.IO) {
+        try {
+            val r = get(path, auth)
+            val j = r.json
+            when {
+                r.code in 200..299 && j != null -> Net.Ok(j)
+                r.code == 401 -> Net.Unauthorized
+                else -> Net.Offline
+            }
+        } catch (e: Exception) {
+            Net.Offline
         }
     }
 
@@ -195,24 +324,16 @@ object License {
             .putBoolean("can_export", p.canExport).putInt("offline_hours", p.offlineHours)
             .putLong("last_ok", now).putLong("hb_ms", hb).apply()
         status = st; policy = p; lastOkAt = now; intervalMs = hb
-        val msg = j.optJSONObject("message")
-        val msgId = msg?.optLong("id", 0L) ?: 0L
-        val msgText = msg?.optString("text", "")?.trim().orEmpty()
-        if (msgId != serverMessageId || msgText != serverMessage) {
-            val prevId = serverMessageId
-            sp.edit().putLong("msg_id", msgId).putString("msg_text", msgText).apply()
-            serverMessageId = msgId; serverMessage = msgText
-            if (msgId != 0L && msgId != prevId && msgText.isNotEmpty() && msgId != dismissedMessageId) {
-                Store.notify(Tk.INFO, msgText)
-            }
-        }
+        readMessage(j.optJSONObject("message"), true)
     }
 
     private fun forget() {
         token = ""; deviceId = ""
         sp.edit().remove("token").remove("device_id").putString("status", "unknown")
-            .remove("msg_id").remove("msg_text").apply()
+            .remove("msg_id").remove("msg_text").remove("msg_json").remove("msg_shown_at").apply()
         activated = false; status = "unknown"; serverMessage = ""; serverMessageId = 0L
+        msgTone = "info"; msgButtonLabel = ""; msgButtonUrl = ""; msgShowSec = 0
+        msgStartsAt = 0L; msgEndsAt = 0L; msgShownAt = 0L
     }
 
     private fun offlineOk(): Boolean {
