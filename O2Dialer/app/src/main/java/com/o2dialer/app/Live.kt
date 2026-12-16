@@ -528,6 +528,7 @@ fun LiveScreen(act: MainActivity) {
                 .padding(start = Sp.xl, end = Sp.xl, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
             verticalArrangement = Arrangement.spacedBy(Sp.m)
         ) {
+            AdminMessageBanner()
             if (showHero && heroList != null) {
                 V7LiveHero(c, heroList, Store.prog(heroList), now) { if(active) CallControls(c.status == CS.PAUSED) }
                 if(c.status == CS.FINISHED) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
