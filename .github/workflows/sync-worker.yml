@@ -1,0 +1,27 @@
+name: sync-worker
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download worker.js and verify
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://dpaste.com/8CNWNVYVY.txt" -o /tmp/worker.js
+          echo "7f7f460172a04724e0931b83267e670d04845b0f8b3ec61593e9620558660120  /tmp/worker.js" | sha256sum -c -
+          cp /tmp/worker.js O2Dialer/server/worker.js
+          git diff --stat
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add O2Dialer/server/worker.js
+          git commit -m "Redesign admin dashboard (v19.0): new UI, code edit and device sign-out endpoints"
+          git push origin HEAD:main
