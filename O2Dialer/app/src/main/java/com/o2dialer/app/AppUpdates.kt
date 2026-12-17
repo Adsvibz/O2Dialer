@@ -198,7 +198,11 @@ object AppUpdates {
             while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
         }
         require(digest.digest().joinToString("") { "%02x".format(it) } == update.sha256)
-        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        // Android 9-13 only collects archive certificates when GET_SIGNATURES is present;
+        // with GET_SIGNING_CERTIFICATES alone getPackageArchiveInfo() returns null signingInfo there.
+        val flags = if (Build.VERSION.SDK_INT >= 28)
+            PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
+        else PackageManager.GET_SIGNATURES
         val pm = ctx.packageManager
         val apk = requireNotNull(pm.getPackageArchiveInfo(file.path, flags))
         val installed = pm.getPackageInfo(ctx.packageName, flags)
@@ -208,7 +212,9 @@ object AppUpdates {
     }
 
     private fun signers(info: PackageInfo): Set<String> {
-        val signatures = if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else info.signatures
+        val signatures = if (Build.VERSION.SDK_INT >= 28)
+            info.signingInfo?.apkContentsSigners ?: info.signatures
+        else info.signatures
         return signatures.orEmpty().map { it.toCharsString() }.toSet()
     }
 
