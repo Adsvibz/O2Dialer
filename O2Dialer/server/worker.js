@@ -568,13 +568,13 @@ export default {
 };
 
 // ------------------------------------------------------------------ admin dashboard (Arabic/English, RTL/LTR)
-const ADMIN_BUILD = 'v19.0 2026-12-17';
+const ADMIN_BUILD = 'v19.1 2026-12-17';
 const ADMIN_HTML = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="admin-build" content="v19.0 2026-12-17">
+<meta name="admin-build" content="v19.1 2026-12-17">
 <title>O2Dialer — لوحة التحكم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -955,7 +955,7 @@ html[dir=ltr]{--drawer-from:100%}
     </div>
     <div id="lerr"></div>
     <button class="btn primary wide" id="go" type="submit" style="margin-top:16px;height:44px">دخول</button>
-    <span class="build" id="lgBuild">build v19.0 · 2026-12-17</span>
+    <span class="build" id="lgBuild">build v19.1 · 2026-12-17</span>
   </form>
 </div>
 
@@ -1006,7 +1006,7 @@ html[dir=ltr]{--drawer-from:100%}
 <script>
 (function(){
 "use strict";
-var BUILD="v19.0", BUILD_FULL="v19.0 · 2026-12-17";
+var BUILD="v19.1", BUILD_FULL="v19.1 · 2026-12-17";
 var IC={
   shield:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3 4 6.5v6.2c0 4.6 3.3 7.6 8 8.3 4.7-.7 8-3.7 8-8.3V6.5L12 3Z"/><path d="M9 12.2l2.1 2.1L15.4 10"/></svg>',
   grid:'<svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
@@ -1618,7 +1618,7 @@ function openMessage(){
   var foot='<button type="button" class="btn primary" data-act="save-msg">'+esc(T("حفظ الرسالة","Save message"))+"</button>"+
     (st.editing?'<button type="button" class="btn danger" data-act="msg-clear">'+esc(T("مسح الرسالة","Delete message"))+"</button>":"")+
     '<button type="button" class="btn ghost" data-act="close-layer">'+esc(T("إلغاء","Cancel"))+"</button>";
-  openDrawer({title:st.editing?T("تعديل رسالة","Edit message"):T("رسالة جديدة","New message"),sub:esc(T("بتظهر في التطبيق مع أول تحديث ليه (٥ دقايق كحد أقصى).","Shows in the app on its next update (5 minutes at most).")),body:body,foot:foot});
+  openDrawer({kind:"message",data:st,title:st.editing?T("تعديل رسالة","Edit message"):T("رسالة جديدة","New message"),sub:esc(T("بتظهر في التطبيق مع أول تحديث ليه (٥ دقايق كحد أقصى).","Shows in the app on its next update (5 minutes at most).")),body:body,foot:foot});
   wireRecip(st);
 }
 function msgStateFor(st){
