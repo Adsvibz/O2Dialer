@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - .github/workflows/fix-msg-target.yml
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
