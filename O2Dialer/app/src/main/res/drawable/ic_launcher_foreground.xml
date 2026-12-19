@@ -1,8 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:scaleX="2.1" android:scaleY="2.1" android:translateX="25.65" android:translateY="28.8">
-    <path android:fillColor="#2457E7" android:pathData="M6.5,3 C5.2,3 3,4.5 3,6.5 C3,13.9 10.1,21 17.5,21 C19.5,21 21,18.8 21,17.5 C21,16.8 20.5,16.3 19.9,16.1 L16.7,15 C16.1,14.8 15.5,15 15.1,15.5 L13.9,17 C10.8,15.7 8.3,13.2 7,10.1 L8.5,8.9 C9,8.5 9.2,7.9 9,7.3 L7.9,4.1 C7.7,3.5 7.2,3 6.5,3 Z" />
-    <path android:fillColor="#00000000" android:strokeColor="#2457E7" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M13,4 L19,4 Q21,4 21,6 L21,10 M18,7 L21,10 L24,7" />
+    <!-- glass plate -->
+    <path android:pathData="M54,54 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="34" android:startY="30"
+                android:endX="76" android:endY="80"
+                android:startColor="#38FFFFFF"
+                android:endColor="#14FFFFFF" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M54,54 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0"
+        android:strokeColor="#4DFFFFFF"
+        android:strokeWidth="1.2"
+        android:fillColor="#00000000" />
+    <!-- handset -->
+    <group
+        android:scaleX="1.78"
+        android:scaleY="1.78"
+        android:translateX="32.64"
+        android:translateY="32.64">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#33122A6B"
+            android:strokeWidth="1.6"
+            android:pathData="M6.5,3 C5.2,3 3,4.5 3,6.5 C3,13.9 10.1,21 17.5,21 C19.5,21 21,18.8 21,17.5 C21,16.8 20.5,16.3 19.9,16.1 L16.7,15 C16.1,14.8 15.5,15 15.1,15.5 L13.9,17 C10.8,15.7 8.3,13.2 7,10.1 L8.5,8.9 C9,8.5 9.2,7.9 9,7.3 L7.9,4.1 C7.7,3.5 7.2,3 6.5,3 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M6.5,3 C5.2,3 3,4.5 3,6.5 C3,13.9 10.1,21 17.5,21 C19.5,21 21,18.8 21,17.5 C21,16.8 20.5,16.3 19.9,16.1 L16.7,15 C16.1,14.8 15.5,15 15.1,15.5 L13.9,17 C10.8,15.7 8.3,13.2 7,10.1 L8.5,8.9 C9,8.5 9.2,7.9 9,7.3 L7.9,4.1 C7.7,3.5 7.2,3 6.5,3 Z" />
+        <!-- signal spark -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M18.6,2.2 m-1.5,0 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0"
+            android:fillAlpha="0.92" />
     </group>
 </vector>
