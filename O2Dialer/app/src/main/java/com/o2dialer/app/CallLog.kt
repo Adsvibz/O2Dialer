@@ -27,6 +27,14 @@ import java.util.Date
 import java.util.Locale
 
 // ============================================================ call log
+/** One digit style for the whole log: Arabic digits when the app is Arabic. */
+private fun logDigits(s: String): String {
+    if (Store.cfg.lang != 1) return s
+    val out = StringBuilder(s.length)
+    for (c in s) out.append(if (c in '0'..'9') '\u0660' + (c - '0') else c)
+    return out.toString()
+}
+
 private fun dayStart(ms: Long): Long {
     val c = Calendar.getInstance()
     c.timeInMillis = ms
@@ -42,11 +50,13 @@ private fun dayLabel(ms: Long): String {
     return when (diff) {
         0 -> L(R.string.ui_today_e54621f5)
         1 -> L(R.string.ui_yesterday_61ec47c2)
-        else -> SimpleDateFormat("EEEE, d MMM", if (Store.cfg.lang == 1) Locale("ar") else Locale.US).format(Date(ms))
+        else -> logDigits(
+            SimpleDateFormat("EEEE, d MMM", if (Store.cfg.lang == 1) Locale("ar") else Locale.US).format(Date(ms))
+        )
     }
 }
 
-private fun clock(ms: Long): String = SimpleDateFormat("HH:mm", Locale.US).format(Date(ms))
+private fun clock(ms: Long): String = logDigits(SimpleDateFormat("HH:mm", Locale.US).format(Date(ms)))
 
 private fun logIcon(s: Int): ImageVector = when (s) {
     St.ANSWERED, St.DONE -> com.o2dialer.app.ui.components.O2Icons.CallReceived
@@ -78,20 +88,21 @@ private fun LogRow(l: LogItem, isFirst: Boolean, isLast: Boolean) {
             Spacer(Modifier.width(Sp.m))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    l.name.ifBlank { l.number }, style = MaterialTheme.typography.titleSmall,
+                    logDigits(l.name.ifBlank { l.number }), style = MaterialTheme.typography.titleSmall,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 if (l.name.isNotBlank()) NumText(
-                    l.number, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant
+                    logDigits(l.number), style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
-                        l.listName, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                        logDigits(l.listName), style = MaterialTheme.typography.labelSmall,
+                        color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Text("·", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                     Text(
-                        "#${l.attempt}", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant
+                        logDigits("#${l.attempt}"), style = MaterialTheme.typography.labelSmall,
+                        color = cs.onSurfaceVariant
                     )
                 }
             }
@@ -99,7 +110,7 @@ private fun LogRow(l: LogItem, isFirst: Boolean, isLast: Boolean) {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 NumText(clock(l.time), style = MaterialTheme.typography.labelMedium, color = cs.onSurface)
                 Text(
-                    St.label(l.status) + if (l.duration > 0) " · ${fmtDur(l.duration)}" else "",
+                    St.label(l.status) + if (l.duration > 0) " · ${logDigits(fmtDur(l.duration))}" else "",
                     style = MaterialTheme.typography.labelSmall, color = readable(color), maxLines = 1
                 )
             }
@@ -123,7 +134,7 @@ fun LogScreen() {
         topBar = {
             BlendBar(
                 L(R.string.ui_call_log_4c2f84a6),
-                subtitle = L(R.string.ui_calls_4ea215bc, shown.size),
+                subtitle = logDigits(L(R.string.ui_calls_4ea215bc, shown.size)),
                 actions = {
                     SoftIconButton(
                         com.o2dialer.app.ui.components.O2Icons.Share, L(R.string.ui_share_log_92b24a45),
@@ -186,7 +197,7 @@ fun LogScreen() {
                                 )
                                 Spacer(Modifier.width(Sp.s))
                                 Text(
-                                    "${items.size}", style = MaterialTheme.typography.labelSmall,
+                                    logDigits("${items.size}"), style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
