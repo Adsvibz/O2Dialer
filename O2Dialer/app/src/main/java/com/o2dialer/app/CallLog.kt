@@ -200,7 +200,7 @@ fun LogScreen() {
             }
             if (shown.isEmpty()) {
                 item {
-                    EmptyState(
+                    EmptyStateCard(
                         O2Icons.Clock, L(R.string.ui_no_calls_logged_7ac9e8a0),
                         L(R.string.ui_every_call_will_be_listed_here_7b214196),
                         Modifier.fillParentMaxHeight(0.62f)
