@@ -2,6 +2,7 @@ package com.o2dialer.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,9 +16,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.o2dialer.app.ui.components.O2Icons
@@ -59,10 +62,24 @@ private fun dayLabel(ms: Long): String {
 private fun clock(ms: Long): String = logDigits(SimpleDateFormat("HH:mm", Locale.US).format(Date(ms)))
 
 private fun logIcon(s: Int): ImageVector = when (s) {
-    St.ANSWERED, St.DONE -> com.o2dialer.app.ui.components.O2Icons.CallReceived
-    St.NO_ANSWER -> com.o2dialer.app.ui.components.O2Icons.PhoneMissed
-    St.FAILED -> com.o2dialer.app.ui.components.O2Icons.Error
-    else -> com.o2dialer.app.ui.components.O2Icons.Phone
+    St.ANSWERED, St.DONE -> O2Icons.CallReceived
+    St.NO_ANSWER -> O2Icons.PhoneMissed
+    St.FAILED -> O2Icons.Error
+    else -> O2Icons.Phone
+}
+
+/** Header action sized like the results screen: 44dp circle, 18dp icon. */
+@Composable
+private fun LogAction(icon: ImageVector, desc: String, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Box(
+        Modifier.size(44.dp)
+            .shadow(4.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
+            .clip(CircleShape).background(cs.surface)
+            .border(1.dp, cs.outline.copy(alpha = 0.36f), CircleShape)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { Icon(icon, desc, Modifier.size(18.dp), tint = subtleAccentIconColor()) }
 }
 
 @Composable
@@ -135,76 +152,82 @@ fun LogScreen() {
             BlendBar(
                 L(R.string.ui_call_log_4c2f84a6),
                 subtitle = logDigits(L(R.string.ui_calls_4ea215bc, shown.size)),
+                showLanguage = false,
                 actions = {
-                    SoftIconButton(
-                        com.o2dialer.app.ui.components.O2Icons.Share, L(R.string.ui_share_log_92b24a45),
-                        onClick = { if (shown.isNotEmpty()) shareText(ctx, Store.logReport(shown)) }
-                    )
+                    LogAction(O2Icons.Share, L(R.string.ui_share_log_92b24a45)) {
+                        if (shown.isNotEmpty()) shareText(ctx, Store.logReport(shown))
+                    }
                     Spacer(Modifier.width(Sp.s))
-                    SoftIconButton(
-                        com.o2dialer.app.ui.components.O2Icons.Trash, L(R.string.ui_clear_log_84f5bc4d),
-                        onClick = { if (Store.log.isNotEmpty()) confirm = true }
-                    )
+                    LogAction(O2Icons.Trash, L(R.string.ui_clear_log_84f5bc4d)) {
+                        if (Store.log.isNotEmpty()) confirm = true
+                    }
+                    Spacer(Modifier.width(Sp.s))
+                    LogAction(O2Icons.Globe, L(R.string.ui_change_language_1c32e0d1)) {
+                        LanguageTransition.toggle()
+                    }
                 }
             )
         },
         containerColor = Color.Transparent
     ) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize()) {
-            Spacer(Modifier.height(ScreenFrame.contentTop))
-            Box(Modifier.padding(horizontal = Sp.xl)) {
+        LazyColumn(
+            Modifier.fillMaxSize().padding(pad),
+            contentPadding = PaddingValues(
+                start = Sp.xl, end = Sp.xl, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom
+            )
+        ) {
+            item {
                 V7HistoryHeader(
                     total = Store.log.size,
                     answered = Store.log.count { St.isConfirmedAnswered(it.status) },
                     missed = Store.log.count { it.status == St.NO_ANSWER || it.status == St.FAILED }
                 )
             }
-            Spacer(Modifier.height(Sp.m))
-            com.o2dialer.app.ui.components.O2InputField(
-                query, { query = it }, L(R.string.ui_search_history), Modifier.padding(horizontal = Sp.xl)
-            )
-            Spacer(Modifier.height(Sp.m))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Sp.xl),
-                horizontalArrangement = Arrangement.spacedBy(Sp.s)
-            ) {
-                listOf(
-                    -1 to L(R.string.ui_all_40d8dc7f), St.ANSWERED to L(R.string.ui_answered_8dc2cade),
-                    St.NO_ANSWER to L(R.string.ui_no_answer_7717c774), St.FAILED to L(R.string.ui_failed_5eae74b5),
-                    St.DONE to L(R.string.ui_unverified_23ef196a)
-                ).forEach { (k, n) -> FilterPill(n, f == k) { f = k } }
+            item { Spacer(Modifier.height(Sp.m)) }
+            item { com.o2dialer.app.ui.components.O2InputField(query, { query = it }, L(R.string.ui_search_history)) }
+            item { Spacer(Modifier.height(Sp.m)) }
+            item {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(Sp.s)
+                ) {
+                    listOf(
+                        -1 to L(R.string.ui_all_40d8dc7f), St.ANSWERED to L(R.string.ui_answered_8dc2cade),
+                        St.NO_ANSWER to L(R.string.ui_no_answer_7717c774), St.FAILED to L(R.string.ui_failed_5eae74b5),
+                        St.DONE to L(R.string.ui_unverified_23ef196a)
+                    ).forEach { (k, n) -> FilterPill(n, f == k) { f = k } }
+                }
             }
             if (shown.isEmpty()) {
-                EmptyState(
-                    com.o2dialer.app.ui.components.O2Icons.Clock, L(R.string.ui_no_calls_logged_7ac9e8a0),
-                    L(R.string.ui_every_call_will_be_listed_here_7b214196)
-                )
+                item {
+                    EmptyState(
+                        O2Icons.Clock, L(R.string.ui_no_calls_logged_7ac9e8a0),
+                        L(R.string.ui_every_call_will_be_listed_here_7b214196),
+                        Modifier.fillParentMaxHeight(0.62f)
+                    )
+                }
             } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(start = Sp.xl, end = Sp.xl, top = Sp.m, bottom = ScreenFrame.contentBottom)
-                ) {
-                    groups.forEach { (day, items) ->
-                        item(key = "day-$day") {
-                            Row(
-                                Modifier.fillMaxWidth().padding(top = Sp.l, bottom = Sp.s),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                SectionLabel(day)
-                                Spacer(Modifier.width(Sp.s))
-                                Box(
-                                    Modifier.weight(1f).height(1.dp)
-                                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
-                                )
-                                Spacer(Modifier.width(Sp.s))
-                                Text(
-                                    logDigits("${items.size}"), style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                groups.forEach { (day, items) ->
+                    item(key = "day-$day") {
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = Sp.l, bottom = Sp.s),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            SectionLabel(day)
+                            Spacer(Modifier.width(Sp.s))
+                            Box(
+                                Modifier.weight(1f).height(1.dp)
+                                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                            )
+                            Spacer(Modifier.width(Sp.s))
+                            Text(
+                                logDigits("${items.size}"), style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                        itemsIndexed(items, key = { i, _ -> "$day-$i" }) { i, l ->
-                            LogRow(l, isFirst = i == 0, isLast = i == items.lastIndex)
-                        }
+                    }
+                    itemsIndexed(items, key = { i, _ -> "$day-$i" }) { i, l ->
+                        LogRow(l, isFirst = i == 0, isLast = i == items.lastIndex)
                     }
                 }
             }
