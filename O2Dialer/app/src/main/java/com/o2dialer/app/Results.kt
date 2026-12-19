@@ -432,7 +432,7 @@ fun ResultsScreen(act: MainActivity) {
         ResultsAction(com.o2dialer.app.ui.components.O2Icons.Globe,L(R.string.ui_change_language_1c32e0d1)){ LanguageTransition.toggle() }
     }) },containerColor=Color.Transparent) { pad ->
         if(list==null) {
-            EmptyState(com.o2dialer.app.ui.components.O2Icons.Chart,L(R.string.ui_no_results_yet_8f72d7a5),
+            EmptyStateCard(com.o2dialer.app.ui.components.O2Icons.Chart,L(R.string.ui_no_results_yet_8f72d7a5),
                 L(R.string.ui_run_a_campaign_and_its_results_will_ap_9b2a4319),Modifier.padding(pad),
                 actionText=L(R.string.ui_go_to_campaigns_ba3e39c8),onAction={Store.tab=0})
         } else {
