@@ -20,9 +20,9 @@
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="radial"
-                android:centerX="26" android:centerY="18"
-                android:gradientRadius="86"
-                android:startColor="#4DFFFFFF"
+                android:centerX="28" android:centerY="16"
+                android:gradientRadius="104"
+                android:startColor="#3DFFFFFF"
                 android:endColor="#00FFFFFF" />
         </aapt:attr>
     </path>
@@ -31,9 +31,9 @@
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="radial"
-                android:centerX="96" android:centerY="100"
-                android:gradientRadius="72"
-                android:startColor="#59000000"
+                android:centerX="116" android:centerY="120"
+                android:gradientRadius="110"
+                android:startColor="#2E000000"
                 android:endColor="#00000000" />
         </aapt:attr>
     </path>
