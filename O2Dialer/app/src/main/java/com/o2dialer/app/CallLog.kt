@@ -1,0 +1,205 @@
+package com.o2dialer.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.o2dialer.app.ui.components.O2Icons
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+// ============================================================ call log
+private fun dayStart(ms: Long): Long {
+    val c = Calendar.getInstance()
+    c.timeInMillis = ms
+    c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0)
+    c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
+    return c.timeInMillis
+}
+
+private fun dayLabel(ms: Long): String {
+    val today = dayStart(System.currentTimeMillis())
+    val day = dayStart(ms)
+    val diff = ((today - day) / 86_400_000L).toInt()
+    return when (diff) {
+        0 -> L(R.string.ui_today_e54621f5)
+        1 -> L(R.string.ui_yesterday_61ec47c2)
+        else -> SimpleDateFormat("EEEE, d MMM", if (Store.cfg.lang == 1) Locale("ar") else Locale.US).format(Date(ms))
+    }
+}
+
+private fun clock(ms: Long): String = SimpleDateFormat("HH:mm", Locale.US).format(Date(ms))
+
+private fun logIcon(s: Int): ImageVector = when (s) {
+    St.ANSWERED, St.DONE -> com.o2dialer.app.ui.components.O2Icons.CallReceived
+    St.NO_ANSWER -> com.o2dialer.app.ui.components.O2Icons.PhoneMissed
+    St.FAILED -> com.o2dialer.app.ui.components.O2Icons.Error
+    else -> com.o2dialer.app.ui.components.O2Icons.Phone
+}
+
+@Composable
+private fun LogRow(l: LogItem, isFirst: Boolean, isLast: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    val color = statusColor(l.status)
+    Column(
+        Modifier.fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(Rd.m))
+            .background(cs.surface)
+            .border(1.dp, cs.outlineVariant, RoundedCornerShape(Rd.m))
+    ) {
+        Row(
+            Modifier.padding(start = Sp.l, end = Sp.l, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(38.dp).clip(CircleShape).background(color.copy(alpha = 0.10f))
+                    .border(1.dp, color.copy(alpha = 0.15f), CircleShape),
+                Alignment.Center
+            ) { Icon(logIcon(l.status), null, tint = readable(color), modifier = Modifier.size(18.dp)) }
+            Spacer(Modifier.width(Sp.m))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    l.name.ifBlank { l.number }, style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                if (l.name.isNotBlank()) NumText(
+                    l.number, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        l.listName, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                    Text("·", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                    Text(
+                        "#${l.attempt}", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant
+                    )
+                }
+            }
+            Spacer(Modifier.width(Sp.s))
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                NumText(clock(l.time), style = MaterialTheme.typography.labelMedium, color = cs.onSurface)
+                Text(
+                    St.label(l.status) + if (l.duration > 0) " · ${fmtDur(l.duration)}" else "",
+                    style = MaterialTheme.typography.labelSmall, color = readable(color), maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun LogScreen() {
+    val ctx = LocalContext.current
+    var f by rememberSaveable { mutableIntStateOf(-1) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var confirm by remember { mutableStateOf(false) }
+    val shown = Store.log.filter {
+        (f == -1 || it.status == f) && (query.isBlank() ||
+            it.name.contains(query, true) || it.number.contains(query) || it.listName.contains(query, true))
+    }
+    val groups = remember(shown, Store.cfg.lang) { shown.groupBy { dayLabel(it.time) } }
+
+    Scaffold(
+        topBar = {
+            BlendBar(
+                L(R.string.ui_call_log_4c2f84a6),
+                subtitle = L(R.string.ui_calls_4ea215bc, shown.size),
+                actions = {
+                    SoftIconButton(
+                        com.o2dialer.app.ui.components.O2Icons.Share, L(R.string.ui_share_log_92b24a45),
+                        onClick = { if (shown.isNotEmpty()) shareText(ctx, Store.logReport(shown)) }
+                    )
+                    Spacer(Modifier.width(Sp.s))
+                    SoftIconButton(
+                        com.o2dialer.app.ui.components.O2Icons.Trash, L(R.string.ui_clear_log_84f5bc4d),
+                        onClick = { if (Store.log.isNotEmpty()) confirm = true }
+                    )
+                }
+            )
+        },
+        containerColor = Color.Transparent
+    ) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize()) {
+            Spacer(Modifier.height(ScreenFrame.contentTop))
+            Box(Modifier.padding(horizontal = Sp.xl)) {
+                V7HistoryHeader(
+                    total = Store.log.size,
+                    answered = Store.log.count { St.isConfirmedAnswered(it.status) },
+                    missed = Store.log.count { it.status == St.NO_ANSWER || it.status == St.FAILED }
+                )
+            }
+            Spacer(Modifier.height(Sp.m))
+            com.o2dialer.app.ui.components.O2InputField(
+                query, { query = it }, L(R.string.ui_search_history), Modifier.padding(horizontal = Sp.xl)
+            )
+            Spacer(Modifier.height(Sp.m))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Sp.xl),
+                horizontalArrangement = Arrangement.spacedBy(Sp.s)
+            ) {
+                listOf(
+                    -1 to L(R.string.ui_all_40d8dc7f), St.ANSWERED to L(R.string.ui_answered_8dc2cade),
+                    St.NO_ANSWER to L(R.string.ui_no_answer_7717c774), St.FAILED to L(R.string.ui_failed_5eae74b5),
+                    St.DONE to L(R.string.ui_unverified_23ef196a)
+                ).forEach { (k, n) -> FilterPill(n, f == k) { f = k } }
+            }
+            if (shown.isEmpty()) {
+                EmptyState(
+                    com.o2dialer.app.ui.components.O2Icons.Clock, L(R.string.ui_no_calls_logged_7ac9e8a0),
+                    L(R.string.ui_every_call_will_be_listed_here_7b214196)
+                )
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(start = Sp.xl, end = Sp.xl, top = Sp.m, bottom = ScreenFrame.contentBottom)
+                ) {
+                    groups.forEach { (day, items) ->
+                        item(key = "day-$day") {
+                            Row(
+                                Modifier.fillMaxWidth().padding(top = Sp.l, bottom = Sp.s),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                SectionLabel(day)
+                                Spacer(Modifier.width(Sp.s))
+                                Box(
+                                    Modifier.weight(1f).height(1.dp)
+                                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                                )
+                                Spacer(Modifier.width(Sp.s))
+                                Text(
+                                    "${items.size}", style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        itemsIndexed(items, key = { i, _ -> "$day-$i" }) { i, l ->
+                            LogRow(l, isFirst = i == 0, isLast = i == items.lastIndex)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (confirm) ConfirmDialog(L(R.string.ui_clear_the_whole_call_log_db3c2744), { confirm = false }) {
+        Store.clearLog(); confirm = false; Store.notify(Tk.INFO, L(R.string.ui_call_log_cleared_1fd03b72))
+    }
+}
