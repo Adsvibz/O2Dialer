@@ -220,51 +220,111 @@ private fun ResultRow(e: Entry, listId: String) {
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min)
             .clip(shape)
-            .background(if (isDarkTheme()) cs.surface else cs.surfaceVariant.copy(alpha = 0.30f))
+            .background(if (isDarkTheme()) cs.surface else cs.surfaceVariant.copy(alpha = 0.28f))
             .then(if (canStage) Modifier.clickable { Store.stageTarget = listId to e.id } else Modifier)
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
-        Row(
-            Modifier.weight(1f).padding(start = Sp.m, end = Sp.m, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            Modifier.weight(1f).padding(start = Sp.m, end = Sp.m, top = 12.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Avatar(
-                e.name.ifBlank { e.number },
-                if (e.stage != Stg.NONE) Stg.color(e.stage) else statusColor(e.status), size = 42.dp
-            )
-            Spacer(Modifier.width(Sp.m))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Avatar(
                     e.name.ifBlank { e.number },
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                    if (e.stage != Stg.NONE) Stg.color(e.stage) else statusColor(e.status), size = 40.dp
                 )
-                if (e.name.isNotBlank()) NumText(
-                    e.number, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant
-                )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatusDot(e.status)
-                    if (e.duration > 0) Text(
-                        "· ${fmtDur(e.duration)}", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant
+                Spacer(Modifier.width(Sp.m))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(
+                        e.name.ifBlank { e.number },
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
-                    if (e.calledAt > 0) Text(
-                        "· ${fmtTime(e.calledAt)}", style = MaterialTheme.typography.labelSmall,
-                        color = cs.onSurfaceVariant, maxLines = 1
+                    if (e.name.isNotBlank()) NumText(
+                        e.number, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant
+                    )
+                    if (e.feedback.isNotBlank()) Text(
+                        e.feedback, style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                        color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (e.feedback.isNotBlank()) Text(
-                    e.feedback, style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                    color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis
-                )
-            }
-            Spacer(Modifier.width(Sp.s))
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Spacer(Modifier.width(Sp.s))
                 if (e.stage != Stg.NONE) StagePill(e.stage)
                 else if (canStage) Pill(L(R.string.ui_stage_71ed493b), cs.primary)
-                if (e.stage != Stg.NONE) WhatsAppButton(e.number, 30.dp)
-                else if (canStage) Icon(
-                    com.o2dialer.app.ui.components.O2Icons.ChevronRight, null, tint = cs.outline, modifier = Modifier.size(18.dp)
+            }
+            Spacer(Modifier.height(Sp.s))
+            Hairline()
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Sp.s)
+            ) {
+                StatusDot(e.status)
+                val meta = buildList {
+                    if (e.calledAt > 0) add(fmtTime(e.calledAt))
+                    if (e.duration > 0) add(fmtDur(e.duration))
+                }.joinToString("  ·  ")
+                if (meta.isNotEmpty()) Text(
+                    meta, style = MaterialTheme.typography.labelSmall,
+                    color = cs.onSurfaceVariant, maxLines = 1
                 )
+                Spacer(Modifier.weight(1f))
+                if (e.stage != Stg.NONE) WhatsAppButton(e.number, 26.dp)
+                else if (canStage) Icon(
+                    com.o2dialer.app.ui.components.O2Icons.ChevronRight, null,
+                    tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+/** Full-sheet campaign picker: a clear, roomy list instead of a small dropdown. */
+@Composable
+private fun CampaignPickerSheet(
+    lists: List<CallList>, selectedId: String, onDismiss: () -> Unit, onPick: (String) -> Unit
+) {
+    val cs = MaterialTheme.colorScheme
+    BSheet(
+        title = T("Choose campaign", "اختر الحملة"),
+        onDismiss = onDismiss,
+        subtitle = T("The results follow the campaign you pick.", "النتايج تحت بتتغير حسب الحملة اللي تختارها.")
+    ) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sp.s)) {
+            lists.forEach { c ->
+                val on = c.id == selectedId
+                val p = Store.prog(c)
+                val shape = RoundedCornerShape(Rd.s)
+                Row(
+                    Modifier.fillMaxWidth().clip(shape)
+                        .background(if (on) cs.primary.copy(alpha = 0.10f) else cs.surfaceVariant.copy(alpha = 0.30f))
+                        .border(1.dp, if (on) cs.primary.copy(alpha = 0.40f) else Color.Transparent, shape)
+                        .clickable { onPick(c.id) }
+                        .heightIn(min = 64.dp).padding(horizontal = Sp.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Sp.m)
+                ) {
+                    IconTile(
+                        com.o2dialer.app.ui.components.O2Icons.Megaphone,
+                        color = if (on) cs.primary else cs.onSurfaceVariant,
+                        size = 38.dp
+                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            c.name, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            "${L(R.string.ui_contacts_a01f7e45, c.entries.size)} · ${p.pct}%",
+                            style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant
+                        )
+                    }
+                    Icon(
+                        if (on) com.o2dialer.app.ui.components.O2Icons.CheckCircle
+                        else com.o2dialer.app.ui.components.O2Icons.ChevronRight,
+                        null, tint = if (on) cs.primary else cs.outline, modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
     }
@@ -315,27 +375,22 @@ fun ResultsScreen(act: MainActivity) {
             val numbersToCopy = resultNumbersForClipboard(categoryRows)
             val changeSlot: (@Composable () -> Unit)? = if (Store.lists.size > 1) {
                 {
-                    Box {
-                        Row(
-                            Modifier.clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.12f))
-                                .border(1.dp, Color.White.copy(alpha = 0.20f), CircleShape)
-                                .clickable { picker = true }
-                                .heightIn(min = 36.dp).padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                T("Change", "تغيير"), color = Color.White,
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                            Icon(
-                                com.o2dialer.app.ui.components.O2Icons.Chevron, null,
-                                tint = Color.White, modifier = Modifier.size(15.dp)
-                            )
-                        }
-                        DropdownMenu(picker, { picker = false }) { Store.lists.forEach { c ->
-                            DropdownMenuItem(text = { Text(c.name) }, onClick = { Store.resultsListId = c.id; picker = false })
-                        } }
+                    Row(
+                        Modifier.clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.12f))
+                            .border(1.dp, Color.White.copy(alpha = 0.20f), CircleShape)
+                            .clickable { picker = true }
+                            .heightIn(min = 36.dp).padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            T("Change", "تغيير"), color = Color.White,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        Icon(
+                            com.o2dialer.app.ui.components.O2Icons.Chevron, null,
+                            tint = Color.White, modifier = Modifier.size(15.dp)
+                        )
                     }
                 }
             } else null
@@ -454,6 +509,11 @@ fun ResultsScreen(act: MainActivity) {
         }
     }
     if (sharing && list != null) ReferenceShareModal(list, offerSystemShare = true) { sharing = false }
+    if (picker && list != null) CampaignPickerSheet(
+        lists = Store.lists, selectedId = list.id,
+        onDismiss = { picker = false },
+        onPick = { cid -> Store.resultsListId = cid; picker = false }
+    )
 }
 
 // ============================================================ call log
