@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -170,37 +171,7 @@ private fun PrecisionCampaignContent(
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                val interaction = remember { MutableInteractionSource() }
-                val focused by interaction.collectIsFocusedAsState()
-                Row(
-                    Modifier.weight(1f).height(44.dp)
-                        .clip(CircleShape)
-                        .background(if (focused) MaterialTheme.colorScheme.surfaceVariant else Soft)
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(com.o2dialer.app.ui.components.O2Icons.Search, null, tint = Muted, modifier = Modifier.size(17.dp))
-                    Spacer(Modifier.width(9.dp))
-                    BasicTextField(
-                        value = query, onValueChange = { query = it }, singleLine = true,
-                        interactionSource = interaction,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = Ink),
-                        modifier = Modifier.weight(1f).keepFieldVisible(),
-                        decorationBox = { inner ->
-                            Box {
-                                if (query.isEmpty()) Text(L(R.string.ui_search_campaigns_349b7b2b),
-                                    color = Muted, style = MaterialTheme.typography.bodyMedium)
-                                inner()
-                            }
-                        }
-                    )
-                    if (query.isNotBlank()) {
-                        IconButton(onClick = { query = "" }, modifier = Modifier.size(28.dp)) {
-                            Icon(com.o2dialer.app.ui.components.O2Icons.Close, L(R.string.ui_clear_aeaec2c6), tint = Muted,
-                                modifier = Modifier.size(16.dp))
-                        }
-                    }
-                }
+                O2InputField(query, { query = it }, L(R.string.ui_search_campaigns_349b7b2b), Modifier.weight(1f))
                 Box {
                     IconButton(onClick = { sortMenu = true },
                         modifier = Modifier.size(44.dp).clip(CircleShape)
@@ -312,7 +283,14 @@ private fun PrecisionCampaignContent(
                 Column(Modifier.fillMaxWidth().padding(vertical = 48.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(com.o2dialer.app.ui.components.O2Icons.FolderOpen, null, tint = Muted, modifier = Modifier.size(30.dp))
+                    Box(
+                        Modifier.size(72.dp).clip(RoundedCornerShape(20.dp))
+                            .background(Soft.copy(alpha = 0.55f))
+                            .border(1.dp, Line, RoundedCornerShape(20.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(com.o2dialer.app.ui.components.O2Icons.FolderOpen, null, tint = Muted, modifier = Modifier.size(28.dp))
+                    }
                     Text(if (lists.isEmpty()) L(R.string.ui_no_campaigns_yet_9ae627c5)
                         else L(R.string.ui_no_matching_campaigns_ef2c66df),
                         fontWeight = FontWeight.Bold, color = Ink)
@@ -407,9 +385,13 @@ private fun PrecisionCampaignCard(
 
     Column(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .shadow(
+                if (selected) 0.dp else 5.dp, RoundedCornerShape(20.dp),
+                ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.07f)
+            )
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Ink else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
+            .border(if (selected) 2.dp else 1.dp, if (selected) Ink else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
             .combinedClickable(
                 onClick = { if (selecting) onToggle() else onOpen() },
                 onLongClick = onToggle
@@ -499,9 +481,9 @@ private fun PrecisionCampaignCard(
             Text("${visualPercent}%", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ink)
         }
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)
-            .background(Ink.copy(alpha = .06f)).padding(2.dp)) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth((visualPercent / 100f).coerceIn(0f, 1f))
+        Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Ink.copy(alpha = .07f))) {
+            Box(Modifier.fillMaxHeight().clip(CircleShape)
+                .fillMaxWidth((visualPercent / 100f).coerceIn(0f, 1f))
                 .background(if (running || status == "active") ProgressBlue else Ink))
         }
         Spacer(Modifier.height(6.dp))
