@@ -157,11 +157,9 @@ fun LogScreen() {
                     LogAction(O2Icons.Share, L(R.string.ui_share_log_92b24a45)) {
                         if (shown.isNotEmpty()) shareText(ctx, Store.logReport(shown))
                     }
-                    Spacer(Modifier.width(Sp.s))
                     LogAction(O2Icons.Trash, L(R.string.ui_clear_log_84f5bc4d)) {
                         if (Store.log.isNotEmpty()) confirm = true
                     }
-                    Spacer(Modifier.width(Sp.s))
                     LogAction(O2Icons.Globe, L(R.string.ui_change_language_1c32e0d1)) {
                         LanguageTransition.toggle()
                     }
