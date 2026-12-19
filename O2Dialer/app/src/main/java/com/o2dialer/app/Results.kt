@@ -113,7 +113,7 @@ private fun WhatsAppMini(number: String) {
     }
 }
 
-/** The campaign summary: identity, progress, key numbers and one primary action. */
+/** The campaign summary: identity, progress and key numbers in one card. */
 @Composable
 private fun ResultsHero(
     name: String, total: Int, called: Int, answered: Int, remaining: Int, pct: Int,
@@ -379,6 +379,7 @@ private fun CampaignPickerPopup(
                         Text(
                             c.name,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = cs.onSurface,
                             maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                         Text(
