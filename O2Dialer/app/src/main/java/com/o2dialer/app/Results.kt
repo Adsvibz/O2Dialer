@@ -45,49 +45,99 @@ import java.util.Locale
 private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(50)
-    val bg by animateColorAsState(if (selected) cs.primary else cs.surface, tween(220), label = "pillBg")
-    val fg by animateColorAsState(if (selected) cs.onPrimary else cs.onSurfaceVariant, tween(220), label = "pillFg")
+    val bg by animateColorAsState(if (selected) cs.onSurface else Color.Transparent, tween(200), label = "pillBg")
+    val fg by animateColorAsState(if (selected) cs.surface else cs.onSurfaceVariant, tween(200), label = "pillFg")
     Box(
         Modifier.clip(shape).background(bg)
-            .border(1.dp, if (selected) Color.Transparent else cs.outline.copy(alpha = 0.7f), shape)
+            .border(1.dp, if (selected) Color.Transparent else cs.outlineVariant, shape)
             .clickable(onClick = onClick)
-            .heightIn(min = 48.dp).padding(horizontal = 14.dp),
+            .heightIn(min = 40.dp).padding(horizontal = 14.dp),
         Alignment.Center
     ) {
         Text(
             label, style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = fg, maxLines = 1
         )
     }
 }
 
+/** The campaign summary: identity, progress, key numbers and one primary action. */
 @Composable
-private fun StatFilter(
-    label: String, value: Int, color: Color, selected: Boolean, modifier: Modifier, onClick: () -> Unit
+private fun ResultsHero(
+    name: String, total: Int, called: Int, answered: Int, remaining: Int, pct: Int,
+    actionLabel: String, changeSlot: (@Composable () -> Unit)?, onAction: () -> Unit
 ) {
-    val cs = MaterialTheme.colorScheme
-    val bg by animateColorAsState(
-        if (selected) color.copy(alpha = 0.12f) else Color.Transparent, tween(220), label = "statBg"
-    )
-    Column(
-        modifier.clip(RoundedCornerShape(Rd.s)).background(bg)
-            .clickable(onClick = onClick).padding(vertical = 9.dp, horizontal = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        CountUp(
-            value, color = if (selected) readable(color) else cs.onSurface,
-            style = MaterialTheme.typography.displaySmall.copy(fontSize = 28.sp, lineHeight = 30.sp)
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Dot(color, 5.dp)
-            Spacer(Modifier.width(5.dp))
-            Text(
-                label, style = MaterialTheme.typography.labelSmall,
-                color = if (selected) readable(color) else cs.onSurfaceVariant, maxLines = 1
-            )
+    val white = Color.White
+    O2Card(Modifier.fillMaxWidth(), hero = true) {
+        Column(Modifier.padding(Sp.xl), verticalArrangement = Arrangement.spacedBy(Sp.l)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.m)) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
+                        .background(white.copy(alpha = 0.13f))
+                        .border(1.dp, white.copy(alpha = 0.18f), RoundedCornerShape(13.dp)),
+                    Alignment.Center
+                ) { Icon(com.o2dialer.app.ui.components.O2Icons.Megaphone, null, tint = white, modifier = Modifier.size(19.dp)) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(
+                        name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = white, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        L(R.string.ui_contacts_a01f7e45, total),
+                        style = MaterialTheme.typography.bodySmall, color = white.copy(alpha = 0.68f)
+                    )
+                }
+                changeSlot?.invoke()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.l)) {
+                ProgressRing(pct / 100f, 76.dp, 7.dp, white, white.copy(alpha = 0.16f)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            "$pct%",
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = white
+                        )
+                        Text(
+                            T("done", "مكتمل"),
+                            style = MaterialTheme.typography.labelSmall, color = white.copy(alpha = 0.6f)
+                        )
+                    }
+                }
+                Row(Modifier.weight(1f)) {
+                    HeroStat(L(R.string.ui_called_c764210c), called, white, Modifier.weight(1f))
+                    HeroStat(L(R.string.ui_remaining_8cbe3646), remaining, white, Modifier.weight(1f))
+                    HeroStat(L(R.string.ui_answered_f0c92feb), answered, white, Modifier.weight(1f))
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().clip(CircleShape).background(white)
+                    .clickable(onClick = onAction).heightIn(min = 50.dp).padding(horizontal = Sp.xl),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(com.o2dialer.app.ui.components.O2Icons.Play, null, tint = InkCard, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(Sp.s))
+                Text(
+                    actionLabel, color = InkCard,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun HeroStat(label: String, value: Int, color: Color, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(
+            "$value",
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = color
+        )
+        Text(
+            label, style = MaterialTheme.typography.labelSmall, color = color.copy(alpha = 0.62f),
+            maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -96,7 +146,7 @@ private fun StatFilter(
 private fun StageShareBar(entries: List<Entry>, total: Int) {
     val cs = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().height(10.dp).clip(CircleShape)
+        Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)
             .background(cs.outlineVariant.copy(alpha = 0.55f))
     ) {
         Stg.all.forEach { k ->
@@ -108,47 +158,78 @@ private fun StageShareBar(entries: List<Entry>, total: Int) {
     }
 }
 
+/** Chart-style legend: every stage with its count, tappable to filter the list. */
 @Composable
-private fun StageChip(stage: Int, count: Int, selected: Boolean, onClick: () -> Unit) {
-    val c = Stg.color(stage)
+private fun StageLegend(entries: List<Entry>, selected: Int, onSelect: (Int) -> Unit) {
+    val cells = listOf(-1 to entries.size) + Stg.all.map { k -> k to entries.count { it.stage == k } }
+    Column(verticalArrangement = Arrangement.spacedBy(Sp.s)) {
+        cells.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
+                row.forEach { (k, count) ->
+                    StageLegendCell(
+                        label = if (k == -1) L(R.string.ui_all_40d8dc7f) else Stg.label(k),
+                        count = count,
+                        color = if (k == -1) Brand else Stg.color(k),
+                        selected = selected == k,
+                        modifier = Modifier.weight(1f)
+                    ) { onSelect(k) }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun StageLegendCell(
+    label: String, count: Int, color: Color, selected: Boolean, modifier: Modifier, onClick: () -> Unit
+) {
     val cs = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(50)
-    val bg by animateColorAsState(if (selected) c.copy(alpha = 0.16f) else cs.surface, tween(200), label = "stageChipBg")
+    val shape = RoundedCornerShape(Rd.s)
+    val bg by animateColorAsState(
+        if (selected) color.copy(alpha = 0.14f) else cs.surfaceVariant.copy(alpha = 0.34f),
+        tween(200), label = "legendBg"
+    )
     Row(
-        Modifier.clip(shape).background(bg)
-            .border(1.dp, if (selected) c.copy(alpha = 0.45f) else cs.outlineVariant, shape)
-            .clickable(onClick = onClick).heightIn(min = 40.dp).padding(horizontal = 12.dp),
+        modifier.clip(shape).background(bg)
+            .border(1.dp, if (selected) color.copy(alpha = 0.45f) else Color.Transparent, shape)
+            .clickable(onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        Icon(stageIcon(stage), null, tint = readable(c), modifier = Modifier.size(14.dp))
-        Text(Stg.label(stage), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        Dot(color, 8.dp)
         Text(
-            "$count", style = MaterialTheme.typography.labelSmall,
-            color = if (selected) readable(c) else cs.onSurfaceVariant, maxLines = 1
+            label, style = MaterialTheme.typography.labelMedium,
+            color = if (count > 0) cs.onSurface else cs.onSurfaceVariant,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+        )
+        Text(
+            "$count", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+            color = if (count > 0) readable(color) else cs.onSurfaceVariant
         )
     }
 }
 
 @Composable
-private fun ResultRow(e: Entry, listId: String, isFirst: Boolean, isLast: Boolean) {
+private fun ResultRow(e: Entry, listId: String) {
     val cs = MaterialTheme.colorScheme
     val canStage = St.isAnswered(e.status)
-    Column(
-        Modifier.fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(Rd.m))
-            .background(cs.surface)
-            .border(1.dp, cs.outlineVariant, RoundedCornerShape(Rd.m))
+    val accent = if (e.stage != Stg.NONE) Stg.color(e.stage) else statusColor(e.status)
+    val shape = RoundedCornerShape(Rd.s)
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+            .clip(shape)
+            .background(if (isDarkTheme()) cs.surface else cs.surfaceVariant.copy(alpha = 0.30f))
             .then(if (canStage) Modifier.clickable { Store.stageTarget = listId to e.id } else Modifier)
     ) {
+        Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
         Row(
-            Modifier.padding(start = Sp.l, end = Sp.m, top = 13.dp, bottom = 13.dp),
+            Modifier.weight(1f).padding(start = Sp.m, end = Sp.m, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Avatar(
                 e.name.ifBlank { e.number },
-                if (e.stage != Stg.NONE) Stg.color(e.stage) else statusColor(e.status), size = 44.dp
+                if (e.stage != Stg.NONE) Stg.color(e.stage) else statusColor(e.status), size = 42.dp
             )
             Spacer(Modifier.width(Sp.m))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -231,7 +312,33 @@ fun ResultsScreen(act: MainActivity) {
             val categoryRows = resultCategoryEntries(list.entries, stage, outcome)
             val rows = searchResultEntries(categoryRows, query)
             val numbersToCopy = resultNumbersForClipboard(categoryRows)
-            LazyColumn(Modifier.padding(pad),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=ScreenFrame.contentTop,bottom=ScreenFrame.contentBottom),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            val changeSlot: (@Composable () -> Unit)? = if (Store.lists.size > 1) {
+                {
+                    Box {
+                        Row(
+                            Modifier.clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.12f))
+                                .border(1.dp, Color.White.copy(alpha = 0.20f), CircleShape)
+                                .clickable { picker = true }
+                                .heightIn(min = 36.dp).padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                T("Change", "تغيير"), color = Color.White,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                            Icon(
+                                com.o2dialer.app.ui.components.O2Icons.Chevron, null,
+                                tint = Color.White, modifier = Modifier.size(15.dp)
+                            )
+                        }
+                        DropdownMenu(picker, { picker = false }) { Store.lists.forEach { c ->
+                            DropdownMenuItem(text = { Text(c.name) }, onClick = { Store.resultsListId = c.id; picker = false })
+                        } }
+                    }
+                }
+            } else null
+            LazyColumn(Modifier.padding(pad),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=ScreenFrame.contentTop,bottom=ScreenFrame.contentBottom),verticalArrangement=Arrangement.spacedBy(Sp.m)) {
                 item {
                     val label = when {
                         Store.campActive() -> L(R.string.ui_return_to_live_session_404572f9)
@@ -240,40 +347,17 @@ fun ResultsScreen(act: MainActivity) {
                         p.total > 0 && p.remaining == 0 -> L(R.string.ui_restart_campaign_062996bf)
                         else -> L(R.string.ui_start_campaign_28d1c94b)
                     }
-                    com.o2dialer.app.ui.components.O2Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(Sp.l), verticalArrangement = Arrangement.spacedBy(Sp.m)) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.m)) {
-                                IconTile(com.o2dialer.app.ui.components.O2Icons.Megaphone)
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
-                                        list.name, style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        L(R.string.ui_contacts_a01f7e45, list.entries.size),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                if (Store.lists.size > 1) Box {
-                                    BButton(
-                                        T("Change", "تغيير"), { picker = true }, kind = BtnKind.Tonal,
-                                        icon = com.o2dialer.app.ui.components.O2Icons.Chevron, compact = true
-                                    )
-                                    DropdownMenu(picker, { picker = false }) { Store.lists.forEach { c ->
-                                        DropdownMenuItem(text = { Text(c.name) }, onClick = { Store.resultsListId = c.id; picker = false })
-                                    } }
-                                }
-                            }
-                            BButton(label, {
-                                if (Store.campActive()) Store.tab = 1
-                                else if (list.entries.isEmpty()) { Store.selectedListId = list.id; Store.tab = 0 }
-                                else act.startCampaign(list.id, p.called > 0 && p.remaining == 0)
-                            }, Modifier.fillMaxWidth(), icon = com.o2dialer.app.ui.components.O2Icons.Play)
+                    ResultsHero(
+                        name = list.name, total = list.entries.size, called = p.called,
+                        answered = p.answered, remaining = p.remaining, pct = p.pct,
+                        actionLabel = label, changeSlot = changeSlot,
+                        onAction = {
+                            if (Store.campActive()) Store.tab = 1
+                            else if (list.entries.isEmpty()) { Store.selectedListId = list.id; Store.tab = 0 }
+                            else act.startCampaign(list.id, p.called > 0 && p.remaining == 0)
                         }
-                    }
+                    )
                 }
-                item { V7ResultsHeader(p) }
                 if(p.unverified>0) item { Banner(Tk.INFO,L(R.string.ui_unverified_calls_935baf8e, p.unverified),
                     L(R.string.ui_these_calls_are_not_counted_as_confirm_443022e3)) }
                 item {
@@ -281,7 +365,10 @@ fun ResultsScreen(act: MainActivity) {
                         Column(Modifier.padding(Sp.l), verticalArrangement = Arrangement.spacedBy(Sp.m)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(L(R.string.ui_stage_distribution_95944235), style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        L(R.string.ui_stage_distribution_95944235),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                    )
                                     Text(
                                         L(R.string.ui_classified_contacts_10849ea4, classified),
                                         style = MaterialTheme.typography.bodySmall,
@@ -293,15 +380,7 @@ fun ResultsScreen(act: MainActivity) {
                                 }
                             }
                             StageShareBar(list.entries, classified)
-                            Row(
-                                Modifier.horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Stg.all.forEach { k ->
-                                    val count = list.entries.count { it.stage == k }
-                                    StageChip(k, count, stage == k) { stage = if (stage == k) -1 else k }
-                                }
-                            }
+                            StageLegend(list.entries, stage) { stage = if (stage == it) -1 else it }
                         }
                     }
                 }
@@ -310,7 +389,7 @@ fun ResultsScreen(act: MainActivity) {
                         com.o2dialer.app.ui.components.O2InputField(
                             query, { query = it }, L(R.string.ui_search_contacts_or_notes_5ad47609)
                         )
-                        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(Sp.s)) {
                             listOf(-1 to L(R.string.ui_all_40d8dc7f),St.ANSWERED to L(R.string.ui_answered_f0c92feb),St.NO_ANSWER to L(R.string.ui_no_answer_b66d7832),St.FAILED to L(R.string.ui_failed_5eae74b5),St.DONE to L(R.string.ui_unverified_23ef196a)).forEach { (k,label) ->
                                 FilterPill(label,outcome==k) {outcome=k}
                             }
@@ -319,12 +398,12 @@ fun ResultsScreen(act: MainActivity) {
                             Text(
                                 L(R.string.ui_contacts_a01f7e45, rows.size),
                                 Modifier.weight(1f),
-                                style = MaterialTheme.typography.titleSmall
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                             )
                             if (stage != -1 || outcome != -1 || query.isNotBlank()) TextButton(
                                 onClick = { stage = -1; outcome = -1; query = "" }
                             ) { Text(L(R.string.ui_clear_filters_48a9b1a9)) }
-                            IconButton(
+                            TextButton(
                                 onClick = {
                                     val clipboard = ctx.getSystemService(ClipboardManager::class.java)
                                     val copied = runCatching {
@@ -342,21 +421,34 @@ fun ResultsScreen(act: MainActivity) {
                                     )) else Store.notify(Tk.ERROR, T("Unable to copy numbers", "تعذر نسخ الأرقام"))
                                 },
                                 enabled = numbersToCopy.isNotEmpty(),
-                                modifier = Modifier.size(48.dp)
+                                colors = ButtonDefaults.textButtonColors(contentColor = subtleAccentIconColor())
                             ) {
-                                Icon(
-                                    O2Icons.Copy,
-                                    contentDescription = T("Copy all numbers in selected filters", "نسخ كل أرقام التصنيف المحدد"),
-                                    modifier = Modifier.size(16.dp),
-                                    tint = if (numbersToCopy.isNotEmpty()) subtleAccentIconColor()
-                                        else MaterialTheme.colorScheme.onSurface.copy(alpha = .38f)
-                                )
+                                Icon(O2Icons.Copy, null, modifier = Modifier.size(15.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(T("Copy", "نسخ"), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     }
                 }
-                if(rows.isEmpty()) item { Text(L(R.string.ui_no_matching_contacts_17c191b2),color=MaterialTheme.colorScheme.onSurfaceVariant) }
-                itemsIndexed(rows,key={_,e->e.id}) {i,e->ResultRow(e,list.id,i==0,i==rows.lastIndex)}
+                if(rows.isEmpty()) item {
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = Sp.xxl),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Sp.s)
+                    ) {
+                        Icon(
+                            O2Icons.Search, null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                            modifier = Modifier.size(26.dp)
+                        )
+                        Text(
+                            L(R.string.ui_no_matching_contacts_17c191b2),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                itemsIndexed(rows,key={_,e->e.id}) {_,e->ResultRow(e,list.id)}
             }
         }
     }
