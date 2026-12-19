@@ -173,11 +173,15 @@ private fun PrecisionCampaignContent(
                 verticalAlignment = Alignment.CenterVertically) {
                 O2InputField(query, { query = it }, L(R.string.ui_search_campaigns_349b7b2b), Modifier.weight(1f))
                 Box {
-                    IconButton(onClick = { sortMenu = true },
-                        modifier = Modifier.size(44.dp).clip(CircleShape)
-                            .background(Soft)) {
-                        Icon(com.o2dialer.app.ui.components.O2Icons.Filter, L(R.string.ui_sort_f4cfeec2), tint = Muted,
-                            modifier = Modifier.size(18.dp))
+                    val csBar = MaterialTheme.colorScheme
+                    Box(Modifier.size(44.dp)
+                        .shadow(4.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
+                        .clip(CircleShape).background(csBar.surface)
+                        .border(1.dp, csBar.outline.copy(alpha = 0.36f), CircleShape)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { sortMenu = true },
+                        contentAlignment = Alignment.Center) {
+                        Icon(com.o2dialer.app.ui.components.O2Icons.Filter, L(R.string.ui_sort_f4cfeec2),
+                            tint = subtleAccentIconColor(), modifier = Modifier.size(18.dp))
                     }
                     DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                         listOf(
