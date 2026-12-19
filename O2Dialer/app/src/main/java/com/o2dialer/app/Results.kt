@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.o2dialer.app.ui.components.O2Card
 import com.o2dialer.app.ui.components.O2Icons
 import java.text.SimpleDateFormat
 import java.util.Calendar
