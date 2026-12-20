@@ -1,40 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <!-- app orange field -->
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- ground: linear gradient across the tile -->
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="6" android:startY="0"
-                android:endX="102" android:endY="108"
-                android:startColor="#F0683F"
-                android:centerColor="#E2532B"
-                android:endColor="#C4401F" />
+                android:startX="6" android:startY="6"
+                android:endX="102" android:endY="102"
+                android:startColor="#FFF4631B"
+                android:centerColor="#FFF77420"
+                android:endColor="#FFF9A03F" />
         </aapt:attr>
     </path>
-    <!-- soft top-left light -->
-    <path android:pathData="M0,0h108v108h-108z">
+    <!-- warm light the dome throws on the ground -->
+    <path android:pathData="M-3.316,76.392 a57.316,57.316 0 1,0 114.631,0 a57.316,57.316 0 1,0 -114.631,0 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="radial"
-                android:centerX="28" android:centerY="16"
-                android:gradientRadius="104"
-                android:startColor="#3DFFFFFF"
-                android:endColor="#00FFFFFF" />
-        </aapt:attr>
-    </path>
-    <!-- bottom-right depth -->
-    <path android:pathData="M0,0h108v108h-108z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="radial"
-                android:centerX="116" android:centerY="120"
-                android:gradientRadius="110"
-                android:startColor="#2E000000"
-                android:endColor="#00000000" />
+                android:centerX="54.000" android:centerY="76.392"
+                android:gradientRadius="57.316"
+                android:startColor="#88FFE0AE"
+                android:centerColor="#33FFC98A"
+                android:endColor="#00FFC98A" />
         </aapt:attr>
     </path>
 </vector>
