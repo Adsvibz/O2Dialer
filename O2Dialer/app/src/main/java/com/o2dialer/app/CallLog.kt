@@ -30,13 +30,8 @@ import java.util.Date
 import java.util.Locale
 
 // ============================================================ call log
-/** One digit style for the whole log: Arabic digits when the app is Arabic. */
-private fun logDigits(s: String): String {
-    if (Store.cfg.lang != 1) return s
-    val out = StringBuilder(s.length)
-    for (c in s) out.append(if (c in '0'..'9') '\u0660' + (c - '0') else c)
-    return out.toString()
-}
+/** One digit style for the whole log: Latin digits, like the rest of the app. */
+private fun logDigits(s: String): String = latinDigits(s)
 
 private fun dayStart(ms: Long): Long {
     val c = Calendar.getInstance()
