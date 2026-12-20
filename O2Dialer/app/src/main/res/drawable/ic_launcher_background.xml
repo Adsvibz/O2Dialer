@@ -5,28 +5,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- ground: linear gradient across the tile -->
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="6" android:startY="6"
-                android:endX="102" android:endY="102"
-                android:startColor="#FFF4631B"
-                android:centerColor="#FFF77420"
-                android:endColor="#FFF9A03F" />
-        </aapt:attr>
-    </path>
-    <!-- warm light the dome throws on the ground -->
-    <path android:pathData="M-3.316,76.392 a57.316,57.316 0 1,0 114.631,0 a57.316,57.316 0 1,0 -114.631,0 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="radial"
-                android:centerX="54.000" android:centerY="76.392"
-                android:gradientRadius="57.316"
-                android:startColor="#88FFE0AE"
-                android:centerColor="#33FFC98A"
-                android:endColor="#00FFC98A" />
+                android:startX="16.52" android:startY="32.36"
+                android:endX="91.48" android:endY="75.64">
+                    <item android:offset="0.000" android:color="#F35F1A" />
+                    <item android:offset="0.250" android:color="#F5701D" />
+                    <item android:offset="0.500" android:color="#F78020" />
+                    <item android:offset="0.750" android:color="#F89024" />
+                    <item android:offset="1.000" android:color="#FAA127" />
+            </gradient>
         </aapt:attr>
     </path>
 </vector>
