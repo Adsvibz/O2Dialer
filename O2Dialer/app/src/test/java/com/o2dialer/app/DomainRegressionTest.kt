@@ -88,6 +88,13 @@ class DomainRegressionTest {
         assertEquals(10, p.called)
     }
 
+    @Test fun savedSessionRoundTripsThroughJson() {
+        val s = SavedSession(listId = "l1", queue = listOf("a", "b"), loop = 2,
+            retries = mapOf("a" to 1), ts = 1_700_000_000_000L)
+        assertEquals(s, SavedSession.fromJson(JSONObject(s.toJson().toString())))
+        assertNull(SavedSession.fromJson(JSONObject()))
+    }
+
     @Test fun existingConfigurationRoundTripsWithoutChangingSettings() {
         val cfg = Cfg(lang = 1, delaySec = 12, randomDelay = true, delayMaxSec = 25,
             retries = 3, loops = 2, countryCode = "20", autoSpeaker = false, themeMode = 2)
