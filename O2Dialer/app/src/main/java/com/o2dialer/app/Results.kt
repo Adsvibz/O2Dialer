@@ -190,18 +190,22 @@ private fun HeroStat(label: String, value: Int, color: Color, modifier: Modifier
     }
 }
 
-/** One segmented bar shows the whole stage mix at a glance. */
+/** One segmented bar shows the whole stage mix; each segment filters the list too. */
 @Composable
-private fun StageShareBar(entries: List<Entry>, total: Int) {
+private fun StageShareBar(entries: List<Entry>, total: Int, selected: Int, onSelect: (Int) -> Unit) {
     val cs = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)
+        Modifier.fillMaxWidth().height(12.dp).clip(CircleShape)
             .background(cs.outlineVariant.copy(alpha = 0.55f))
     ) {
         Stg.all.forEach { k ->
             val count = entries.count { it.stage == k }
             if (count > 0 && total > 0) Box(
-                Modifier.weight(count.toFloat()).fillMaxHeight().background(Stg.color(k))
+                Modifier.weight(count.toFloat()).fillMaxHeight()
+                    .background(
+                        Stg.color(k).copy(alpha = if (selected == Stg.NONE || selected == k) 1f else 0.30f)
+                    )
+                    .clickable(onClickLabel = Stg.label(k)) { onSelect(k) }
             )
         }
     }
@@ -210,15 +214,14 @@ private fun StageShareBar(entries: List<Entry>, total: Int) {
 /** Chart-style legend: every stage with its count, tappable to filter the list. */
 @Composable
 private fun StageLegend(entries: List<Entry>, selected: Int, onSelect: (Int) -> Unit) {
-    val cells = listOf(-1 to entries.size) + Stg.all.map { k -> k to entries.count { it.stage == k } }
     Column(verticalArrangement = Arrangement.spacedBy(Sp.s)) {
-        cells.chunked(2).forEach { row ->
+        Stg.all.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
-                row.forEach { (k, count) ->
+                row.forEach { k ->
                     StageLegendCell(
-                        label = if (k == -1) L(R.string.ui_all_40d8dc7f) else Stg.label(k),
-                        count = count,
-                        color = if (k == -1) Brand else Stg.color(k),
+                        label = Stg.label(k),
+                        count = entries.count { it.stage == k },
+                        color = Stg.color(k),
                         selected = selected == k,
                         modifier = Modifier.weight(1f)
                     ) { onSelect(k) }
@@ -416,7 +419,7 @@ internal fun searchResultEntries(entries: List<Entry>, query: String): List<Entr
     if (term.isEmpty()) return entries
     return entries.filter {
         it.name.contains(term, ignoreCase = true) ||
-            it.number.contains(term, ignoreCase = true) ||
+            it.number.contains(term) ||
             it.feedback.contains(term, ignoreCase = true)
     }
 }
@@ -530,7 +533,7 @@ fun ResultsScreen(act: MainActivity) {
                     L(R.string.ui_these_calls_are_not_counted_as_confirm_443022e3)) }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(Sp.m)) {
-                        // The whole stage mix in one bar, then one row of status filters.
+                        // The whole stage mix in one bar; tapping a stage (bar or legend) filters the list.
                         Column(verticalArrangement = Arrangement.spacedBy(Sp.s)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -543,7 +546,12 @@ fun ResultsScreen(act: MainActivity) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            StageShareBar(list.entries, classified)
+                            StageShareBar(list.entries, classified, stage) { k ->
+                                stage = if (stage == k) Stg.NONE else k
+                            }
+                            StageLegend(list.entries, stage) { k ->
+                                stage = if (stage == k) Stg.NONE else k
+                            }
                         }
                         com.o2dialer.app.ui.components.O2InputField(
                             query, { query = it }, L(R.string.ui_search_contacts_or_notes_5ad47609)
