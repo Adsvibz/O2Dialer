@@ -149,6 +149,7 @@ private fun SetupInlineFact(
 
 @Composable
 private fun RunSetupPanel() {
+    val cs = MaterialTheme.colorScheme
     val settings = Store.cfg
     val interaction = remember { MutableInteractionSource() }
     val delay = if (settings.randomDelay) {
@@ -162,8 +163,8 @@ private fun RunSetupPanel() {
             .heightIn(min = 52.dp)
             .pressScale(interaction)
             .clip(RoundedCornerShape(14.dp))
-            .background(Color.White)
-            .border(1.dp, Color(0xFFE9EBEF), RoundedCornerShape(14.dp))
+            .background(cs.surface)
+            .border(1.dp, cs.outlineVariant, RoundedCornerShape(14.dp))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -336,14 +337,14 @@ private fun ReadyHero(selected: CallList?, p: Prog?, act: MainActivity) {
         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(L(R.string.ui_ready_to_call_61a4b92c), fontSize = 12.sp, color = cs.onSurfaceVariant)
             Text(selected?.name ?: L(R.string.ref_no_campaign_selected), Modifier.padding(top = 4.dp), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (p == null) L(R.string.ref_pick_campaign_hint) else if(p.total == 0) L(R.string.ref_empty_campaign_hint) else L(R.string.ref_ready_remaining, p.remaining, p.total) + " · " + (if(selected?.simSlot == -1) L(R.string.ui_default_sim_bf6ca60e) else "SIM " + ((selected?.simSlot ?: 0) + 1)),
+            Text(if (p == null) L(R.string.ref_pick_campaign_hint) else if(p.total == 0) L(R.string.ref_empty_campaign_hint) else L(R.string.ref_ready_remaining, p.remaining, p.total) + " · " + (if(selected?.simSlot == -1) L(R.string.ui_default_sim_bf6ca60e) else L(R.string.ui_sim_bcecb5b1, ((selected?.simSlot ?: 0) + 1).toString())),
                 Modifier.padding(top = 4.dp, bottom = 16.dp), fontSize = 12.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
             val startTouch = remember { MutableInteractionSource() }
             if (selected != null && p != null) Button({
                 if (p.total == 0) { Store.selectedListId = selected.id; Store.tab = 0 }
                 else act.startCampaign(selected.id, p.called > 0 && p.remaining == 0)
             }, Modifier.heightIn(min = 46.dp).pressScale(startTouch), shape = CircleShape,
-                interactionSource = startTouch, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White), contentPadding = PaddingValues(horizontal = 24.dp)) {
+                interactionSource = startTouch, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White), contentPadding = PaddingValues(horizontal = 24.dp)) {
                 Icon(if(p.total == 0) O2Icons.PersonAdd else O2Icons.Phone, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(L(if(p.total == 0) R.string.ref_add_contacts else if(p.remaining == 0) R.string.ui_restart_campaign_062996bf else if(p.called > 0) R.string.ui_resume_1c6804ad else R.string.ui_start_campaign_28d1c94b), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
