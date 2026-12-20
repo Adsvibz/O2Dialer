@@ -63,7 +63,6 @@ private fun SettingsFooter() {
 fun SettingsScreen() {
     val c = Store.cfg
     val ctx = LocalContext.current
-    var confirmClearLog by remember { mutableStateOf(false) }
     fun up(f: (Cfg) -> Cfg) = Store.updateCfg(f)
 
     SettingsAccordion {
@@ -105,21 +104,31 @@ fun SettingsScreen() {
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
 
-            // ------------------------------------------------------------ Calls
-            // One group for everything that changes a call; subdivisions are quiet dividers.
-            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Phone, T("Calls", "المكالمات")) {
-                val groupTitle: @Composable (String) -> Unit = { title ->
-                    Text(
-                        title, Modifier.padding(top = Sp.s),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                val divider: @Composable () -> Unit = {
-                    HorizontalDivider(Modifier.padding(vertical = Sp.s), color = MaterialTheme.colorScheme.outlineVariant)
-                }
+            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Globe, L(R.string.ui_general_509ae930)) {
+                ReferenceSettingChoice(L(R.string.ui_language_a2d96192), listOf("English", "العربية"), c.lang) { i -> LanguageTransition.changeTo(i) }
+                ReferenceSettingChoice(L(R.string.ui_appearance_d1df9e0b), listOf("System", "Light", "Dark"), c.themeMode) { i -> up { it.copy(themeMode = i) } }
+                com.o2dialer.app.ui.components.ReferenceColorOption()
+                ReferenceSettingCheck(
+                    L(R.string.ui_use_system_colours_f2cc791e),
+                    L(R.string.ui_material_you_android_12_and_above_d132b020),
+                    c.dynamicColor
+                ) { v -> up { it.copy(dynamicColor = v) } }
+                ReferenceDeviceFrameOption()
+            }
 
-                groupTitle(T("Campaign", "الحملة"))
+            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Timer, L(R.string.ui_timing_72ace5eb)) {
+                SliderRow(L(R.string.ui_delay_between_calls_380656be), c.delaySec, 0, 120, L(R.string.ui_s_5cc34057)) { v -> up { it.copy(delaySec = v) } }
+                ReferenceSettingCheck(L(R.string.ui_random_delay_dd0cc564), L(R.string.ui_picks_a_random_wait_between_the_two_li_ff57927f),
+                    c.randomDelay) { v -> up { it.copy(randomDelay = v) } }
+                if (c.randomDelay) SliderRow(L(R.string.ui_maximum_delay_6d4daf41), c.delayMaxSec, 1, 300, L(R.string.ui_s_5cc34057)) { v -> up { it.copy(delayMaxSec = v) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    ReferenceSettingNumber(L(R.string.ref_countdown), c.startCountdown, 0, 30, Modifier.weight(1f)) { v -> up { it.copy(startCountdown = v) } }
+                    ReferenceSettingNumber(L(R.string.ref_call_limit), c.maxCallSec, 0, 600, Modifier.weight(1f)) { v -> up { it.copy(maxCallSec = v) } }
+                }
+                Hint(L(R.string.ref_call_limit_hint))
+            }
+
+            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Filter, L(R.string.ui_campaign_778a89ff)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     ReferenceSettingNumber(L(R.string.ui_retry_unanswered_e1a14c61), c.retries, 0, 5, Modifier.weight(1f)) { v -> up { it.copy(retries = v) } }
                     ReferenceSettingNumber(L(R.string.ui_rounds_repeat_the_list_43170c56), c.loops, 1, 20, Modifier.weight(1f)) { v -> up { it.copy(loops = v) } }
@@ -129,79 +138,51 @@ fun SettingsScreen() {
                     c.skipAnswered) { v -> up { it.copy(skipAnswered = v) } }
                 ReferenceSettingCheck(L(R.string.ui_detect_answers_from_call_log_ebbb4e2b), L(R.string.ui_requires_call_log_access_unavailable_r_1b3c324f),
                     c.useCallLog) { v -> up { it.copy(useCallLog = v) } }
+            }
 
-                divider()
-                groupTitle(L(R.string.ui_timing_72ace5eb))
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    ReferenceSettingNumber(L(R.string.ui_delay_between_calls_380656be), c.delaySec, 0, 120, Modifier.weight(1f)) { v -> up { it.copy(delaySec = v) } }
-                    ReferenceSettingNumber(L(R.string.ui_maximum_delay_6d4daf41), c.delayMaxSec, 1, 300, Modifier.weight(1f)) { v -> up { it.copy(delayMaxSec = v) } }
-                }
-                ReferenceSettingCheck(L(R.string.ui_random_delay_dd0cc564), L(R.string.ui_picks_a_random_wait_between_the_two_li_ff57927f),
-                    c.randomDelay) { v -> up { it.copy(randomDelay = v) } }
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    ReferenceSettingNumber(L(R.string.ref_countdown), c.startCountdown, 0, 30, Modifier.weight(1f)) { v -> up { it.copy(startCountdown = v) } }
-                    ReferenceSettingNumber(L(R.string.ref_call_limit), c.maxCallSec, 0, 600, Modifier.weight(1f)) { v -> up { it.copy(maxCallSec = v) } }
-                }
-                Hint(L(R.string.ref_call_limit_hint))
-
-                divider()
-                groupTitle(L(R.string.ui_during_calls_b130b177))
+            SettingsSection(com.o2dialer.app.ui.components.O2Icons.VolumeUp, L(R.string.ui_during_calls_b130b177)) {
                 ReferenceSettingCheck(L(R.string.ui_auto_speaker_mute_mic_9a82cea9),
                     L(R.string.ui_turns_the_speaker_on_and_mutes_the_mic_49caec08),
                     c.autoSpeaker) { v -> up { it.copy(autoSpeaker = v) } }
                 Hint(L(R.string.ui_some_phones_don_t_allow_apps_to_change_7ffcedea))
+            }
 
-                divider()
-                groupTitle(L(R.string.ui_call_results_stages_a9b946ef))
+            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Star, L(R.string.ui_call_results_stages_a9b946ef)) {
                 ReferenceSettingCheck(L(R.string.ui_ask_for_a_stage_after_answered_calls_bb9af7e3), null,
                     c.askStage) { v -> up { it.copy(askStage = v) } }
-                if (c.askStage) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    ReferenceSettingNumber(L(R.string.ui_wait_for_your_choice_3fef7a49), c.stageWaitSec, 0, 60, Modifier.weight(1f)) { v -> up { it.copy(stageWaitSec = v) } }
-                }
+                if (c.askStage) SliderRow(L(R.string.ui_wait_for_your_choice_3fef7a49), c.stageWaitSec, 0, 60, "s",
+                    L(R.string.ui_don_t_wait_198041aa)) { v -> up { it.copy(stageWaitSec = v) } }
+            }
 
-                divider()
-                groupTitle(L(R.string.ui_numbers_c2b4f604))
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    ReferenceSettingNumber(L(R.string.ui_default_country_code_c5bd17b4), c.countryCode.toIntOrNull() ?: 0, 0, 999, Modifier.weight(1f)) { v ->
-                        up { it.copy(countryCode = if (v <= 0) "" else v.toString()) }
-                    }
-                }
-                Hint(L(R.string.ui_numbers_are_corrected_automatically_01_60746d8b))
+            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Phone, L(R.string.ui_numbers_c2b4f604)) {
+                BTextField(c.countryCode, { t -> up { s -> s.copy(countryCode = t.filter { ch -> ch.isDigit() }) } },
+                    label = L(R.string.ui_default_country_code_c5bd17b4), placeholder = "20",
+                    keyboardType = KeyboardType.Number,
+                    supporting = L(R.string.ui_numbers_are_corrected_automatically_01_60746d8b))
+            }
 
-                divider()
-                groupTitle(L(R.string.ui_allowed_calling_hours_a6b3cbad))
+            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Clock, L(R.string.ui_allowed_calling_hours_a6b3cbad)) {
                 ReferenceSettingCheck(L(R.string.ui_limit_calls_to_a_time_window_4e36e783), L(R.string.ui_the_campaign_waits_outside_these_hours_16743f31),
                     c.quietEnabled) { v -> up { it.copy(quietEnabled = v) } }
                 if (c.quietEnabled) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        ReferenceSettingNumber(L(R.string.ui_from_c9da8847), c.quietFrom, 0, 23, Modifier.weight(1f)) { v -> up { it.copy(quietFrom = v) } }
-                        ReferenceSettingNumber(L(R.string.ui_to_8d46f804), c.quietTo, 0, 23, Modifier.weight(1f)) { v -> up { it.copy(quietTo = v) } }
-                    }
+                    SliderRow(L(R.string.ui_from_c9da8847), c.quietFrom, 0, 23, ":00") { v -> up { it.copy(quietFrom = v) } }
+                    SliderRow(L(R.string.ui_to_8d46f804), c.quietTo, 0, 23, ":00") { v -> up { it.copy(quietTo = v) } }
                     if (c.quietFrom == c.quietTo) Hint(L(R.string.ui_identical_hours_block_all_calls_choose_5e59c47a))
                 }
+            }
 
-                divider()
-                groupTitle(L(R.string.ui_screen_alerts_537ed863))
+            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Notifications, L(R.string.ui_screen_alerts_537ed863)) {
                 ReferenceSettingCheck(L(R.string.ui_keep_screen_on_during_a_campaign_c045927c), null,
                     c.keepScreenOn) { v -> up { it.copy(keepScreenOn = v) } }
                 ReferenceSettingCheck(L(R.string.ui_vibrate_when_the_campaign_ends_c169964c), null,
                     c.vibrateOnFinish) { v -> up { it.copy(vibrateOnFinish = v) } }
             }
 
-            // ------------------------------------------------------- Appearance
-            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Globe, L(R.string.ui_appearance_d1df9e0b)) {
-                ReferenceSettingChoice(L(R.string.ui_language_a2d96192), listOf("English", "العربية"), c.lang) { i -> LanguageTransition.changeTo(i) }
-                ReferenceSettingChoice(T("Theme", "الثيم"), listOf(T("Auto", "تلقائي"), T("Light", "فاتح"), T("Dark", "داكن")), c.themeMode) { i -> up { it.copy(themeMode = i) } }
-                com.o2dialer.app.ui.components.ReferenceColorOption()
-                ReferenceSettingCheck(
-                    L(R.string.ui_use_system_colours_f2cc791e),
-                    L(R.string.ui_material_you_android_12_and_above_d132b020),
-                    c.dynamicColor
-                ) { v -> up { it.copy(dynamicColor = v) } }
-            }
+            LicenseSettingsSection()
 
-            // ------------------------------------------------------------- Data
-            SettingsSection(com.o2dialer.app.ui.components.O2Icons.FolderOpen, T("Data", "البيانات")) {
+            UpdateSettingsSection()
+
+            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Security, L(R.string.ui_permissions_background_ba88001d)) {
                 val perms = listOf(
                     L(R.string.ui_calling_e43b29e8) to Manifest.permission.CALL_PHONE,
                     L(R.string.ui_phone_state_a694ebf1) to Manifest.permission.READ_PHONE_STATE,
@@ -224,6 +205,7 @@ fun SettingsScreen() {
                         }
                     }
                 }
+                Spacer(Modifier.height(2.dp))
                 BButton(L(R.string.ui_open_app_settings_4f27f2fb), {
                     ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null)))
                 }, Modifier.fillMaxWidth(), kind = BtnKind.Outline, compact = true)
@@ -231,46 +213,10 @@ fun SettingsScreen() {
                     runCatching { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                         .onFailure { Store.notify(Tk.INFO, L(R.string.ui_open_battery_settings_manually_on_this_a9c72db6)) }
                 }, Modifier.fillMaxWidth(), kind = BtnKind.Outline, compact = true)
-                // Clearing history lives here now, behind a confirmation.
-                BButton(L(R.string.ui_clear_log_84f5bc4d), {
-                    if (Store.log.isNotEmpty()) confirmClearLog = true
-                }, Modifier.fillMaxWidth(), kind = BtnKind.Outline, compact = true,
-                    enabled = Store.log.isNotEmpty())
             }
-
-            // ------------------------------------------------------------ About
-            SettingsSection(com.o2dialer.app.ui.components.O2Icons.Info, T("About", "عن التطبيق")) {
-                // One disabled row: pricing does not exist yet, so it opens nothing.
-                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(T("Plans", "الباقات"), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            T("Plans — coming soon", "الباقات — قريبًا"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Text(
-                        T("Soon", "قريبًا"),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            LicenseSettingsSection()
-
-            UpdateSettingsSection()
-
-            SettingsFooter()
 
             Spacer(Modifier.height(Sp.xl))
         }
     }
-    }
-    if (confirmClearLog) ConfirmDialog(L(R.string.ui_clear_the_whole_call_log_db3c2744), { confirmClearLog = false }) {
-        Store.clearLog()
-        confirmClearLog = false
-        Store.notify(Tk.INFO, L(R.string.ui_call_log_cleared_1fd03b72))
     }
 }
