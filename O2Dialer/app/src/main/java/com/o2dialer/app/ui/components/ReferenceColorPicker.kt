@@ -31,7 +31,7 @@ fun ReferenceColorOption() {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(L(R.string.ref_app_color), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(L(R.string.ref_color_count), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(L(R.string.ref_color_sunset) + " · " + L(R.string.ref_color_slate) + " · " + L(R.string.ref_color_stone), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
             .clickable { opened = true }.heightIn(min = 40.dp).padding(horizontal = 12.dp),
