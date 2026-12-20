@@ -38,6 +38,7 @@ internal fun O2Modal(
     radius: Dp = 24.dp,
     outerPadding: Dp = 12.dp,
     scrollable: Boolean = true,
+    maxHeight: Dp? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
@@ -69,6 +70,7 @@ internal fun O2Modal(
                     else RoundedCornerShape(radius)
                 Surface(
                     modifier = Modifier.widthIn(max = maxWidth).fillMaxWidth()
+                        .then(if (maxHeight != null) Modifier.heightIn(max = maxHeight) else Modifier)
                         // The card receives pointer hits without creating another focus target.
                         .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
                     shape = shape,

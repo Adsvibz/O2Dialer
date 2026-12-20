@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -24,8 +25,8 @@ import androidx.compose.ui.unit.sp
 import com.o2dialer.app.ui.components.O2Icons
 
 /**
- * Post-call feedback. Calm, low-contrast sheet: soft tinted cards instead of
- * solid black blocks, so it never reads as an alarm after a call ends.
+ * Post-call feedback. Compact, calm sheet: soft tinted rows instead of solid
+ * black blocks, so it never reads as an alarm and never takes the full screen.
  */
 @Composable
 fun ReferenceStageSheet(listId: String, entryId: String) {
@@ -40,143 +41,95 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
         Store.stageTarget = null
     }
     val cs = MaterialTheme.colorScheme
-    val descriptions = mapOf(
-        Stg.POTENTIAL to T("Interested in the offer", "مهتم بالعرض"),
-        Stg.CALL_BACK to T("Asked to be called later", "طلب الاتصال لاحقاً"),
-        Stg.WHATSAPP to T("Send the details on WhatsApp", "إرسال التفاصيل على واتساب"),
-        Stg.VOICEMAIL to T("Left a voice message", "تم ترك رسالة صوتية"),
-        Stg.NOT_INTERESTED to T("Declined the offer", "غير مهتم حالياً"))
     val statusTint = statusColor(entry.status)
-    O2Modal(onDismiss = close, bottomAligned = true, maxWidth = 560.dp, outerPadding = 0.dp) {
+    val cap = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
+    O2Modal(onDismiss = close, bottomAligned = true, maxWidth = 560.dp, outerPadding = 0.dp, maxHeight = cap) {
         // ---------------------------------------------------------------- header
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 14.dp),
+        Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 14.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
                 .background(statusTint.copy(alpha = .12f))
-                .border(1.dp, statusTint.copy(alpha = .22f), RoundedCornerShape(14.dp)),
+                .border(1.dp, statusTint.copy(alpha = .22f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center) {
-                Icon(stageIcon(selected), null, Modifier.size(19.dp), tint = readable(statusTint))
+                Icon(stageIcon(selected), null, Modifier.size(17.dp), tint = readable(statusTint))
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(T("How did the call go?", "إيه نتيجة المكالمة؟"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(T("How did the call go?", "إيه نتيجة المكالمة؟"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    entry.name.ifBlank { entry.number } + " · " + entry.number + " · " +
-                        St.label(entry.status) + " · " + fmtDur(entry.duration),
-                    fontSize = 12.sp, color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis
+                    entry.name.ifBlank { entry.number } + " · " + St.label(entry.status) + " · " + fmtDur(entry.duration),
+                    fontSize = 11.5.sp, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
-            IconButton(close, Modifier.size(36.dp)) {
-                Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(16.dp), tint = cs.onSurfaceVariant)
+            IconButton(close, Modifier.size(34.dp)) {
+                Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(15.dp), tint = cs.onSurfaceVariant)
             }
         }
         HorizontalDivider(color = cs.outlineVariant)
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // ------------------------------------------------------------- notes
             BTextField(
                 value = notes,
                 onChange = { notes = it },
                 label = T("Notes for follow-up", "ملاحظات المتابعة"),
                 placeholder = T("What did the customer say?", "العميل قال إيه؟"),
-                supporting = T("Optional. Saved with this contact.", "اختياري. بتتحفظ مع جهة الاتصال."),
                 singleLine = false,
-                minLines = 3
+                minLines = 2
             )
             // ------------------------------------------------------------ stages
-            Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(T("Pick one outcome", "اختر نتيجة واحدة"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    Text(T("Pick one outcome", "اختر نتيجة واحدة"), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f))
                     if (selected != Stg.NONE) StagePill(selected)
                 }
                 Stg.all.forEach { stage ->
-                    StageOption(
-                        stage = stage,
-                        description = descriptions.getValue(stage),
-                        active = selected == stage,
-                        onClick = { selected = stage }
-                    )
-                }
-            }
-            // ---------------------------------------------------------- whatsapp
-            if (selected == Stg.POTENTIAL || selected == Stg.WHATSAPP) {
-                val wa = Stg.color(Stg.WHATSAPP)
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(wa.copy(alpha = .08f))
-                    .border(1.dp, wa.copy(alpha = .20f), RoundedCornerShape(16.dp))
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(34.dp).clip(CircleShape).background(wa.copy(alpha = .16f)),
-                        contentAlignment = Alignment.Center) {
-                        Icon(O2Icons.Chat, null, Modifier.size(16.dp), tint = readable(wa))
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(T("Send the details now", "ابعت التفاصيل دلوقتي"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text(T("Opens a WhatsApp chat with this number", "بيفتح محادثة واتساب مع الرقم"),
-                            fontSize = 11.5.sp, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    OutlinedButton({ openWhatsApp(ctx, entry.number) }, shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, wa.copy(alpha = .35f))) {
-                        Text("WhatsApp", fontSize = 12.sp, color = readable(wa), fontWeight = FontWeight.SemiBold)
-                    }
+                    StageOption(stage = stage, active = selected == stage, onClick = { selected = stage })
                 }
             }
         }
         HorizontalDivider(color = cs.outlineVariant)
-        // ---------------------------------------------------------------- actions
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            BButton(
-                text = T("Save outcome", "حفظ النتيجة"),
-                onClick = {
-                    Store.setStage(listId, entryId, selected, notes.trim())
-                    close(); Store.notify(Tk.SUCCESS, L(R.string.ui_saved_65225f27))
-                },
-                modifier = Modifier.fillMaxWidth(),
-                icon = O2Icons.Check,
-                enabled = selected != Stg.NONE
-            )
-            TextButton(close, Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                Text(T("Skip for now", "تخطي دلوقتي"), fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
-            }
-        }
+        // ------------------------------------------------------------------ save
+        BButton(
+            text = T("Save outcome", "حفظ النتيجة"),
+            onClick = {
+                Store.setStage(listId, entryId, selected, notes.trim())
+                close(); Store.notify(Tk.SUCCESS, L(R.string.ui_saved_65225f27))
+            },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+            icon = O2Icons.Check,
+            enabled = selected != Stg.NONE
+        )
     }
 }
 
-/** One soft outcome card: tinted when picked, quiet when not. */
+/** One short, soft outcome row: tinted when picked, quiet when not. */
 @Composable
-private fun StageOption(stage: Int, description: String, active: Boolean, onClick: () -> Unit) {
+private fun StageOption(stage: Int, active: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val tint = Stg.color(stage)
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(13.dp)
     val bg = if (active) lerp(cs.surface, tint, if (isDarkTheme()) .20f else .10f) else cs.surfaceVariant.copy(alpha = .40f)
     val line = if (active) tint.copy(alpha = .45f) else cs.outlineVariant
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(bg).border(if (active) 1.5.dp else 1.dp, line, shape)
+        Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(shape).background(bg).border(if (active) 1.5.dp else 1.dp, line, shape)
             .selectable(selected = active, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(32.dp).clip(RoundedCornerShape(11.dp))
+        Box(Modifier.size(26.dp).clip(RoundedCornerShape(9.dp))
             .background(tint.copy(alpha = if (active) .22f else .12f)), contentAlignment = Alignment.Center) {
-            Icon(stageIcon(stage), null, Modifier.size(16.dp), tint = readable(tint))
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(Stg.label(stage), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(description, Modifier.padding(top = 1.dp), fontSize = 11.5.sp, color = cs.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(stageIcon(stage), null, Modifier.size(14.dp), tint = readable(tint))
         }
         Spacer(Modifier.width(10.dp))
-        Box(Modifier.size(20.dp).clip(CircleShape)
+        Text(Stg.label(stage), Modifier.weight(1f), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.size(18.dp).clip(CircleShape)
             .then(if (active) Modifier.background(tint) else Modifier.border(1.5.dp, cs.outline, CircleShape)),
             contentAlignment = Alignment.Center) {
-            if (active) Icon(O2Icons.Check, null, Modifier.size(12.dp), tint = Color.White)
+            if (active) Icon(O2Icons.Check, null, Modifier.size(11.dp), tint = Color.White)
         }
     }
 }
