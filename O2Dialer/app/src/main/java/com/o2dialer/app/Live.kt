@@ -84,17 +84,83 @@ private fun CallControls(paused: Boolean) {
     var confirmStop by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
+    val canSkip = Store.camp.currentNumber.isNotBlank() && !Store.camp.evaluating
     Column {
         HorizontalDivider(color = cs.onSurface.copy(alpha = .06f))
-        Row(Modifier.fillMaxWidth().padding(top = 14.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            BButton(L(R.string.ui_skip_1b19bc56),{ DialerService.send(ctx,DialerService.ACT_SKIP) },Modifier.weight(1f),kind=BtnKind.Tonal,icon=O2Icons.Skip,compact=true,
-                enabled=Store.camp.currentNumber.isNotBlank() && !Store.camp.evaluating)
-            BButton(if(paused) L(R.string.ui_resume_1c6804ad) else L(R.string.ui_pause_f0d3c022),{ DialerService.send(ctx,if(paused) DialerService.ACT_RESUME else DialerService.ACT_PAUSE) },Modifier.weight(1f),icon=if(paused) O2Icons.Play else O2Icons.Pause,compact=true)
-            BButton(L(R.string.ui_stop_8cf806ad),{ confirmStop=true },Modifier.weight(1f),kind=BtnKind.Danger,icon=O2Icons.Stop,compact=true)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Two quiet 44dp circles on the start side.
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(cs.surfaceVariant)
+                    .border(1.dp, cs.outlineVariant, CircleShape)
+                    .clickable(enabled = canSkip, role = Role.Button) { DialerService.send(ctx, DialerService.ACT_SKIP) },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    O2Icons.Skip, L(R.string.ui_skip_1b19bc56), Modifier.size(18.dp),
+                    tint = if (canSkip) cs.onSurface else cs.onSurfaceVariant.copy(alpha = .40f)
+                )
+            }
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(Sem.danger.copy(alpha = .10f))
+                    .border(1.dp, Sem.danger.copy(alpha = .28f), CircleShape)
+                    .clickable(role = Role.Button) { confirmStop = true },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(O2Icons.Stop, L(R.string.ui_stop_8cf806ad), Modifier.size(17.dp), tint = readable(Sem.danger))
+            }
+            // One primary action, full width, 52dp.
+            Row(
+                Modifier.weight(1f).height(52.dp).clip(CircleShape).background(O2Colors.Accent)
+                    .clickable(role = Role.Button) {
+                        DialerService.send(ctx, if (paused) DialerService.ACT_RESUME else DialerService.ACT_PAUSE)
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(if (paused) O2Icons.Play else O2Icons.Pause, null, Modifier.size(18.dp), tint = Color.White)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (paused) L(R.string.ui_resume_1c6804ad) else L(R.string.ui_pause_f0d3c022),
+                    color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
+                )
+            }
         }
     }
     if (confirmStop) ConfirmDialog(L(R.string.ui_stop_this_session_your_progress_will_b_77af49ab), { confirmStop = false }) {
         DialerService.send(ctx, DialerService.ACT_STOP); confirmStop = false
+    }
+}
+
+/** Four figures in one row: called, remaining, answered, no answer. */
+@Composable
+private fun LiveFigures(p: Prog) {
+    val cs = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(cs.surface)
+            .border(1.dp, cs.outlineVariant, shape).padding(vertical = 12.dp)
+    ) {
+        listOf(
+            L(R.string.ui_called_c764210c) to p.called,
+            L(R.string.ui_remaining_8cbe3646) to p.remaining,
+            L(R.string.ui_answered_f0c92feb) to p.answered,
+            L(R.string.ui_no_answer_b66d7832) to (p.noAnswer + p.failed)
+        ).forEach { (label, value) ->
+            Column(
+                Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text("$value", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = cs.onSurface)
+                Text(
+                    label, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = cs.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 
@@ -339,6 +405,30 @@ private fun ReadyHero(selected: CallList?, p: Prog?, act: MainActivity) {
             Text(selected?.name ?: L(R.string.ref_no_campaign_selected), Modifier.padding(top = 4.dp), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (p == null) L(R.string.ref_pick_campaign_hint) else if(p.total == 0) L(R.string.ref_empty_campaign_hint) else L(R.string.ref_ready_remaining, p.remaining, p.total) + " · " + (if(selected?.simSlot == -1) L(R.string.ui_default_sim_bf6ca60e) else L(R.string.ui_sim_bcecb5b1, ((selected?.simSlot ?: 0) + 1).toString())),
                 Modifier.padding(top = 4.dp, bottom = 16.dp), fontSize = 12.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
+            // A stopped campaign keeps its place on disk: offer to carry on from there.
+            val saved = Store.savedSession?.takeIf { it.listId == selected?.id }
+            if (selected != null && p != null && saved != null && p.remaining > 0) {
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(14.dp))
+                        .background(cs.surfaceVariant.copy(alpha = .45f))
+                        .border(1.dp, cs.outlineVariant, RoundedCornerShape(14.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(O2Icons.Refresh, null, Modifier.size(16.dp), tint = Brand)
+                    Text(
+                        T("Continue the campaign from where it stopped", "كمّل الحملة من حيث وقفت"),
+                        Modifier.weight(1f), fontSize = 12.sp, color = cs.onSurface,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis
+                    )
+                    BButton(
+                        T("Continue", "كمّل"),
+                        { act.startCampaign(selected.id, false) },
+                        kind = BtnKind.Tonal, compact = true
+                    )
+                }
+            }
             val startTouch = remember { MutableInteractionSource() }
             if (selected != null && p != null) Button({
                 if (p.total == 0) { Store.selectedListId = selected.id; Store.tab = 0 }
@@ -539,12 +629,7 @@ fun LiveScreen(act: MainActivity) {
             } else ReadyHero(selected, selected?.let { Store.prog(it) }, act)
             selected?.let { list ->
                 val progress = Store.prog(list)
-                O2MetricGrid(listOf(
-                    { m -> O2StatWidget(L(R.string.ui_called_c764210c), progress.called.toString(), modifier=m, hero=true, progress=progress.pct/100f) },
-                    { m -> O2StatWidget(L(R.string.ui_remaining_8cbe3646), progress.remaining.toString(), L(R.string.ref_total_contacts, progress.total), m) },
-                    { m -> O2StatWidget(L(R.string.ref_answered), progress.answered.toString(), L(R.string.ref_connected_calls), m) },
-                    { m -> O2StatWidget(L(R.string.ref_no_answer)+" / "+L(R.string.ref_failed), (progress.noAnswer+progress.failed).toString(), L(R.string.ref_missed_failed, progress.noAnswer, progress.failed), m) }
-                ))
+                LiveFigures(progress)
                 UpNext(list, progress.remaining)
             }
             RunSetupPanel()
