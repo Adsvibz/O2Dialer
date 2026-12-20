@@ -391,7 +391,7 @@ object Store {
             val seen = l.entries.map { it.number }.toMutableSet()
             val fresh = items.mapNotNull { (n, num) ->
                 val c = smartNumber(num, cc)
-                if (c.filter { it.isDigit() }.length < 3 || !seen.add(c)) null else Entry(name = n.trim(), number = c)
+                if (c.filter { it.isDigit() }.length < 7 || !seen.add(c)) null else Entry(name = n.trim(), number = c)
             }
             added = fresh.size
             l.copy(entries = l.entries + fresh)
