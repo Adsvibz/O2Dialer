@@ -99,6 +99,21 @@ class DialerService : Service() {
     private var previousMute: Boolean? = null
     /** The SIM warning is shown once per campaign, not on every call. */
     private var warnedSim = false
+    private var lastSessionSave = 0L
+
+    /** Throttled snapshot of the live session: list, queue, round and retry counters. */
+    private fun persistSession() {
+        if (listId.isEmpty()) return
+        val now = System.currentTimeMillis()
+        if (now - lastSessionSave < 1000) return
+        lastSessionSave = now
+        snapshotSession()
+    }
+
+    private fun snapshotSession() {
+        if (listId.isEmpty()) return
+        Store.saveSession(SavedSession(listId, queue.toList(), loop, retriesLeft.toMap(), System.currentTimeMillis()))
+    }
 
     private val nextRunnable = Runnable { next() }
     private val noCallRunnable = Runnable { onNoCall() }
@@ -502,6 +517,8 @@ class DialerService : Service() {
             nextAt = 0, awaitingStage = false, error = error, completed = completed, queuedIds = emptyList(), evaluating = false)
         Store.stageTarget = null
         Store.flush()
+        // A completed campaign needs no resume offer; a stopped one keeps its place.
+        if (completed) Store.clearSession() else snapshotSession()
         if (completed) {
             Store.resultsListId = listId
             Store.pendingResultsNav = true
@@ -565,6 +582,7 @@ class DialerService : Service() {
 
     private fun upd(c: CampState) {
         Store.camp = c.copy(queuedIds = queue.toList())
+        persistSession()
         if (running) runCatching { getSystemService(NotificationManager::class.java).notify(1, notif()) }
     }
 
@@ -635,6 +653,7 @@ class DialerService : Service() {
         handler.removeCallbacksAndMessages(null)
         applyAudio(false)
         Store.flush()
+        snapshotSession()
         unregister(); releaseWake()
         super.onDestroy()
     }
