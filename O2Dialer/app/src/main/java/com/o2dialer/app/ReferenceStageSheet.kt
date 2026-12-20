@@ -60,22 +60,18 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(T("How did the call go?", "إيه نتيجة المكالمة؟"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text(entry.name.ifBlank { entry.number }, fontSize = 12.5.sp, color = cs.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    entry.name.ifBlank { entry.number } + " · " + entry.number + " · " +
+                        St.label(entry.status) + " · " + fmtDur(entry.duration),
+                    fontSize = 12.sp, color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
             }
             IconButton(close, Modifier.size(36.dp)) {
                 Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(16.dp), tint = cs.onSurfaceVariant)
             }
         }
-        // --------------------------------------------------------------- summary
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            InfoChip(stageIcon(entry.status), St.label(entry.status), statusTint)
-            InfoChip(O2Icons.Timer, fmtDur(entry.duration), cs.onSurfaceVariant)
-            InfoChip(O2Icons.Phone, T("Attempt ${entry.attempts}", "محاولة ${entry.attempts}"), cs.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(18.dp))
         HorizontalDivider(color = cs.outlineVariant)
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             // ------------------------------------------------------------- notes
             BTextField(
@@ -182,17 +178,5 @@ private fun StageOption(stage: Int, description: String, active: Boolean, onClic
             contentAlignment = Alignment.Center) {
             if (active) Icon(O2Icons.Check, null, Modifier.size(12.dp), tint = Color.White)
         }
-    }
-}
-
-/** Small rounded meta chip used in the summary row. */
-@Composable
-private fun InfoChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, tint: Color) {
-    val cs = MaterialTheme.colorScheme
-    Row(Modifier.clip(CircleShape).background(cs.surfaceVariant.copy(alpha = .55f)).padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(12.dp), tint = readable(tint))
-        Spacer(Modifier.width(5.dp))
-        Text(text, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = cs.onSurface, maxLines = 1)
     }
 }
