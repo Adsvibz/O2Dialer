@@ -133,6 +133,37 @@ data class CampState(
     val evaluating: Boolean = false
 )
 
+/**
+ * The last running session, written to disk so a stopped campaign can carry on
+ * from the same place: the list, what is still queued, the round and the retries.
+ */
+data class SavedSession(
+    val listId: String,
+    val queue: List<String>,
+    val loop: Int,
+    val retries: Map<String, Int>,
+    val ts: Long
+) {
+    fun toJson(): JSONObject {
+        val q = JSONArray(); queue.forEach { q.put(it) }
+        val r = JSONObject(); retries.forEach { (k, v) -> r.put(k, v) }
+        return JSONObject().put("list", listId).put("queue", q).put("loop", loop).put("retries", r).put("ts", ts)
+    }
+
+    companion object {
+        fun fromJson(o: JSONObject): SavedSession? {
+            val id = o.optString("list")
+            if (id.isBlank()) return null
+            val q = o.optJSONArray("queue")
+            val queue = if (q == null) emptyList() else (0 until q.length()).mapNotNull { q.optString(it, null) }
+            val r = o.optJSONObject("retries")
+            val retries = HashMap<String, Int>()
+            if (r != null) r.keys().forEach { k -> retries[k] = r.optInt(k, 0) }
+            return SavedSession(id, queue, o.optInt("loop", 1).coerceAtLeast(1), retries, o.optLong("ts"))
+        }
+    }
+}
+
 data class Cfg(
     val lang: Int = 0,
     val delaySec: Int = 5,
@@ -217,8 +248,20 @@ object Store {
     var prevTab = 0
     var toast by mutableStateOf<UiToast?>(null)
     var permTick by mutableIntStateOf(0)
+    /** Last saved session, restored on start so the user can continue where the campaign stopped. */
+    var savedSession by mutableStateOf<SavedSession?>(null)
 
     fun notify(kind: Int, msg: String) { toast = UiToast(kind, msg, System.nanoTime()) }
+
+    fun saveSession(s: SavedSession) {
+        savedSession = s
+        if (::sp.isInitialized) sp.edit().putString("session", s.toJson().toString()).apply()
+    }
+
+    fun clearSession() {
+        savedSession = null
+        if (::sp.isInitialized) sp.edit().remove("session").apply()
+    }
 
     fun openSettings() { if (tab != 4) { prevTab = tab; tab = 4 } }
 
@@ -237,6 +280,7 @@ object Store {
         }
         welcomed = sp.getBoolean("welcomed", sp.contains("cfg") || sp.contains("lists") || sp.contains("log"))
         runCatching { sp.getString("cfg", null)?.let { cfg = Cfg.fromJson(JSONObject(it)) } }
+        runCatching { sp.getString("session", null)?.let { savedSession = SavedSession.fromJson(JSONObject(it)) } }
         runCatching {
             sp.getString("lists", null)?.let { s ->
                 val a = JSONArray(s)
