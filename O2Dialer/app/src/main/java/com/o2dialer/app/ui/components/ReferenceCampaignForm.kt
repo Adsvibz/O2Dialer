@@ -58,8 +58,8 @@ fun ReferenceCampaignForm(initial: CallList?, onDismiss: () -> Unit, onSave: (St
     val cs = MaterialTheme.colorScheme
     val title = L(if (initial == null) R.string.ui_create_campaign_cb28c9a7 else R.string.ui_edit_campaign_7f55beab)
     val action = L(if (initial == null) R.string.ui_create_campaign_cb28c9a7 else R.string.ui_save_changes_176a0511)
-    val centered = initial == null || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 640
-    O2Modal(onDismiss, bottomAligned = !centered, outerPadding = if (centered) 16.dp else 0.dp) {
+    // New and edited campaigns both open as the same bottom sheet as every other form.
+    O2Modal(onDismiss, bottomAligned = true, maxWidth = 560.dp, outerPadding = 0.dp) {
                     Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
