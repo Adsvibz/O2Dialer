@@ -112,7 +112,23 @@ fun parseLines(text: String): List<Pair<String, String>> = text.lines().mapNotNu
     num?.let { names.joinToString(" ") to it }
 }
 
-fun fmtTime(ms: Long): String = SimpleDateFormat("dd MMM, HH:mm", if (Store.cfg.lang == 1) Locale("ar") else Locale.US).format(Date(ms))
+/** Arabic month names are fine, but every digit stays Latin so times match counts. */
+fun latinDigits(s: String): String = buildString(s.length) {
+    for (c in s) {
+        val v = c.code
+        append(
+            when (v) {
+                in 0x0660..0x0669 -> '0' + (v - 0x0660)
+                in 0x06F0..0x06F9 -> '0' + (v - 0x06F0)
+                else -> c
+            }
+        )
+    }
+}
+
+fun fmtTime(ms: Long): String = latinDigits(
+    SimpleDateFormat("dd MMM, HH:mm", if (Store.cfg.lang == 1) Locale("ar") else Locale.US).format(Date(ms))
+)
 
 fun fmtDur(s: Int): String =
     if (s >= 3600) "%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)

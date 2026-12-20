@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.sp
 import com.o2dialer.app.ui.components.O2Icons
 
 /**
- * Post-call feedback. Compact, calm sheet: soft tinted rows instead of solid
- * black blocks, so it never reads as an alarm and never takes the full screen.
+ * Post-call feedback. Compact, calm sheet: a tinted header, soft outcome tiles
+ * in two columns, and one clear save button. Never takes the full screen.
  */
 @Composable
 fun ReferenceStageSheet(listId: String, entryId: String) {
@@ -44,16 +44,21 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
     val statusTint = statusColor(entry.status)
     val cap = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
     O2Modal(onDismiss = close, bottomAligned = true, maxWidth = 560.dp, outerPadding = 0.dp, maxHeight = cap) {
-        // ---------------------------------------------------------------- header
-        Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 14.dp, bottom = 12.dp),
+        // ------------------------------------------------------------- handle
+        Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(width = 34.dp, height = 4.dp).clip(CircleShape)
+                .background(cs.onSurface.copy(alpha = .16f)))
+        }
+        // ------------------------------------------------------------- header
+        Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-                .background(statusTint.copy(alpha = .12f))
-                .border(1.dp, statusTint.copy(alpha = .22f), RoundedCornerShape(12.dp)),
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp))
+                .background(statusTint.copy(alpha = .14f))
+                .border(1.dp, statusTint.copy(alpha = .24f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center) {
-                Icon(stageIcon(selected), null, Modifier.size(17.dp), tint = readable(statusTint))
+                Icon(stageIcon(selected), null, Modifier.size(18.dp), tint = readable(statusTint))
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(T("How did the call go?", "إيه نتيجة المكالمة؟"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Text(
@@ -68,7 +73,7 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
         HorizontalDivider(color = cs.outlineVariant)
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // ------------------------------------------------------------- notes
+            // -------------------------------------------------------------- notes
             BTextField(
                 value = notes,
                 onChange = { notes = it },
@@ -77,15 +82,22 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
                 singleLine = false,
                 minLines = 2
             )
-            // ------------------------------------------------------------ stages
-            Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // ----------------------------------------------------------- outcomes
+            Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(T("Pick one outcome", "اختر نتيجة واحدة"), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f))
-                    if (selected != Stg.NONE) StagePill(selected)
+                    Text(Stg.label(selected), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
+                        color = readable(Stg.color(selected)), maxLines = 1)
                 }
-                Stg.all.forEach { stage ->
-                    StageOption(stage = stage, active = selected == stage, onClick = { selected = stage })
+                Stg.all.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { stage ->
+                            StageTile(stage = stage, active = selected == stage,
+                                onClick = { selected = stage }, modifier = Modifier.weight(1f))
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
             }
         }
@@ -104,32 +116,32 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
     }
 }
 
-/** One short, soft outcome row: tinted when picked, quiet when not. */
+/** One soft outcome tile: tinted and ticked when picked, quiet when not. */
 @Composable
-private fun StageOption(stage: Int, active: Boolean, onClick: () -> Unit) {
+private fun StageTile(stage: Int, active: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val tint = Stg.color(stage)
-    val shape = RoundedCornerShape(13.dp)
-    val bg = if (active) lerp(cs.surface, tint, if (isDarkTheme()) .20f else .10f) else cs.surfaceVariant.copy(alpha = .40f)
-    val line = if (active) tint.copy(alpha = .45f) else cs.outlineVariant
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(shape).background(bg).border(if (active) 1.5.dp else 1.dp, line, shape)
+    val shape = RoundedCornerShape(14.dp)
+    val bg = if (active) lerp(cs.surface, tint, if (isDarkTheme()) .22f else .11f) else cs.surfaceVariant.copy(alpha = .38f)
+    val line = if (active) tint.copy(alpha = .50f) else cs.outlineVariant
+    Column(
+        modifier.heightIn(min = 62.dp).clip(shape).background(bg)
+            .border(if (active) 1.5.dp else 1.dp, line, shape)
             .selectable(selected = active, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Box(Modifier.size(26.dp).clip(RoundedCornerShape(9.dp))
-            .background(tint.copy(alpha = if (active) .22f else .12f)), contentAlignment = Alignment.Center) {
-            Icon(stageIcon(stage), null, Modifier.size(14.dp), tint = readable(tint))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(24.dp).clip(RoundedCornerShape(8.dp))
+                .background(tint.copy(alpha = if (active) .24f else .12f)), contentAlignment = Alignment.Center) {
+                Icon(stageIcon(stage), null, Modifier.size(13.dp), tint = readable(tint))
+            }
+            Spacer(Modifier.weight(1f))
+            if (active) Box(Modifier.size(16.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
+                Icon(O2Icons.Check, null, Modifier.size(10.dp), tint = Color.White)
+            }
         }
-        Spacer(Modifier.width(10.dp))
-        Text(Stg.label(stage), Modifier.weight(1f), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
-            maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.width(8.dp))
-        Box(Modifier.size(18.dp).clip(CircleShape)
-            .then(if (active) Modifier.background(tint) else Modifier.border(1.5.dp, cs.outline, CircleShape)),
-            contentAlignment = Alignment.Center) {
-            if (active) Icon(O2Icons.Check, null, Modifier.size(11.dp), tint = Color.White)
-        }
+        Text(Stg.label(stage), fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
     }
 }
