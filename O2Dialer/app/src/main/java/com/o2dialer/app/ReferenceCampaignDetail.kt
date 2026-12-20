@@ -40,7 +40,7 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(list.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(L(R.string.ui_contacts_a01f7e45, p.total) + " · " +
+                Text(latinDigits(L(R.string.ui_contacts_a01f7e45, p.total)) + " · " +
                     (if (list.simSlot < 0) L(R.string.ui_default_sim_bf6ca60e) else "SIM ${list.simSlot + 1}") + " · " + status,
                     fontSize = 10.5.sp, color = cs.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -90,7 +90,7 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
                             Text(L(R.string.ui_called_c764210c), Modifier.weight(1f), fontSize = 12.sp)
                             Text("${p.pct}%", Modifier.background(Color.White.copy(alpha = .2f), CircleShape).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        Spacer(Modifier.height(8.dp)); Text(java.text.NumberFormat.getIntegerInstance().format(p.called), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(8.dp)); Text(java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(p.called), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.height(10.dp)); O2Progress(p.pct / 100f, Color.White)
                     }
                 } },
@@ -169,7 +169,7 @@ private fun ReferenceDetailStat(modifier: Modifier, title: String, value: Int, s
     O2Card(modifier.heightIn(min = minHeight.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Text(title, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp)); Text(java.text.NumberFormat.getIntegerInstance().format(value), fontSize = size.sp, fontWeight = FontWeight.ExtraBold, color = color)
+            Spacer(Modifier.height(8.dp)); Text(java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(value), fontSize = size.sp, fontWeight = FontWeight.ExtraBold, color = color)
             if (hint.isNotEmpty()) Text(hint, Modifier.padding(top = 6.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
