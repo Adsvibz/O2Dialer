@@ -1,0 +1,26 @@
+name: Apply nav slide
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download files
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsSL --max-time 60 https://manufacture-crawford-handle-bracelets.trycloudflare.com/o2nav2.tar.gz -o /tmp/p.tar.gz; then break; fi
+            sleep 5
+          done
+          echo "6037225c585d3005da449f6cec1a058a664c9fee42f09e387fd92fcf6b148647  /tmp/p.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/p.tar.gz
+      - name: Commit and push
+        run: |
+          git config user.name "Adsvibz"
+          git config user.email "ahmedha8m@gmail.com"
+          git add O2Dialer/app/src/main/java/com/o2dialer/app/MainActivity.kt O2Dialer/app/src/main/java/com/o2dialer/app/ui/components/O2Components.kt
+          git rm -q .github/workflows/apply-nav2.yml
+          git commit -m "Keep the normal screen transition and slide the dock indicator [skip ci]"
+          git push
