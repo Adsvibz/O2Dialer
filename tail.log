@@ -1,4 +1,561 @@
-ected/debug/index.html
+ect-develocity.init.gradle
+2026-12-21T13:08:47.9740652Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-21T13:08:47.9741164Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-21T13:08:47.9741606Z ##[endgroup]
+2026-12-21T13:08:48.7742661Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-21T13:08:49.8736530Z Daemon will be stopped at the end of the build 
+2026-12-21T13:08:59.0762205Z > Task :app:checkKotlinGradlePluginConfigurationErrors
+2026-12-21T13:08:59.0789112Z > Task :app:preBuild UP-TO-DATE
+2026-12-21T13:08:59.0816692Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-21T13:08:59.2746278Z > Task :app:generateDebugBuildConfig
+2026-12-21T13:08:59.4735694Z > Task :app:generateDebugResValues FROM-CACHE
+2026-12-21T13:08:59.5736404Z > Task :app:checkDebugAarMetadata
+2026-12-21T13:08:59.5742709Z > Task :app:mapDebugSourceSetPaths
+2026-12-21T13:08:59.5744053Z > Task :app:generateDebugResources FROM-CACHE
+2026-12-21T13:08:59.7741348Z > Task :app:mergeDebugResources FROM-CACHE
+2026-12-21T13:08:59.8723302Z > Task :app:packageDebugResources FROM-CACHE
+2026-12-21T13:09:00.8728702Z > Task :app:parseDebugLocalResources FROM-CACHE
+2026-12-21T13:09:00.8730132Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-21T13:09:00.8731023Z > Task :app:extractDeepLinksDebug FROM-CACHE
+2026-12-21T13:09:01.1725993Z > Task :app:processDebugMainManifest
+2026-12-21T13:09:01.2736547Z > Task :app:processDebugManifest
+2026-12-21T13:09:01.2745266Z > Task :app:javaPreCompileDebug FROM-CACHE
+2026-12-21T13:09:01.2756604Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2026-12-21T13:09:01.2757649Z > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+2026-12-21T13:09:01.2758725Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-12-21T13:09:01.2759629Z > Task :app:mergeDebugShaders
+2026-12-21T13:09:01.3756372Z > Task :app:compileDebugShaders NO-SOURCE
+2026-12-21T13:09:01.3765804Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-21T13:09:01.3795660Z > Task :app:mergeDebugAssets
+2026-12-21T13:09:01.3825736Z > Task :app:compressDebugAssets FROM-CACHE
+2026-12-21T13:09:01.3826747Z > Task :app:desugarDebugFileDependencies FROM-CACHE
+2026-12-21T13:09:01.4736640Z > Task :app:mergeDebugJniLibFolders
+2026-12-21T13:09:01.4738067Z > Task :app:checkDebugDuplicateClasses
+2026-12-21T13:09:01.4738979Z > Task :app:mergeDebugNativeLibs NO-SOURCE
+2026-12-21T13:09:01.8748347Z > Task :app:mergeExtDexDebug FROM-CACHE
+2026-12-21T13:09:01.9728987Z > Task :app:mergeLibDexDebug FROM-CACHE
+2026-12-21T13:09:01.9730318Z > Task :app:stripDebugDebugSymbols NO-SOURCE
+2026-12-21T13:09:01.9749388Z > Task :app:validateSigningDebug
+2026-12-21T13:09:01.9750368Z > Task :app:writeDebugAppMetadata
+2026-12-21T13:09:01.9751353Z > Task :app:writeDebugSigningConfigVersions
+2026-12-21T13:09:01.9752200Z > Task :app:preDebugAndroidTestBuild SKIPPED
+2026-12-21T13:09:02.0748839Z > Task :app:processDebugAndroidTestManifest
+2026-12-21T13:09:02.0776449Z > Task :app:generateDebugAndroidTestBuildConfig FROM-CACHE
+2026-12-21T13:09:02.0815161Z > Task :app:checkDebugAndroidTestAarMetadata
+2026-12-21T13:09:02.0835592Z > Task :app:processDebugManifestForPackage
+2026-12-21T13:09:02.1724292Z > Task :app:generateDebugAndroidTestResValues FROM-CACHE
+2026-12-21T13:09:02.1725738Z > Task :app:mapDebugAndroidTestSourceSetPaths
+2026-12-21T13:09:02.1726732Z > Task :app:generateDebugAndroidTestResources FROM-CACHE
+2026-12-21T13:09:02.2766131Z > Task :app:mergeDebugAndroidTestResources FROM-CACHE
+2026-12-21T13:09:02.2795863Z > Task :app:processDebugAndroidTestResources FROM-CACHE
+2026-12-21T13:09:02.2825726Z > Task :app:javaPreCompileDebugAndroidTest FROM-CACHE
+2026-12-21T13:09:02.2887671Z > Task :app:mergeDebugAndroidTestShaders
+2026-12-21T13:09:02.2915599Z > Task :app:compileDebugAndroidTestShaders NO-SOURCE
+2026-12-21T13:09:02.2939139Z > Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+2026-12-21T13:09:02.2977574Z > Task :app:mergeDebugAndroidTestAssets
+2026-12-21T13:09:02.3010143Z > Task :app:compressDebugAndroidTestAssets FROM-CACHE
+2026-12-21T13:09:02.3733797Z > Task :app:desugarDebugAndroidTestFileDependencies FROM-CACHE
+2026-12-21T13:09:02.3755992Z > Task :app:checkDebugAndroidTestDuplicateClasses
+2026-12-21T13:09:02.3819594Z > Task :app:mergeDebugAndroidTestJniLibFolders
+2026-12-21T13:09:02.4726839Z > Task :app:mergeExtDexDebugAndroidTest FROM-CACHE
+2026-12-21T13:09:02.4735814Z > Task :app:mergeLibDexDebugAndroidTest FROM-CACHE
+2026-12-21T13:09:02.4736843Z > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+2026-12-21T13:09:02.4737994Z > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+2026-12-21T13:09:02.4739074Z > Task :app:validateSigningDebugAndroidTest
+2026-12-21T13:09:02.4740106Z > Task :app:writeDebugAndroidTestSigningConfigVersions
+2026-12-21T13:09:03.0736120Z > Task :app:processDebugResources
+2026-12-21T13:09:33.0746316Z > Task :app:compileDebugKotlin
+2026-12-21T13:09:50.7740734Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/CallLog.kt:52:70 'constructor Locale(String!)' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.7756834Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/CallLog.kt:81:32 Parameter 'isFirst' is never used
+2026-12-21T13:09:50.7828688Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/CallLog.kt:81:50 Parameter 'isLast' is never used
+2026-12-21T13:09:50.7856396Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/DesignSystem.kt:800:5 Parameter 'keyboardAware' is never used
+2026-12-21T13:09:50.7886135Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/DesignSystem.kt:855:9 Variable 'cs' is never used
+2026-12-21T13:09:50.7916253Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/DialerService.kt:28:26 'PhoneStateListener' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.7945187Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/DialerService.kt:96:27 'PhoneStateListener' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.7947638Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/DialerService.kt:145:27 Unnecessary safe call on a non-null receiver of type Intent?
+2026-12-21T13:09:50.7976579Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/DialerService.kt:146:27 Unnecessary safe call on a non-null receiver of type Intent?
+2026-12-21T13:09:50.7988088Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/DialerService.kt:150:36 Unnecessary safe call on a non-null receiver of type Intent?
+2026-12-21T13:09:50.7990510Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/DialerService.kt:394:61 'compare(String!, String!): Boolean' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.7993964Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/DialerService.kt:561:30 This declaration overrides deprecated member but not marked as deprecated itself. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+2026-12-21T13:09:50.7997551Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/KeyboardCompatibility.kt:37:62 'FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.7999988Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/KeyboardCompatibility.kt:39:57 'SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.8002111Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/Live.kt:79:36 Parameter 'remaining' is never used
+2026-12-21T13:09:50.8003905Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/Live.kt:365:32 Parameter 'list' is never used
+2026-12-21T13:09:50.8007047Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/MainActivity.kt:196:58 'FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.8009256Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/MainActivity.kt:200:60 'SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.8011288Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/MembershipScreen.kt:42:9 Variable 'dark' is never used
+2026-12-21T13:09:50.8013144Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/ReferenceCampaignDetail.kt:25:9 Variable 'ctx' is never used
+2026-12-21T13:09:50.8016707Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/Theme.kt:209:23 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.8018780Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/Theme.kt:210:23 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.8021501Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/UpdateUi.kt:73:25 'LinearProgressIndicator(Float, Modifier = ..., Color = ..., Color = ..., StrokeCap = ...): Unit' is deprecated. Use the overload that takes `progress` as a lambda
+2026-12-21T13:09:50.8024205Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/Util.kt:168:64 'constructor Locale(String!)' is deprecated. Deprecated in Java
+2026-12-21T13:09:50.8027306Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/V7DetailHeader.kt:9:32 Parameter 'list' is never used
+2026-12-21T13:09:50.8029274Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/V7Workspace.kt:124:9 Variable 'counts' is never used
+2026-12-21T13:09:50.8031207Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/V7Workspace.kt:322:9 Variable 'ctx' is never used
+2026-12-21T13:09:50.8033201Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/ui/components/O2Components.kt:81:44 Parameter 'index' is never used, could be renamed to _
+2026-12-21T13:09:53.0735808Z 
+2026-12-21T13:09:53.0765461Z > Task :app:compileDebugJavaWithJavac
+2026-12-21T13:09:53.1735273Z > Task :app:processDebugJavaRes
+2026-12-21T13:09:53.2766549Z > Task :app:bundleDebugClassesToRuntimeJar
+2026-12-21T13:09:53.2803868Z > Task :app:bundleDebugClassesToCompileJar
+2026-12-21T13:10:02.3723124Z > Task :app:dexBuilderDebug
+2026-12-21T13:10:02.8753138Z > Task :app:mergeDebugGlobalSynthetics FROM-CACHE
+2026-12-21T13:10:04.7726072Z > Task :app:mergeDebugJavaResource
+2026-12-21T13:10:04.9735866Z > Task :app:mergeProjectDexDebug
+2026-12-21T13:10:06.0746520Z > Task :app:compileDebugUnitTestKotlin
+2026-12-21T13:10:06.0766460Z > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+2026-12-21T13:10:06.0866041Z > Task :app:processDebugUnitTestJavaRes
+2026-12-21T13:10:06.4755919Z > Task :app:compileDebugAndroidTestKotlin
+2026-12-21T13:10:07.6746251Z > Task :app:testDebugUnitTest
+2026-12-21T13:10:07.9727427Z > Task :app:compileDebugAndroidTestJavaWithJavac
+2026-12-21T13:10:07.9728966Z > Task :app:dexBuilderDebugAndroidTest FROM-CACHE
+2026-12-21T13:10:07.9733550Z > Task :app:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+2026-12-21T13:10:08.0749731Z > Task :app:processDebugAndroidTestJavaRes
+2026-12-21T13:10:08.0765983Z > Task :app:packageDebug
+2026-12-21T13:10:08.0796041Z > Task :app:createDebugApkListingFileRedirect
+2026-12-21T13:10:08.0805571Z > Task :app:assembleDebug
+2026-12-21T13:10:08.0806400Z > Task :app:mergeProjectDexDebugAndroidTest FROM-CACHE
+2026-12-21T13:10:08.0807345Z > Task :app:mergeDebugAndroidTestJavaResource
+2026-12-21T13:10:08.1722752Z > Task :app:packageDebugAndroidTest
+2026-12-21T13:10:08.1724158Z > Task :app:createDebugAndroidTestApkListingFileRedirect
+2026-12-21T13:10:08.1725338Z > Task :app:assembleDebugAndroidTest
+2026-12-21T13:10:08.2728782Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797858532216.json
+2026-12-21T13:10:08.2737884Z 
+2026-12-21T13:10:08.2738822Z BUILD SUCCESSFUL in 1m 20s
+2026-12-21T13:10:08.2739544Z 70 actionable tasks: 44 executed, 26 from cache
+2026-12-21T13:10:08.6559131Z ##[group]Run echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+2026-12-21T13:10:08.6560120Z [36;1mecho 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules[0m
+2026-12-21T13:10:08.6561081Z [36;1msudo udevadm control --reload-rules[0m
+2026-12-21T13:10:08.6561603Z [36;1msudo udevadm trigger --name-match=kvm[0m
+2026-12-21T13:10:08.6586206Z shell: /usr/bin/bash -e {0}
+2026-12-21T13:10:08.6586767Z env:
+2026-12-21T13:10:08.6587315Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-21T13:10:08.6587983Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-21T13:10:08.6588599Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-21T13:10:08.6589131Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-21T13:10:08.6589608Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-21T13:10:08.6590193Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-21T13:10:08.6590828Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-21T13:10:08.6591444Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-21T13:10:08.6592002Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-21T13:10:08.6592473Z ##[endgroup]
+2026-12-21T13:10:08.6713325Z KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
+2026-12-21T13:10:08.7269895Z ##[group]Run reactivecircus/android-emulator-runner@v2
+2026-12-21T13:10:08.7270637Z with:
+2026-12-21T13:10:08.7271153Z   api-level: 26
+2026-12-21T13:10:08.7271728Z   target: google_apis
+2026-12-21T13:10:08.7272345Z   arch: x86_64
+2026-12-21T13:10:08.7272874Z   working-directory: O2Dialer
+2026-12-21T13:10:08.7273522Z   disable-animations: true
+2026-12-21T13:10:08.7281264Z   script: # android-emulator-runner invokes /bin/sh (dash) by default.
+# pipefail is a bash-only option and previously failed every emulator job.
+set -eu
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell settings put system font_scale 1.0
+adb shell am start -W -n com.o2dialer.app/.MainActivity
+sleep 4
+adb shell pidof com.o2dialer.app
+adb shell wm size 320x720
+adb shell settings put system font_scale 1.3
+adb shell am force-stop com.o2dialer.app
+adb shell am start -W -n com.o2dialer.app/.MainActivity
+sleep 4
+adb shell pidof com.o2dialer.app
+mkdir -p compat-artifacts
+adb shell screencap -p /sdcard/o2compat.png
+adb pull /sdcard/o2compat.png compat-artifacts/android-26.png
+adb shell am force-stop com.o2dialer.app
+adb shell wm density 160
+adb shell wm size 320x640
+adb shell settings put system font_scale 1.0
+adb shell settings put secure show_ime_with_hard_keyboard 1
+# The emulator runner starts a separate /bin/sh for each script line.
+# Preserve Gradle's exit status and collect diagnostics in the SAME shell.
+result=0; gradle :app:connectedDebugAndroidTest --no-daemon --console=plain || result=$?; adb logcat -d -s AndroidRuntime > compat-artifacts/android-runtime.log || true; adb pull /sdcard/Android/data/com.o2dialer.app/files/ compat-artifacts/keyboard-diagnostics/ || true; exit "$result"
+
+2026-12-21T13:10:08.7288894Z   cores: 2
+2026-12-21T13:10:08.7289488Z   avd-name: test
+2026-12-21T13:10:08.7290082Z   force-avd-creation: true
+2026-12-21T13:10:08.7290674Z   emulator-boot-timeout: 600
+2026-12-21T13:10:08.7291282Z   emulator-port: 5554
+2026-12-21T13:10:08.7292219Z   emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+2026-12-21T13:10:08.7293215Z   disable-spellchecker: false
+2026-12-21T13:10:08.7293818Z   disable-linux-hw-accel: auto
+2026-12-21T13:10:08.7294594Z   enable-hw-keyboard: false
+2026-12-21T13:10:08.7295174Z   channel: stable
+2026-12-21T13:10:08.7295773Z env:
+2026-12-21T13:10:08.7296448Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-21T13:10:08.7297485Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-21T13:10:08.7298381Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-21T13:10:08.7299125Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-21T13:10:08.7299760Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-21T13:10:08.7300513Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-21T13:10:08.7301399Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-21T13:10:08.7302659Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-21T13:10:08.7303427Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-21T13:10:08.7304064Z ##[endgroup]
+2026-12-21T13:10:08.7923978Z ##[group]Configure emulator
+2026-12-21T13:10:08.7925785Z API level: 26
+2026-12-21T13:10:08.7926478Z System image API level: 26
+2026-12-21T13:10:08.7927072Z target: google_apis
+2026-12-21T13:10:08.7927709Z CPU architecture: x86_64
+2026-12-21T13:10:08.7928338Z Hardware profile: 
+2026-12-21T13:10:08.7929587Z Cores: 2
+2026-12-21T13:10:08.7930085Z RAM size: 
+2026-12-21T13:10:08.7930602Z Heap size: 
+2026-12-21T13:10:08.7931192Z SD card path or size: 
+2026-12-21T13:10:08.7931779Z Disk size: 
+2026-12-21T13:10:08.7932255Z AVD name: test
+2026-12-21T13:10:08.7932814Z force avd creation: true
+2026-12-21T13:10:08.7933456Z Emulator boot timeout: 600
+2026-12-21T13:10:08.7934012Z emulator port: 5554
+2026-12-21T13:10:08.7935047Z emulator options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+2026-12-21T13:10:08.7936080Z disable animations: true
+2026-12-21T13:10:08.7937290Z disable spellchecker: false
+2026-12-21T13:10:08.7937926Z disable Linux hardware acceleration: false
+2026-12-21T13:10:08.7938869Z enable hardware keyboard: false
+2026-12-21T13:10:08.7939539Z custom working directory: O2Dialer
+2026-12-21T13:10:08.7940200Z Channel: 0 (stable)
+2026-12-21T13:10:08.7940704Z Script:
+2026-12-21T13:10:08.7941235Z set -eu
+2026-12-21T13:10:08.7941879Z adb install -r app/build/outputs/apk/debug/app-debug.apk
+2026-12-21T13:10:08.7942686Z adb shell settings put system font_scale 1.0
+2026-12-21T13:10:08.7943407Z adb shell am start -W -n com.o2dialer.app/.MainActivity
+2026-12-21T13:10:08.7944083Z sleep 4
+2026-12-21T13:10:08.7944944Z adb shell pidof com.o2dialer.app
+2026-12-21T13:10:08.7945535Z adb shell wm size 320x720
+2026-12-21T13:10:08.7946124Z adb shell settings put system font_scale 1.3
+2026-12-21T13:10:08.7946856Z adb shell am force-stop com.o2dialer.app
+2026-12-21T13:10:08.7947609Z adb shell am start -W -n com.o2dialer.app/.MainActivity
+2026-12-21T13:10:08.7948286Z sleep 4
+2026-12-21T13:10:08.7948940Z adb shell pidof com.o2dialer.app
+2026-12-21T13:10:08.7949559Z mkdir -p compat-artifacts
+2026-12-21T13:10:08.7950269Z adb shell screencap -p /sdcard/o2compat.png
+2026-12-21T13:10:08.7950998Z adb pull /sdcard/o2compat.png compat-artifacts/android-26.png
+2026-12-21T13:10:08.7951778Z adb shell am force-stop com.o2dialer.app
+2026-12-21T13:10:08.7952395Z adb shell wm density 160
+2026-12-21T13:10:08.7952963Z adb shell wm size 320x640
+2026-12-21T13:10:08.7953597Z adb shell settings put system font_scale 1.0
+2026-12-21T13:10:08.7954708Z adb shell settings put secure show_ime_with_hard_keyboard 1
+2026-12-21T13:10:08.7956606Z result=0; gradle :app:connectedDebugAndroidTest --no-daemon --console=plain || result=$?; adb logcat -d -s AndroidRuntime > compat-artifacts/android-runtime.log || true; adb pull /sdcard/Android/data/com.o2dialer.app/files/ compat-artifacts/keyboard-diagnostics/ || true; exit "$result"
+2026-12-21T13:10:08.7958625Z Pre emulator launch script:
+2026-12-21T13:10:08.7959733Z ##[endgroup]
+2026-12-21T13:10:08.7960833Z ##[group]Install Android SDK
+2026-12-21T13:10:08.7994277Z [command]/usr/bin/sh -c \yes | sdkmanager --licenses > /dev/null
+2026-12-21T13:10:12.9141059Z Installing latest build tools, platform tools, and platform.
+2026-12-21T13:10:12.9153993Z [command]/usr/bin/sh -c \sdkmanager --install 'build-tools;37.0.0' platform-tools 'platforms;android-26'> /dev/null
+2026-12-21T13:10:18.3459763Z Installing latest emulator.
+2026-12-21T13:10:18.3472214Z [command]/usr/bin/sh -c \sdkmanager --install emulator --channel=0 > /dev/null
+2026-12-21T13:10:29.7063958Z Installing system images.
+2026-12-21T13:10:29.7076089Z [command]/usr/bin/sh -c \sdkmanager --install 'system-images;android-26;google_apis;x86_64' --channel=0 > /dev/null
+2026-12-21T13:11:03.1405531Z ##[endgroup]
+2026-12-21T13:11:03.1406397Z ##[group]Create AVD
+2026-12-21T13:11:03.1409453Z Creating AVD.
+2026-12-21T13:11:03.1429456Z [command]/usr/bin/sh -c \echo no | avdmanager create avd --force -n test --package 'system-images;android-26;google_apis;x86_64'
+2026-12-21T13:11:04.0025170Z Loading local repository...                                                     
+2026-12-21T13:11:04.1681136Z [=========                              ] 25% Loading local repository...       
+2026-12-21T13:11:04.1682440Z Auto-selecting single ABI x86_64
+2026-12-21T13:11:04.3993359Z Do you wish to create a custom hardware profile? [no] [command]/usr/bin/sh -c \printf 'hw.cpu.ncore=2\n' >> /home/runner/.android/avd/test.avd/config.ini
+2026-12-21T13:11:04.4015750Z ##[endgroup]
+2026-12-21T13:11:04.4017360Z ##[group]Launch Emulator
+2026-12-21T13:11:04.4017891Z Starting emulator.
+2026-12-21T13:11:04.4030809Z [command]/usr/bin/sh -c \/usr/local/lib/android/sdk/emulator/emulator -port 5554 -avd test -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim &
+2026-12-21T13:11:04.4139779Z INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+2026-12-21T13:11:04.4140755Z INFO         | Graphics backend: gfxstream
+2026-12-21T13:11:04.4141841Z INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-26/google_apis/x86_64/
+2026-12-21T13:11:04.8610879Z INFO         | Saving last run QEMU version for the AVD to 2
+2026-12-21T13:11:04.8612681Z INFO         | Guest GLES Driver: Auto (ext controls)
+2026-12-21T13:11:04.8613948Z INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
+2026-12-21T13:11:04.8615265Z INFO         | Checking system compatibility:
+2026-12-21T13:11:04.8616284Z INFO         |   Checking: hasSufficientDiskSpace
+2026-12-21T13:11:04.8617225Z INFO         |      Ok: Disk space requirements to run avd: `test` are met
+2026-12-21T13:11:04.8618211Z INFO         |   Checking: hasSufficientHwGpu
+2026-12-21T13:11:04.8619124Z INFO         |      Ok: Hardware GPU compatibility checks are not required
+2026-12-21T13:11:04.8620145Z INFO         |   Checking: hasSufficientSystem
+2026-12-21T13:11:04.8621154Z INFO         |      Ok: System requirements to run avd: `test` are met
+2026-12-21T13:11:04.8622810Z WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
+2026-12-21T13:11:04.8624687Z WARNING      | FeatureControl is requesting a non existing feature.
+2026-12-21T13:11:04.8625678Z ERROR        | Unable to connect to adb daemon on port: 5037
+2026-12-21T13:11:04.8626869Z INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 3274
+2026-12-21T13:11:04.8628083Z INFO         | Initializing gfxstream backend
+2026-12-21T13:11:04.8629132Z INFO         | startOpenglesRendererImpl: gpu info
+2026-12-21T13:11:04.8630208Z INFO         | 
+2026-12-21T13:11:04.8631116Z INFO         | SharedLibrary::open for [libX11]
+2026-12-21T13:11:04.8632053Z WARNING      | Could not open libX11.so, try libX11.so.6
+2026-12-21T13:11:04.8633016Z INFO         | SharedLibrary::open for [libX11.so.6]
+2026-12-21T13:11:04.8634014Z INFO         | SharedLibrary::open for [libX11-xcb]
+2026-12-21T13:11:04.8635269Z WARNING      | Could not open libX11-xcb.so, try libX11-xcb.so.1
+2026-12-21T13:11:04.8636240Z INFO         | SharedLibrary::open for [libX11-xcb.so.1]
+2026-12-21T13:11:04.8637283Z INFO         | queryConfigs: Host EGL config 0x10 was not added
+2026-12-21T13:11:04.8638320Z INFO         | queryConfigs: Host EGL config 0x11 was not added
+2026-12-21T13:11:04.8639266Z INFO         | queryConfigs: Host EGL config 0x12 was not added
+2026-12-21T13:11:04.8640220Z INFO         | queryConfigs: Host EGL config 0x13 was not added
+2026-12-21T13:11:04.8641126Z INFO         | queryConfigs: Host EGL config 0x14 was not added
+2026-12-21T13:11:04.8642061Z INFO         | queryConfigs: Host EGL config 0x15 was not added
+2026-12-21T13:11:04.8643049Z INFO         | queryConfigs: Host EGL config 0x17 was not added
+2026-12-21T13:11:04.8644044Z INFO         | queryConfigs: Host EGL config 0x18 was not added
+2026-12-21T13:11:04.8645529Z INFO         | queryConfigs: Host EGL config 0x19 was not added
+2026-12-21T13:11:04.8646494Z INFO         | queryConfigs: Host EGL config 0x1a was not added
+2026-12-21T13:11:04.8647423Z INFO         | queryConfigs: Host EGL config 0x1b was not added
+2026-12-21T13:11:04.8648382Z INFO         | queryConfigs: Host EGL config 0x1c was not added
+2026-12-21T13:11:04.8649322Z INFO         | queryConfigs: Host EGL config 0x1d was not added
+2026-12-21T13:11:04.8650282Z INFO         | queryConfigs: Host EGL config 0x1e was not added
+2026-12-21T13:11:04.8651559Z INFO         | queryConfigs: Host EGL config 0x1f was not added
+2026-12-21T13:11:04.8652568Z INFO         | queryConfigs: Host EGL config 0x21 was not added
+2026-12-21T13:11:04.8653582Z INFO         | queryConfigs: Host EGL config 0x22 was not added
+2026-12-21T13:11:04.8654676Z INFO         | queryConfigs: Host EGL config 0x23 was not added
+2026-12-21T13:11:04.8655681Z INFO         | queryConfigs: Host EGL config 0x24 was not added
+2026-12-21T13:11:04.8656835Z INFO         | queryConfigs: Host EGL config 0x25 was not added
+2026-12-21T13:11:04.8657800Z INFO         | queryConfigs: Host EGL config 0x26 was not added
+2026-12-21T13:11:04.8658841Z INFO         | queryConfigs: Host EGL config 0x27 was not added
+2026-12-21T13:11:04.8659824Z INFO         | queryConfigs: Host EGL config 0x28 was not added
+2026-12-21T13:11:04.8660837Z INFO         | queryConfigs: Host EGL config 0x29 was not added
+2026-12-21T13:11:04.8661813Z INFO         | queryConfigs: Host EGL config 0x2a was not added
+2026-12-21T13:11:04.8662878Z INFO         | queryConfigs: Host EGL config 0x2b was not added
+2026-12-21T13:11:04.8664010Z INFO         | queryConfigs: Host EGL config 0x2c was not added
+2026-12-21T13:11:04.8665092Z INFO         | queryConfigs: Host EGL config 0x2d was not added
+2026-12-21T13:11:04.8666079Z INFO         | queryConfigs: Host EGL config 0x2e was not added
+2026-12-21T13:11:04.8667798Z INFO         | queryConfigs: Host EGL config 0x2f was not added
+2026-12-21T13:11:04.8668760Z INFO         | queryConfigs: Host EGL config 0x30 was not added
+2026-12-21T13:11:04.8669703Z INFO         | queryConfigs: Host EGL config 0x31 was not added
+2026-12-21T13:11:04.8670652Z INFO         | queryConfigs: Host EGL config 0x32 was not added
+2026-12-21T13:11:04.8671624Z INFO         | queryConfigs: Host EGL config 0x33 was not added
+2026-12-21T13:11:04.8672563Z INFO         | queryConfigs: Host EGL config 0x35 was not added
+2026-12-21T13:11:04.8673595Z INFO         | queryConfigs: Host EGL config 0x36 was not added
+2026-12-21T13:11:04.8674685Z INFO         | queryConfigs: Host EGL config 0x37 was not added
+2026-12-21T13:11:04.8675772Z INFO         | queryConfigs: Host EGL config 0x38 was not added
+2026-12-21T13:11:04.8676770Z INFO         | queryConfigs: Host EGL config 0x39 was not added
+2026-12-21T13:11:04.8677687Z INFO         | queryConfigs: Host EGL config 0x3a was not added
+2026-12-21T13:11:04.8996755Z INFO         | queryConfigs: Host EWARNING: cannnot unmap ptr 0x7f88a9801000 as it is in the protected range from 0x7f8829800000 to 0x7f88a9a00000
+2026-12-21T13:11:04.9154830Z GL config 0x3b was not added
+2026-12-21T13:11:04.9156035Z INFO         | queryConfigs: Host EGL config 0x3c was not added
+2026-12-21T13:11:04.9157122Z INFO         | queryConfigs: Host EGL config 0x3d was not added
+2026-12-21T13:11:04.9158769Z INFO         | queryConfigs: Host EGL config 0x3f was not added
+2026-12-21T13:11:04.9159683Z INFO         | queryConfigs: Host EGL config 0x40 was not added
+2026-12-21T13:11:04.9160686Z INFO         | queryConfigs: Host EGL config 0x41 was not added
+2026-12-21T13:11:04.9161577Z INFO         | queryConfigs: Host EGL config 0x42 was not added
+2026-12-21T13:11:04.9162585Z INFO         | queryConfigs: Host EGL config 0x43 was not added
+2026-12-21T13:11:04.9163491Z INFO         | queryConfigs: Host EGL config 0x44 was not added
+2026-12-21T13:11:04.9164784Z INFO         | queryConfigs: Host EGL config 0x45 was not added
+2026-12-21T13:11:04.9166199Z INFO         | queryConfigs: Host EGL config 0x46 was not added
+2026-12-21T13:11:04.9167494Z INFO         | queryConfigs: Host EGL config 0x47 was not added
+2026-12-21T13:11:04.9168469Z INFO         | queryConfigs: Host EGL config 0x48 was not added
+2026-12-21T13:11:04.9169412Z INFO         | queryConfigs: Host EGL config 0x49 was not added
+2026-12-21T13:11:04.9170330Z INFO         | queryConfigs: Host EGL config 0x4a was not added
+2026-12-21T13:11:04.9171256Z INFO         | queryConfigs: Host EGL config 0x4b was not added
+2026-12-21T13:11:04.9172204Z INFO         | queryConfigs: Host EGL config 0x1 was not added
+2026-12-21T13:11:04.9173135Z INFO         | queryConfigs: Host EGL config 0x2 was not added
+2026-12-21T13:11:04.9174082Z INFO         | queryConfigs: Host EGL config 0x3 was not added
+2026-12-21T13:11:04.9175142Z INFO         | queryConfigs: Host EGL config 0x5 was not added
+2026-12-21T13:11:04.9176155Z INFO         | queryConfigs: Host EGL config 0x6 was not added
+2026-12-21T13:11:04.9177079Z INFO         | queryConfigs: Host EGL config 0x7 was not added
+2026-12-21T13:11:04.9178211Z INFO         | queryConfigs: Host EGL config 0x8 was not added
+2026-12-21T13:11:04.9179191Z INFO         | queryConfigs: Host EGL config 0xa was not added
+2026-12-21T13:11:04.9180090Z INFO         | queryConfigs: Host EGL config 0xb was not added
+2026-12-21T13:11:04.9181009Z INFO         | queryConfigs: Host EGL config 0xc was not added
+2026-12-21T13:11:04.9181934Z INFO         | queryConfigs: Host EGL config 0xd was not added
+2026-12-21T13:11:04.9182902Z INFO         | queryConfigs: Host EGL config 0xe was not added
+2026-12-21T13:11:04.9183789Z INFO         | queryConfigs: Host EGL config 0xf was not added
+2026-12-21T13:11:04.9185126Z INFO         | Graphics Adapter Vendor Google (Google Inc.)
+2026-12-21T13:11:04.9186261Z INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+2026-12-21T13:11:04.9187477Z INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+2026-12-21T13:11:04.9191061Z INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+2026-12-21T13:11:04.9194864Z INFO         | Graphics Device Extensions N/A
+2026-12-21T13:11:04.9195763Z INFO         | Verified boot params were not found.
+2026-12-21T13:11:04.9196625Z INFO         | Userspace boot properties:
+2026-12-21T13:11:04.9197456Z INFO         |   android.bootanim=0
+2026-12-21T13:11:04.9198190Z INFO         |   android.qemud=1
+2026-12-21T13:11:04.9199295Z INFO         |   androidboot.android_dt_dir=/sys/bus/platform/devices/ANDR0001:00/properties/android/
+2026-12-21T13:11:04.9201270Z INFO         |   androidboot.hardware=ranchu
+2026-12-21T13:11:04.9202177Z INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+2026-12-21T13:11:04.9202947Z INFO         |   qemu=1
+2026-12-21T13:11:04.9203697Z INFO         |   qemu.avd_name=test
+2026-12-21T13:11:04.9204620Z INFO         |   qemu.camera_hq_edge_processing=0
+2026-12-21T13:11:04.9205522Z INFO         |   qemu.dalvik.vm.heapsize=512m
+2026-12-21T13:11:04.9206379Z INFO         |   qemu.encrypt=1
+2026-12-21T13:11:04.9207080Z INFO         |   qemu.gles=1
+2026-12-21T13:11:04.9207876Z INFO         |   qemu.gltransport=pipe
+2026-12-21T13:11:04.9208704Z INFO         |   qemu.gltransport.drawFlushInterval=800
+2026-12-21T13:11:04.9209618Z INFO         |   qemu.opengles.version=196608
+2026-12-21T13:11:04.9210499Z INFO         |   qemu.settings.system.screen_off_timeout=2147483647
+2026-12-21T13:11:04.9211401Z INFO         |   qemu.skin=320x640
+2026-12-21T13:11:04.9212347Z INFO         |   qemu.uirenderer=skiagl
+2026-12-21T13:11:04.9213133Z INFO         |   qemu.vsync=60
+2026-12-21T13:11:04.9213846Z INFO         |   qemu.wifi=1
+2026-12-21T13:11:04.9214798Z INFO         | Monitoring duration of emulator setup.
+2026-12-21T13:11:04.9252296Z INFO         | Setting display: 0 configuration to: 320x640, dpi: 160x160 
+2026-12-21T13:11:04.9253325Z INFO         | setDisplayActiveConfig: id:0, 320x640
+2026-12-21T13:11:04.9254601Z INFO         | emulatorSetupEnvironment: Environment scene is not required
+2026-12-21T13:11:04.9351026Z USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+2026-12-21T13:11:04.9352605Z WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+2026-12-21T13:11:05.0651901Z WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+2026-12-21T13:11:14.4072619Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-21T13:11:14.4102976Z * daemon not running; starting now at tcp:5037
+2026-12-21T13:11:14.5010252Z * daemon started successfully
+2026-12-21T13:11:14.5015190Z adb: device offline
+2026-12-21T13:11:14.5023285Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-12-21T13:11:16.5051479Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-21T13:11:16.5178053Z 
+2026-12-21T13:11:18.5223143Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-21T13:11:18.5335040Z 
+2026-12-21T13:11:20.5410153Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-21T13:11:20.5526944Z 
+2026-12-21T13:11:22.5616452Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-21T13:11:22.6208679Z 1
+2026-12-21T13:11:22.6317956Z Emulator booted.
+2026-12-21T13:11:22.6333359Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell input keyevent 82
+2026-12-21T13:11:23.1516797Z INFO         | Boot completed in 18711 ms
+2026-12-21T13:11:23.1518340Z INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+2026-12-21T13:11:23.7234946Z Disabling animations.
+2026-12-21T13:11:23.7299945Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global window_animation_scale 0.0
+2026-12-21T13:11:23.7706754Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global transition_animation_scale 0.0
+2026-12-21T13:11:23.8386644Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global animator_duration_scale 0.0
+2026-12-21T13:11:23.9320951Z ##[endgroup]
+2026-12-21T13:11:23.9352303Z [command]/usr/bin/sh -c set -eu
+2026-12-21T13:11:23.9406502Z [command]/usr/bin/sh -c adb install -r app/build/outputs/apk/debug/app-debug.apk
+2026-12-21T13:11:36.3816665Z Performing Streamed Install
+2026-12-21T13:11:36.3817988Z Success
+2026-12-21T13:11:36.3844391Z [command]/usr/bin/sh -c adb shell settings put system font_scale 1.0
+2026-12-21T13:11:36.4723408Z [command]/usr/bin/sh -c adb shell am start -W -n com.o2dialer.app/.MainActivity
+2026-12-21T13:11:36.5735033Z Starting: Intent { cmp=com.o2dialer.app/.MainActivity }
+2026-12-21T13:11:38.0395437Z Status: ok
+2026-12-21T13:11:38.0399151Z Activity: com.o2dialer.app/.MainActivity
+2026-12-21T13:11:38.0399844Z ThisTime: 1432
+2026-12-21T13:11:38.0400400Z TotalTime: 1432
+2026-12-21T13:11:38.0400889Z WaitTime: 1466
+2026-12-21T13:11:38.0401490Z Complete
+2026-12-21T13:11:38.0456128Z [command]/usr/bin/sh -c sleep 4
+2026-12-21T13:11:42.0559091Z [command]/usr/bin/sh -c adb shell pidof com.o2dialer.app
+2026-12-21T13:11:42.0691078Z 4282
+2026-12-21T13:11:42.0712429Z [command]/usr/bin/sh -c adb shell wm size 320x720
+2026-12-21T13:11:42.3186429Z [command]/usr/bin/sh -c adb shell settings put system font_scale 1.3
+2026-12-21T13:11:42.3761242Z [command]/usr/bin/sh -c adb shell am force-stop com.o2dialer.app
+2026-12-21T13:11:42.4347571Z [command]/usr/bin/sh -c adb shell am start -W -n com.o2dialer.app/.MainActivity
+2026-12-21T13:11:42.4811487Z Starting: Intent { cmp=com.o2dialer.app/.MainActivity }
+2026-12-21T13:11:43.8837927Z Status: ok
+2026-12-21T13:11:43.9021283Z Activity: com.o2dialer.app/.MainActivity
+2026-12-21T13:11:43.9021784Z ThisTime: 1293
+2026-12-21T13:11:43.9022137Z TotalTime: 1293
+2026-12-21T13:11:43.9022492Z WaitTime: 1411
+2026-12-21T13:11:43.9022876Z Complete
+2026-12-21T13:11:43.9023345Z [command]/usr/bin/sh -c sleep 4
+2026-12-21T13:11:47.9011962Z [command]/usr/bin/sh -c adb shell pidof com.o2dialer.app
+2026-12-21T13:11:47.9325929Z 4388
+2026-12-21T13:11:47.9383055Z [command]/usr/bin/sh -c mkdir -p compat-artifacts
+2026-12-21T13:11:47.9448511Z [command]/usr/bin/sh -c adb shell screencap -p /sdcard/o2compat.png
+2026-12-21T13:11:48.1041262Z [command]/usr/bin/sh -c adb pull /sdcard/o2compat.png compat-artifacts/android-26.png
+2026-12-21T13:11:48.1134312Z /sdcard/o2compat.png: 1 file pulled, 0 skipped. 38.7 MB/s (140831 bytes in 0.003s)
+2026-12-21T13:11:48.1166451Z [command]/usr/bin/sh -c adb shell am force-stop com.o2dialer.app
+2026-12-21T13:11:48.1750089Z [command]/usr/bin/sh -c adb shell wm density 160
+2026-12-21T13:11:48.4772960Z [command]/usr/bin/sh -c adb shell wm size 320x640
+2026-12-21T13:11:48.7485883Z [command]/usr/bin/sh -c adb shell settings put system font_scale 1.0
+2026-12-21T13:11:48.7670378Z [command]/usr/bin/sh -c adb shell settings put secure show_ime_with_hard_keyboard 1
+2026-12-21T13:11:48.7870514Z [command]/usr/bin/sh -c result=0; gradle :app:connectedDebugAndroidTest --no-daemon --console=plain || result=$?; adb logcat -d -s AndroidRuntime > compat-artifacts/android-runtime.log || true; adb pull /sdcard/Android/data/com.o2dialer.app/files/ compat-artifacts/keyboard-diagnostics/ || true; exit "$result"
+2026-12-21T13:11:49.8417003Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-21T13:11:51.6354271Z Daemon will be stopped at the end of the build 
+2026-12-21T13:12:01.6391983Z > Task :app:checkKotlinGradlePluginConfigurationErrors
+2026-12-21T13:12:01.6405492Z > Task :app:preBuild UP-TO-DATE
+2026-12-21T13:12:01.6406430Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-21T13:12:01.7395781Z > Task :app:generateDebugBuildConfig UP-TO-DATE
+2026-12-21T13:12:02.1395747Z > Task :app:checkDebugAarMetadata UP-TO-DATE
+2026-12-21T13:12:02.1423284Z > Task :app:generateDebugResValues UP-TO-DATE
+2026-12-21T13:12:02.1455314Z > Task :app:mapDebugSourceSetPaths UP-TO-DATE
+2026-12-21T13:12:02.1485281Z > Task :app:generateDebugResources UP-TO-DATE
+2026-12-21T13:12:02.3390595Z > Task :app:mergeDebugResources UP-TO-DATE
+2026-12-21T13:12:02.3426166Z > Task :app:packageDebugResources UP-TO-DATE
+2026-12-21T13:12:02.3468599Z > Task :app:parseDebugLocalResources UP-TO-DATE
+2026-12-21T13:12:02.3496450Z > Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+2026-12-21T13:12:02.3536179Z > Task :app:extractDeepLinksDebug UP-TO-DATE
+2026-12-21T13:12:02.4358785Z > Task :app:processDebugMainManifest UP-TO-DATE
+2026-12-21T13:12:02.4371534Z > Task :app:processDebugManifest UP-TO-DATE
+2026-12-21T13:12:02.4404335Z > Task :app:processDebugManifestForPackage UP-TO-DATE
+2026-12-21T13:12:02.5366392Z > Task :app:processDebugResources UP-TO-DATE
+2026-12-21T13:12:02.7411394Z > Task :app:compileDebugKotlin UP-TO-DATE
+2026-12-21T13:12:02.7475630Z > Task :app:javaPreCompileDebug UP-TO-DATE
+2026-12-21T13:12:02.7499574Z > Task :app:compileDebugJavaWithJavac UP-TO-DATE
+2026-12-21T13:12:02.7519532Z > Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+2026-12-21T13:12:02.7615505Z > Task :app:preDebugAndroidTestBuild SKIPPED
+2026-12-21T13:12:02.8372002Z > Task :app:processDebugAndroidTestManifest UP-TO-DATE
+2026-12-21T13:12:02.8395498Z > Task :app:generateDebugAndroidTestBuildConfig UP-TO-DATE
+2026-12-21T13:12:02.8425563Z > Task :app:checkDebugAndroidTestAarMetadata UP-TO-DATE
+2026-12-21T13:12:02.8485383Z > Task :app:generateDebugAndroidTestResValues UP-TO-DATE
+2026-12-21T13:12:02.8521265Z > Task :app:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+2026-12-21T13:12:02.8545194Z > Task :app:generateDebugAndroidTestResources UP-TO-DATE
+2026-12-21T13:12:02.8575172Z > Task :app:mergeDebugAndroidTestResources UP-TO-DATE
+2026-12-21T13:12:02.8605246Z > Task :app:processDebugAndroidTestResources UP-TO-DATE
+2026-12-21T13:12:02.9365886Z > Task :app:compileDebugAndroidTestKotlin UP-TO-DATE
+2026-12-21T13:12:02.9397255Z > Task :app:javaPreCompileDebugAndroidTest UP-TO-DATE
+2026-12-21T13:12:03.0419896Z > Task :app:compileDebugAndroidTestJavaWithJavac UP-TO-DATE
+2026-12-21T13:12:03.0428442Z > Task :app:mergeDebugShaders UP-TO-DATE
+2026-12-21T13:12:03.0429288Z > Task :app:compileDebugShaders NO-SOURCE
+2026-12-21T13:12:03.0430010Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-21T13:12:03.0431065Z > Task :app:mergeDebugAssets UP-TO-DATE
+2026-12-21T13:12:03.0431745Z > Task :app:compressDebugAssets UP-TO-DATE
+2026-12-21T13:12:03.0432470Z > Task :app:desugarDebugFileDependencies UP-TO-DATE
+2026-12-21T13:12:03.1374642Z > Task :app:dexBuilderDebug UP-TO-DATE
+2026-12-21T13:12:03.2394826Z > Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+2026-12-21T13:12:03.2395848Z > Task :app:processDebugJavaRes UP-TO-DATE
+2026-12-21T13:12:03.2425449Z > Task :app:mergeDebugJavaResource UP-TO-DATE
+2026-12-21T13:12:03.2455496Z > Task :app:checkDebugDuplicateClasses UP-TO-DATE
+2026-12-21T13:12:03.4374267Z > Task :app:mergeExtDexDebug UP-TO-DATE
+2026-12-21T13:12:03.4396193Z > Task :app:mergeLibDexDebug UP-TO-DATE
+2026-12-21T13:12:03.4425606Z > Task :app:mergeProjectDexDebug UP-TO-DATE
+2026-12-21T13:12:03.4455487Z > Task :app:mergeDebugJniLibFolders UP-TO-DATE
+2026-12-21T13:12:03.5403397Z > Task :app:mergeDebugNativeLibs NO-SOURCE
+2026-12-21T13:12:03.5435788Z > Task :app:stripDebugDebugSymbols NO-SOURCE
+2026-12-21T13:12:03.5465331Z > Task :app:validateSigningDebug UP-TO-DATE
+2026-12-21T13:12:03.5466171Z > Task :app:writeDebugAppMetadata UP-TO-DATE
+2026-12-21T13:12:03.5499150Z > Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+2026-12-21T13:12:03.5525216Z > Task :app:packageDebug UP-TO-DATE
+2026-12-21T13:12:03.5548725Z > Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+2026-12-21T13:12:03.5585358Z > Task :app:mergeDebugAndroidTestShaders UP-TO-DATE
+2026-12-21T13:12:03.5586286Z > Task :app:compileDebugAndroidTestShaders NO-SOURCE
+2026-12-21T13:12:03.5608060Z > Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+2026-12-21T13:12:03.5635300Z > Task :app:mergeDebugAndroidTestAssets UP-TO-DATE
+2026-12-21T13:12:03.5665368Z > Task :app:compressDebugAndroidTestAssets UP-TO-DATE
+2026-12-21T13:12:03.5671579Z > Task :app:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+2026-12-21T13:12:03.6397979Z > Task :app:dexBuilderDebugAndroidTest UP-TO-DATE
+2026-12-21T13:12:03.6405971Z > Task :app:mergeDebugAndroidTestGlobalSynthetics UP-TO-DATE
+2026-12-21T13:12:03.6425612Z > Task :app:processDebugAndroidTestJavaRes UP-TO-DATE
+2026-12-21T13:12:03.6485353Z > Task :app:mergeDebugAndroidTestJavaResource UP-TO-DATE
+2026-12-21T13:12:03.6515385Z > Task :app:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+2026-12-21T13:12:03.6556428Z > Task :app:mergeExtDexDebugAndroidTest UP-TO-DATE
+2026-12-21T13:12:03.6585411Z > Task :app:mergeLibDexDebugAndroidTest UP-TO-DATE
+2026-12-21T13:12:03.6615291Z > Task :app:mergeProjectDexDebugAndroidTest UP-TO-DATE
+2026-12-21T13:12:03.6645299Z > Task :app:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+2026-12-21T13:12:03.6657727Z > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+2026-12-21T13:12:03.6671678Z > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+2026-12-21T13:12:03.6672586Z > Task :app:validateSigningDebugAndroidTest UP-TO-DATE
+2026-12-21T13:12:03.6673523Z > Task :app:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+2026-12-21T13:12:03.6674948Z > Task :app:packageDebugAndroidTest UP-TO-DATE
+2026-12-21T13:12:03.6675841Z > Task :app:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+2026-12-21T13:12:04.0353878Z [EmulatorConsole]: Failed to start Emulator console for 5554
+2026-12-21T13:12:15.8366003Z 
+2026-12-21T13:12:15.8379329Z > Task :app:connectedDebugAndroidTest
+2026-12-21T13:12:15.8380069Z Starting 2 tests on emulator-5554 - 8.0.0
+2026-12-21T13:12:25.8352125Z 
+2026-12-21T13:12:25.8352744Z emulator-5554 - 8.0.0 Tests 0/2 completed. (0 skipped) (0 failed)
+2026-12-21T13:12:31.0354372Z 
+2026-12-21T13:12:31.0355546Z > Task :app:connectedDebugAndroidTest
+2026-12-21T13:12:31.0356258Z 
+2026-12-21T13:12:31.0357460Z com.o2dialer.app.KeyboardFormsInstrumentedTest > feedbackKeepsTypedTextAboveRealKeyboard[emulator-5554 - 8.0.0] [31mFAILED [0m
+2026-12-21T13:12:31.0358602Z 	java.lang.AssertionError: Input lost focus when IME opened
+2026-12-21T13:12:31.0359325Z 	at org.junit.Assert.fail(Assert.java:89)
+2026-12-21T13:12:35.8352400Z 
+2026-12-21T13:12:35.8353407Z emulator-5554 - 8.0.0 Tests 2/2 completed. (0 skipped) (1 failed)
+2026-12-21T13:12:36.9356741Z Finished 2 tests on emulator-5554 - 8.0.0
+2026-12-21T13:12:36.9357364Z 
+2026-12-21T13:12:36.9357726Z > Task :app:connectedDebugAndroidTest
+2026-12-21T13:12:36.9358326Z Tests on emulator-5554 - 8.0.0 failed: There was 1 failure(s).
+2026-12-21T13:12:37.7377679Z 
+2026-12-21T13:12:37.7405838Z > Task :app:connectedDebugAndroidTest FAILED
+2026-12-21T13:12:37.7407115Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1797858714067.json
+2026-12-21T13:12:37.8380296Z 
+2026-12-21T13:12:37.8405677Z FAILURE: Build failed with an exception.
+2026-12-21T13:12:37.8425004Z 
+2026-12-21T13:12:37.8427885Z * What went wrong:
+2026-12-21T13:12:37.8428660Z Execution failed for task ':app:connectedDebugAndroidTest'.
+2026-12-21T13:12:37.8456098Z > There were failing tests. See the report at: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/build/reports/androidTests/connected/debug/index.html
 2026-12-21T13:12:37.8485006Z 
 2026-12-21T13:12:37.8487739Z * Try:
 2026-12-21T13:12:37.8515338Z > Run with --stacktrace option to get the stack trace.
