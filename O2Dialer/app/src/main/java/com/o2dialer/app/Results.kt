@@ -48,8 +48,8 @@ import com.o2dialer.app.ui.components.O2Icons
 internal fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(50)
-    val bg by animateColorAsState(if (selected) cs.onSurface else Color.Transparent, tween(200), label = "pillBg")
-    val fg by animateColorAsState(if (selected) cs.surface else cs.onSurfaceVariant, tween(200), label = "pillFg")
+    val bg by animateColorAsState(if (selected) com.o2dialer.app.ui.theme.O2Colors.Accent else Color.Transparent, tween(200), label = "pillBg")
+    val fg by animateColorAsState(if (selected) Color.White else cs.onSurfaceVariant, tween(200), label = "pillFg")
     Box(
         Modifier.clip(shape).background(bg)
             .border(1.dp, if (selected) Color.Transparent else cs.outlineVariant, shape)
@@ -116,7 +116,8 @@ private fun WhatsAppMini(number: String) {
 /** The campaign summary: identity, progress and key numbers in one card. */
 @Composable
 private fun ResultsHero(
-    name: String, total: Int, called: Int, answered: Int, remaining: Int, pct: Int,
+    name: String, total: Int, called: Int, answered: Int, unverified: Int, missed: Int,
+    remaining: Int, pct: Int,
     actionLabel: String, changeSlot: (@Composable () -> Unit)?, onAction: () -> Unit
 ) {
     val white = Color.White
@@ -135,7 +136,9 @@ private fun ResultsHero(
                         color = white, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        L(R.string.ui_contacts_a01f7e45, total),
+                        L(R.string.ui_contacts_a01f7e45, total) + " · " +
+                            L(R.string.ui_called_c764210c) + " " + called + " · " +
+                            L(R.string.ui_remaining_8cbe3646) + " " + remaining,
                         style = MaterialTheme.typography.bodySmall, color = white.copy(alpha = 0.68f)
                     )
                 }
@@ -150,9 +153,9 @@ private fun ResultsHero(
                     )
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
-                    HeroStat(L(R.string.ui_called_c764210c), called, white, Modifier.weight(1f))
-                    HeroStat(L(R.string.ui_remaining_8cbe3646), remaining, white, Modifier.weight(1f))
                     HeroStat(L(R.string.ui_answered_f0c92feb), answered, white, Modifier.weight(1f))
+                    HeroStat(L(R.string.ui_unverified_23ef196a), unverified, white, Modifier.weight(1f))
+                    HeroStat(L(R.string.ui_no_answer_b66d7832) + "/" + L(R.string.ui_failed_5eae74b5), missed, white, Modifier.weight(1f))
                 }
             }
             Row(
@@ -440,7 +443,8 @@ fun ResultsScreen(act: MainActivity) {
             val classified=list.entries.count { it.stage!=Stg.NONE }
             val categoryRows = resultCategoryEntries(list.entries, stage, outcome)
             val rows = searchResultEntries(categoryRows, query)
-            val numbersToCopy = resultNumbersForClipboard(categoryRows)
+            // Copy what the user can see: stage, status and search all apply.
+            val numbersToCopy = resultNumbersForClipboard(rows)
             val changeSlot: (@Composable () -> Unit)? = if (Store.lists.size > 1) {
                 {
                     Box {
@@ -480,7 +484,8 @@ fun ResultsScreen(act: MainActivity) {
                     }
                     ResultsHero(
                         name = list.name, total = list.entries.size, called = p.called,
-                        answered = p.answered, remaining = p.remaining, pct = p.pct,
+                        answered = p.answered, unverified = p.unverified, missed = p.noAnswer + p.failed,
+                        remaining = p.remaining, pct = p.pct,
                         actionLabel = label, changeSlot = changeSlot,
                         onAction = {
                             if (Store.campActive()) Store.tab = 1

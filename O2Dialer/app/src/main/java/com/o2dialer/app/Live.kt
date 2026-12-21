@@ -338,6 +338,12 @@ private fun ReadyHero(selected: CallList?, p: Prog?, act: MainActivity) {
             Text(selected?.name ?: L(R.string.ref_no_campaign_selected), Modifier.padding(top = 4.dp), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (p == null) L(R.string.ref_pick_campaign_hint) else if(p.total == 0) L(R.string.ref_empty_campaign_hint) else L(R.string.ref_ready_remaining, p.remaining, p.total) + " · " + (if(selected?.simSlot == -1) L(R.string.ui_default_sim_bf6ca60e) else "SIM " + ((selected?.simSlot ?: 0) + 1)),
                 Modifier.padding(top = 4.dp, bottom = 16.dp), fontSize = 12.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
+            // A stopped campaign keeps its place on disk: offer to carry on from there.
+            val saved = Store.savedSession?.takeIf { it.listId == selected?.id }
+            if (saved != null && p != null && !Store.campActive()) {
+                Text(T("Continue from where you stopped", "كمّل من حيث وقفت") + " · " + p.remaining,
+                    Modifier.padding(bottom = 16.dp), fontSize = 12.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
             val startTouch = remember { MutableInteractionSource() }
             if (selected != null && p != null) Button({
                 if (p.total == 0) { Store.selectedListId = selected.id; Store.tab = 0 }

@@ -159,6 +159,8 @@ class MainActivity : ComponentActivity() {
             when (gate) {
                 License.Gate.ALLOWED -> requestCallPermissions {
                     if (!Store.campActive()) {
+                        // Resume only the saved list; a different start drops the old session.
+                        Store.savedSession?.let { if (it.listId != listId) Store.clearSession() }
                         Store.runListId = listId
                         Store.tab = 1
                         runCatching { DialerService.send(this, DialerService.ACT_START, listId, restart) }

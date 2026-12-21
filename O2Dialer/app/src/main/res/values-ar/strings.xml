@@ -183,7 +183,7 @@
     <string name="ui_auto_speaker_mute_mic_9a82cea9">"سماعة تلقائية وكتم المايك"</string>
     <string name="ui_turns_the_speaker_on_and_mutes_the_mic_49caec08">"تشغيل مكبر الصوت وكتم المايك مع كل مكالمة جديدة"</string>
     <string name="ui_some_phones_don_t_allow_apps_to_change_7ffcedea">"بعض الأجهزة لا تسمح للتطبيقات بتغيير صوت المكالمة."</string>
-    <string name="ui_call_results_stages_a9b946ef">"نتائج المكالمات (Stages)"</string>
+    <string name="ui_call_results_stages_a9b946ef">"نتائج المكالمات"</string>
     <string name="ui_ask_for_a_stage_after_answered_calls_bb9af7e3">"اسأل عن النتيجة بعد المكالمات اللي تم الرد عليها"</string>
     <string name="ui_wait_for_your_choice_3fef7a49">"الانتظار لاختيارك"</string>
     <string name="ui_don_t_wait_198041aa">"بدون انتظار"</string>
@@ -350,10 +350,10 @@
     <string name="ref_countdown">"العد التنازلي قبل البدء (0-30ث)"</string>
     <string name="ref_call_limit">"إنهاء المكالمة بعد (0-600ث)"</string>
     <string name="ref_call_limit_hint">"ملاحظة: القيمة 0 تعطل الحد الزمني. يعتمد الإنهاء التلقائي للمكالمة على قدرات جهاز أندرويد."</string>
-    <string name="ref_answered_count">"%1$d answered"</string>
+    <string name="ref_answered_count">"%1$d تم الرد"</string>
     <string name="ref_running">"قيد التشغيل"</string>
     <string name="ref_answered">"تم الرد"</string>
-    <string name="ref_pending">"Pending"</string>
+    <string name="ref_pending">"في الانتظار"</string>
     <string name="ref_no_answer">"لم يتم الرد"</string>
     <string name="ref_failed">"فشل"</string>
     <string name="ref_unverified">"غير مؤكد"</string>
@@ -427,7 +427,7 @@
     <string name="ref_product_tagline">"Organize. Call. Track. Follow up. — Native Android Telephony Productivity"</string>
     <string name="ref_handoff_action">"Kotlin / Jetpack Compose Handoff Spec"</string>
     <string name="ref_handoff_title">"O2Dialer 7.0 — Native Android Handoff Specification"</string>
-    <string name="ref_done">"Done"</string>
+    <string name="ref_done">"تم"</string>
     <string name="ref_handoff_1_title">"1. Primary Navigation (5 Destinations)"</string>
     <string name="ref_handoff_1_body">"1. Dialer · 2. Results · 3. Campaigns · 4. History · 5. Settings"</string>
     <string name="ref_handoff_2_title">"2. Design Tokens (Compose ColorScheme)"</string>
@@ -442,8 +442,8 @@
     <string name="ref_ready_remaining">"متبقي %1$d من %2$d"</string>
     <string name="ref_add_contacts">"إضافة جهات اتصال"</string>
     <string name="ref_total_contacts">"من %1$d جهة اتصال"</string>
-    <string name="ref_connected_calls">"Connected calls"</string>
-    <string name="ref_missed_failed">"%1$d missed · %2$d failed"</string>
+    <string name="ref_connected_calls">"المكالمات المتصلة"</string>
+    <string name="ref_missed_failed">"%1$d لم يتم الرد · %2$d فشل"</string>
     <string name="ref_stop_before_switch">"أوقف الجلسة الحالية قبل اختيار حملة أخرى."</string>
     <string name="ref_operational_status">"حالة التشغيل"</string>
     <string name="ref_select_campaign">"اختر حملة"</string>

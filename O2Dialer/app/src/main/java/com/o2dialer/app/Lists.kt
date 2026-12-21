@@ -103,7 +103,7 @@ fun ListDetail(listId: String, act: MainActivity) {
                             }
                         } ?: error("Cannot open file")
                         require(!text.contains('\u0000')) { "Not a text file" }
-                        parseLines(text)
+                        parseLines(text, Store.defaultCc())
                     }
                     if (!License.canImport) License.denyImport()
                     else if (parsed.isEmpty()) Store.notify(Tk.ERROR, L(R.string.ui_no_valid_numbers_found_in_the_file_0f3c8e51))
@@ -136,7 +136,7 @@ fun ListDetail(listId: String, act: MainActivity) {
             dlg = ""; importing = true
             scope.launch {
                 try {
-                    val parsed = withContext(Dispatchers.Default) { parseLines(t) }
+                    val parsed = withContext(Dispatchers.Default) { parseLines(t, Store.defaultCc()) }
                     if (License.canImport) reportAdded(Store.addEntries(listId, parsed)) else License.denyImport()
                 } finally { importing = false }
             }
