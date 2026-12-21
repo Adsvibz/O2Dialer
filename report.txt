@@ -1,0 +1,14 @@
+adb shell pidof com.o2dialer.app
+adb shell pidof com.o2dialer.app
+2026-12-21T13:37:00.8268861Z adb shell pidof com.o2dialer.app
+2026-12-21T13:37:00.8270959Z adb shell pidof com.o2dialer.app
+2026-12-21T13:38:17.2222982Z [command]/usr/bin/sh -c adb shell pidof com.o2dialer.app
+2026-12-21T13:38:22.5713165Z [command]/usr/bin/sh -c adb shell pidof com.o2dialer.app
+2026-12-21T13:38:50.4408555Z com.o2dialer.app.KeyboardFormsInstrumentedTest > feedbackKeepsTypedTextAboveRealKeyboard[emulator-5554 - 8.0.0] [31mFAILED [0m
+2026-12-21T13:38:50.4409586Z 	java.lang.AssertionError: Input lost focus when IME opened
+2026-12-21T13:38:55.8410397Z Tests on emulator-5554 - 8.0.0 failed: There was 1 failure(s).
+2026-12-21T13:38:56.5435196Z > Task :app:connectedDebugAndroidTest FAILED
+2026-12-21T13:38:56.6442074Z > There were failing tests. See the report at: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/build/reports/androidTests/connected/debug/index.html
+2026-12-21T13:38:56.6445189Z BUILD FAILED in 33s
+2026-12-21T13:38:57.0399936Z adb: error: failed to stat remote object '/sdcard/Android/data/com.o2dialer.app/files/': No such file or directory
+--- size: 80352
