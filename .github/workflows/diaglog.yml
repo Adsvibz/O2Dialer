@@ -15,9 +15,9 @@ jobs:
         run: |
           curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Adsvibz/O2Dialer/actions/jobs/156797086282/logs" -o job.log
           wc -c job.log
-          tail -c 60000 job.log > tail.log
+          grep -n -E "FAILED|failing tests|InstrumentedTest|AssertionError|Keyboard|tests completed" job.log | tail -n 80 > tail.log
           git config user.name Adsvibz
           git config user.email ahmedha8m@gmail.com
           git add -f tail.log
-          git commit -m "Add failed job tail [skip ci]"
+          git commit -m "Add failing test lines [skip ci]"
           git push origin HEAD:main
