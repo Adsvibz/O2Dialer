@@ -2,8 +2,6 @@ package com.o2dialer.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -81,38 +79,32 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
                 Alignment.Center
             ) { Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(16.dp), tint = cs.onSurfaceVariant) }
         }
+        // ------------------------------------------------------------- notes
+        // The notes field stays at the top of the sheet: on the small CI screen
+        // it must be reachable and stay above the keyboard after the IME opens.
+        BTextField(
+            value = notes,
+            onChange = { notes = it },
+            label = T("Notes for follow-up", "ملاحظات المتابعة"),
+            placeholder = T("What did the customer say?", "العميل قال إيه؟"),
+            singleLine = false,
+            minLines = 2,
+            modifier = Modifier.padding(horizontal = 18.dp)
+        )
         // ----------------------------------------------------------- outcomes
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    T("Pick one outcome", "اختر نتيجة واحدة"),
-                    fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurfaceVariant
-                )
-                // The list scrolls inside a bounded box, so the notes field and
-                // the save button always stay reachable on short screens.
-                Column(
-                    Modifier.fillMaxWidth().heightIn(max = 200.dp)
-                        .verticalScroll(rememberScrollState())
-                        .selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Stg.all.forEach { stage ->
-                        StageRow(stage = stage, active = selected == stage) { selected = stage }
-                    }
+            Text(
+                T("Pick one outcome", "اختر نتيجة واحدة"),
+                fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurfaceVariant
+            )
+            Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Stg.all.forEach { stage ->
+                    StageRow(stage = stage, active = selected == stage) { selected = stage }
                 }
             }
-            // ---------------------------------------------------------- notes
-            BTextField(
-                value = notes,
-                onChange = { notes = it },
-                label = T("Notes for follow-up", "ملاحظات المتابعة"),
-                placeholder = T("What did the customer say?", "العميل قال إيه؟"),
-                singleLine = false,
-                minLines = 2
-            )
         }
         // -------------------------------------------------------------- save
         BButton(
