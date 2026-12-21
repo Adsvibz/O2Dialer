@@ -157,34 +157,52 @@ import com.o2dialer.app.ui.theme.*
             maxWidth < 330.dp -> 42.dp
             else -> 46.dp
         }
-        Row(Modifier.widthIn(max=390.dp).fillMaxWidth()
+        Box(Modifier.widthIn(max=390.dp).fillMaxWidth()
             .shadow(16.dp,navShape,ambientColor=Color.Black.copy(alpha=.11f),spotColor=Color.Black.copy(alpha=.17f))
             .then(backdropBlur).clip(navShape).background(navFill)
-            .border(1.dp,navBorder,navShape).padding(6.dp),horizontalArrangement=Arrangement.spacedBy(0.dp)) {
-            tabs.forEach { (id,icon,label) ->
-                val active=Store.tab==id
-                val reduced = LocalReducedMotion.current
-                val pop = remember { Animatable(1f) }
-                val interaction = remember { MutableInteractionSource() }
-                LaunchedEffect(active, reduced) {
-                    if (active && !reduced) {
-                        // The selected tab settles gently instead of bouncing after release.
-                        pop.snapTo(.975f)
-                        pop.animateTo(1f, tween(145, easing = ReferenceEase))
-                    } else pop.snapTo(1f)
-                }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(navItemSize).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.pressScale(interaction, TouchFeedback.COMPACT_SCALE).clip(CircleShape).background(if(active) Color.Black.copy(alpha=if(dark) .12f else .085f) else Color.Transparent)
-                        .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=Role.Tab }
-                        .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
-                        Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                            Icon(icon,null,tint=Color.Black,modifier=Modifier.size(18.dp))
-                            Spacer(Modifier.height(2.dp))
-                            Text(label,color=if(active) cs.onSurface else cs.onSurfaceVariant,
-                                fontSize=9.5.sp,fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
+            .border(1.dp,navBorder,navShape).padding(6.dp)) {
+            val slotCount = tabs.size.coerceAtLeast(1)
+            val activeIndex = tabs.indexOfFirst { it.first == Store.tab }.coerceIn(0, slotCount - 1)
+            val slide by animateFloatAsState(
+                targetValue = activeIndex.toFloat(),
+                animationSpec = tween(if (LocalReducedMotion.current) 0 else 260, easing = ReferenceEase),
+                label = "navSlide"
+            )
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val slot = maxWidth / slotCount
+                // Wide accent pill that slides under the active tab, like the results segment.
+                Box(
+                    Modifier.offset(x = slot * slide).width(slot).height(navItemSize).padding(3.dp)
+                        .clip(RoundedCornerShape(50)).background(O2Colors.Accent.copy(alpha = .16f))
+                        .border(1.dp, O2Colors.Accent.copy(alpha = .35f), RoundedCornerShape(50))
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+                    tabs.forEach { (id,icon,label) ->
+                        val active=Store.tab==id
+                        val reduced = LocalReducedMotion.current
+                        val pop = remember { Animatable(1f) }
+                        val interaction = remember { MutableInteractionSource() }
+                        LaunchedEffect(active, reduced) {
+                            if (active && !reduced) {
+                                // The selected tab settles gently instead of bouncing after release.
+                                pop.snapTo(.975f)
+                                pop.animateTo(1f, tween(145, easing = ReferenceEase))
+                            } else pop.snapTo(1f)
                         }
-                        // A dot replaces the cramped circular count badge; stays inside the tab's bounds.
-                        if(id==0 && count>0) Box(Modifier.align(Alignment.TopEnd).padding(top=9.dp,end=9.dp).size(7.dp).background(O2Colors.Accent,CircleShape))
+                        Box(Modifier.weight(1f).height(navItemSize), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(navItemSize).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.pressScale(interaction, TouchFeedback.COMPACT_SCALE).clip(CircleShape)
+                                .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=Role.Tab }
+                                .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
+                                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                                    Icon(icon,null,tint=Color.Black,modifier=Modifier.size(18.dp))
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(label,color=if(active) cs.onSurface else cs.onSurfaceVariant,
+                                        fontSize=9.5.sp,fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                }
+                                // A dot replaces the cramped circular count badge; stays inside the tab's bounds.
+                                if(id==0 && count>0) Box(Modifier.align(Alignment.TopEnd).padding(top=9.dp,end=9.dp).size(7.dp).background(O2Colors.Accent,CircleShape))
+                            }
+                        }
                     }
                 }
             }

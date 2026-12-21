@@ -235,7 +235,6 @@ fun Root(act: MainActivity) {
 
     val screenKey = if (Store.tab == 0 && Store.selectedListId != null) 10 else Store.tab
     val reducedMotion = LocalReducedMotion.current
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // Shared background capture for the floating frosted-glass dock.
     val navHazeState = remember { HazeState() }
     // The reference keeps its floating navigation visible on campaign details too.
@@ -285,13 +284,9 @@ fun Root(act: MainActivity) {
                         if (reducedMotion) {
                             androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
                         } else {
-                            // Slide in the direction of travel: forward tabs enter from the end side.
-                            val forward = targetState.first >= initialState.first
-                            val enterSign = if (forward != rtl) 1 else -1
-                            (slideInHorizontally(tween(320, easing = ReferenceEase)) { w -> enterSign * w } +
-                                fadeIn(tween(220))) togetherWith
-                                (slideOutHorizontally(tween(320, easing = ReferenceEase)) { w -> -enterSign * w / 4 } +
-                                    fadeOut(tween(220)))
+                        (fadeIn(tween(340, easing = ReferenceEase)) +
+                            slideInVertically(tween(340, easing = ReferenceEase)) { (10 * density).toInt() }) togetherWith
+                            fadeOut(tween(0))
                         }
                     },
                     label = "screen"
