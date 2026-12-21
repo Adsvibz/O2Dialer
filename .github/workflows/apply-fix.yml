@@ -12,12 +12,12 @@ jobs:
           fetch-depth: 0
       - name: apply
         run: |
-          cat .github/fix/*.txt | tr -d '\n' | base64 -d > /tmp/all.gz
-          echo "b9c2234302b1e4eba6a729d42f78a839967a2927645ccd4dad27c88578e61070  /tmp/all.gz" | sha256sum -c -
+          curl -fsSL --retry 3 -o /tmp/all.gz "https://says-holdings-certainly-necklace.trycloudflare.com/p.patch.gz"
+          echo "f7388c7fc9aad77acbfff431661ade722d3c184e1a09d2946b941c01ec69e2a6  /tmp/all.gz" | sha256sum -c -
           gunzip -c /tmp/all.gz | git apply --index
           git config user.name "Adsvibz"
           git config user.email "ahmedha8m@gmail.com"
           git commit -m "O2Dialer 7.0: one box treatment, merged log, named tabs and rebuilt settings and stage sheet [skip ci]"
-          git rm -q .github/workflows/apply-fix.yml .github/fix/p0.txt .github/fix/p1.txt .github/fix/p2.txt .github/fix/p3.txt .github/fix/p4.txt .github/fix/p5.txt
-          git commit -m "Remove the one-off apply files [skip ci]"
+          git rm -q .github/workflows/apply-fix.yml
+          git commit -m "Remove the one-off apply workflow [skip ci]"
           git push origin HEAD:main
