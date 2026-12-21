@@ -41,7 +41,7 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
                 Text(list.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(latinDigits(L(R.string.ui_contacts_a01f7e45, p.total)) + " · " +
-                    (if (list.simSlot < 0) L(R.string.ui_default_sim_bf6ca60e) else "SIM ${list.simSlot + 1}") + " · " + status,
+                    (if (list.simSlot < 0) L(R.string.ui_default_sim_bf6ca60e) else L(R.string.ui_sim_bcecb5b1, (list.simSlot + 1).toString())) + " · " + status,
                     fontSize = 10.5.sp, color = cs.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -109,7 +109,7 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
                 buttons.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         pair.forEach { (key, icon, label) ->
-                            Row(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(cs.surface.copy(alpha = .6f))
+                            Row(Modifier.weight(1f).o2Surface(14.dp)
                                 .clickable { onTool(key) }.heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Box(Modifier.size(32.dp).background(Brand.copy(alpha = .075f), CircleShape), contentAlignment = Alignment.Center) {
@@ -125,13 +125,14 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
             Spacer(Modifier.height(14.dp))
         }
         item {
-            Surface(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = if (shown.isEmpty()) 24.dp else 0.dp, bottomEnd = if (shown.isEmpty()) 24.dp else 0.dp), color = cs.surface.copy(alpha = .6f)) {
+            val blockShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = if (shown.isEmpty()) 24.dp else 0.dp, bottomEnd = if (shown.isEmpty()) 24.dp else 0.dp)
+            Box(Modifier.fillMaxWidth().clip(blockShape).background(cs.surface).border(1.dp, cs.outlineVariant, blockShape)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     O2InputField(query, onQuery, L(R.string.ref_search_contacts))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(-1 to L(R.string.ui_all_40d8dc7f), St.PENDING to L(R.string.ref_pending), St.ANSWERED to L(R.string.ref_answered),
                             St.NO_ANSWER to L(R.string.ref_no_answer), St.FAILED to L(R.string.ref_failed), St.DONE to L(R.string.ref_unverified)).forEach { (value, label) ->
-                            Box(Modifier.clip(CircleShape).background(if (filter == value) O2Colors.Ink else cs.onSurface.copy(alpha = .04f))
+                            Box((if (filter == value) Modifier.clip(CircleShape).background(O2Colors.Accent) else Modifier.o2Inset(50.dp))
                                 .clickable { filter = value }.heightIn(min = 34.dp).padding(horizontal = 12.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
                                 Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (filter == value) Color.White else cs.onSurfaceVariant)
                             }
@@ -143,7 +144,8 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
             }
         }
         itemsIndexed(shown, key = { _, entry -> entry.id }) { index, entry ->
-            Surface(shape = RoundedCornerShape(bottomStart = if (index == shown.lastIndex) 24.dp else 0.dp, bottomEnd = if (index == shown.lastIndex) 24.dp else 0.dp), color = cs.surface.copy(alpha = .6f)) {
+            val rowShape = RoundedCornerShape(bottomStart = if (index == shown.lastIndex) 24.dp else 0.dp, bottomEnd = if (index == shown.lastIndex) 24.dp else 0.dp)
+            Box(Modifier.fillMaxWidth().clip(rowShape).background(cs.surface).border(1.dp, cs.outlineVariant, rowShape)) {
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     ReferenceContactRow(entry, list.id) { onEditContact(entry) }
                     if (index < shown.lastIndex) HorizontalDivider(color = cs.onSurface.copy(alpha = .04f))
@@ -178,7 +180,7 @@ private fun ReferenceDetailStat(modifier: Modifier, title: String, value: Int, s
 @Composable
 private fun ReferenceDetailPill(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, enabled: Boolean = true) {
     TextButton(onClick, enabled = enabled, modifier = Modifier.heightIn(min = 44.dp), shape = CircleShape,
-        colors = ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = .6f), contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 14.dp)) {
+        colors = ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 14.dp)) {
         Icon(icon, null, Modifier.size(16.dp), tint = subtleAccentIconColor()); Spacer(Modifier.width(6.dp)); Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }

@@ -49,7 +49,7 @@ fun ReferenceModalActions(cancel: String, confirm: String, onCancel: () -> Unit,
             Text(cancel, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Button(onConfirm, enabled = enabled, shape = RoundedCornerShape(8.dp), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = if (destructive) Color(0xFFDC2626) else Color(0xFF17191D), contentColor = Color.White)) {
+            colors = ButtonDefaults.buttonColors(containerColor = if (destructive) Color(0xFFDC2626) else O2Colors.Accent, contentColor = Color.White)) {
             Text(confirm, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
         }
     }
@@ -175,7 +175,7 @@ fun ReferenceShareModal(list: CallList, offerSystemShare: Boolean = false, onDis
             }
             Button({ if (License.canExport) export.launch(list.name.lowercase().replace(Regex("[^\\p{L}\\p{N}_-]+"), "-").take(80).ifBlank { "campaign" } + "-report.csv") else License.denyExport() },
                 enabled = !saving, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF17191D), contentColor = Color.White)) {
+                colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White)) {
                 Icon(O2Icons.SystemUpdate, null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp)); Text(L(R.string.ref_download_csv), fontSize = 12.sp)
             }
         }

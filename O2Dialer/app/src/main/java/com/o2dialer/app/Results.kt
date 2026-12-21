@@ -5,8 +5,17 @@ package com.o2dialer.app
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.os.PersistableBundle
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,9 +45,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.o2dialer.app.ui.theme.O2Colors
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.o2dialer.app.ui.components.O2Card
@@ -235,12 +246,12 @@ private fun StageLegendCell(
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(Rd.s)
     val bg by animateColorAsState(
-        if (selected) color.copy(alpha = 0.14f) else cs.surfaceVariant.copy(alpha = 0.34f),
+        if (selected) color.copy(alpha = 0.14f) else cs.surface,
         tween(200), label = "legendBg"
     )
     Row(
         modifier.clip(shape).background(bg)
-            .border(1.dp, if (selected) color.copy(alpha = 0.45f) else Color.Transparent, shape)
+            .border(1.dp, if (selected) color.copy(alpha = 0.45f) else cs.outlineVariant, shape)
             .clickable(onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp)
@@ -267,7 +278,8 @@ private fun ResultRow(e: Entry, listId: String) {
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min)
             .clip(shape)
-            .background(if (isDarkTheme()) cs.surface else cs.surfaceVariant.copy(alpha = 0.26f))
+            .background(cs.surface)
+            .border(1.dp, cs.outlineVariant, shape)
             .then(if (canStage) Modifier.clickable { Store.stageTarget = listId to e.id } else Modifier)
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
@@ -336,15 +348,16 @@ private fun ResultRow(e: Entry, listId: String) {
 
 /** Compact picker that opens from the button and stays close to it. */
 @Composable
-private fun CampaignPickerPopup(
-    lists: List<CallList>, selectedId: String, onDismiss: () -> Unit, onPick: (String) -> Unit
+internal fun CampaignPickerPopup(
+    lists: List<CallList>, selectedId: String, onDismiss: () -> Unit, onPick: (String) -> Unit,
+    alignment: Alignment = Alignment.TopEnd, offsetY: Dp = 44.dp
 ) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(18.dp)
-    val offsetY = with(LocalDensity.current) { 44.dp.roundToPx() }
+    val popupOffsetY = with(LocalDensity.current) { offsetY.roundToPx() }
     Popup(
-        alignment = Alignment.TopEnd,
-        offset = IntOffset(0, offsetY),
+        alignment = alignment,
+        offset = IntOffset(0, popupOffsetY),
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true)
     ) {
@@ -419,6 +432,49 @@ internal fun searchResultEntries(entries: List<Entry>, query: String): List<Entr
 internal fun resultNumbersForClipboard(entries: List<Entry>): List<String> =
     entries.map { it.number }.filter { it.isNotBlank() }
 
+/** One control switches between the campaign summary and the call log. */
+@Composable
+private fun ResultsViewSegment(logSegment: Boolean, onSelect: (Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val indicator by animateFloatAsState(
+        targetValue = if (logSegment) 1f else 0f,
+        animationSpec = Motion.gentle<Float>(),
+        label = "resultsSegment"
+    )
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = ScreenFrame.contentTop)
+            .height(44.dp).o2Inset(50.dp)
+    ) {
+        val slot = maxWidth / 2
+        Box(
+            Modifier.offset(x = slot * indicator).width(slot).fillMaxHeight()
+                .padding(3.dp).clip(RoundedCornerShape(50)).background(O2Colors.Accent)
+        )
+        Row(Modifier.fillMaxSize()) {
+            listOf(
+                0 to (com.o2dialer.app.ui.components.O2Icons.Chart to L(R.string.ui_results_e87ed283)),
+                1 to (com.o2dialer.app.ui.components.O2Icons.Clock to L(R.string.ui_call_log_4c2f84a6))
+            ).forEach { (id, pair) ->
+                val on = (id == 1) == logSegment
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(50))
+                        .selectable(selected = on, role = Role.Tab) { onSelect(id) },
+                    Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(pair.first, null, Modifier.size(15.dp), tint = if (on) Color.White else cs.onSurfaceVariant)
+                        Text(
+                            pair.second, fontSize = 12.sp,
+                            fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                            color = if (on) Color.White else cs.onSurfaceVariant, maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun ResultsScreen(act: MainActivity) {
     val ctx = LocalContext.current
@@ -430,8 +486,10 @@ fun ResultsScreen(act: MainActivity) {
     var query by rememberSaveable(id) { mutableStateOf("") }
     var picker by remember { mutableStateOf(false) }
     var sharing by rememberSaveable(id) { mutableStateOf(false) }
+    // 0 shows the campaign summary; 1 shows the call log in the same screen.
+    var view by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(topBar={ BlendBar(L(R.string.ui_results_e87ed283),subtitle=list?.name,showLanguage=false,actions={
-        if(list!=null) ResultsAction(com.o2dialer.app.ui.components.O2Icons.Share,L(R.string.ui_share_report_28dd6cbd)){ sharing = true }
+        if(list!=null && view == 0) ResultsAction(com.o2dialer.app.ui.components.O2Icons.Share,L(R.string.ui_share_report_28dd6cbd)){ sharing = true }
         ResultsAction(com.o2dialer.app.ui.components.O2Icons.Globe,L(R.string.ui_change_language_1c32e0d1)){ LanguageTransition.toggle() }
     }) },containerColor=Color.Transparent) { pad ->
         if(list==null) {
@@ -473,7 +531,20 @@ fun ResultsScreen(act: MainActivity) {
                     }
                 }
             } else null
-            LazyColumn(Modifier.padding(pad),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=ScreenFrame.contentTop,bottom=ScreenFrame.contentBottom),verticalArrangement=Arrangement.spacedBy(Sp.m)) {
+            val slidePx = with(LocalDensity.current) { 8.dp.roundToPx() }
+            val reducedMotion = LocalReducedMotion.current
+            Column(Modifier.padding(pad).fillMaxSize()) {
+            ResultsViewSegment(logSegment = view == 1) { view = it }
+            AnimatedContent(
+                targetState = view,
+                modifier = Modifier.weight(1f),
+                transitionSpec = {
+                    if (reducedMotion) EnterTransition.None togetherWith ExitTransition.None
+                    else (fadeIn(tween(220)) + slideInVertically(tween(220)) { slidePx }) togetherWith fadeOut(tween(220))
+                },
+                label = "resultsView"
+            ) { segment ->
+            if (segment == 0) LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=ScreenFrame.contentTop,bottom=ScreenFrame.contentBottom),verticalArrangement=Arrangement.spacedBy(Sp.m)) {
                 item {
                     val label = when {
                         Store.campActive() -> L(R.string.ui_return_to_live_session_404572f9)
@@ -585,6 +656,8 @@ fun ResultsScreen(act: MainActivity) {
                     }
                 }
                 itemsIndexed(rows,key={_,e->e.id}) {_,e->ResultRow(e,list.id)}
+            } else CallLogBody(PaddingValues(start = 20.dp, end = 20.dp, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom))
+            }
             }
         }
     }

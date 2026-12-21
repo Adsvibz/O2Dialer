@@ -106,7 +106,7 @@ import com.o2dialer.app.ui.theme.*
 
 @Composable fun O2InputField(value:String,onChange:(String)->Unit,placeholder:String,modifier:Modifier=Modifier) {
     val cs = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().height(44.dp).background(cs.onSurface.copy(alpha=.04f), CircleShape).padding(horizontal=14.dp),
+    Row(modifier.fillMaxWidth().height(44.dp).background(cs.surface, CircleShape).border(1.dp, cs.outlineVariant, CircleShape).padding(horizontal=14.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
         Icon(O2Icons.Search,null,Modifier.size(16.dp),tint=subtleAccentIconColor())
         androidx.compose.foundation.text.BasicTextField(value,onChange,Modifier.weight(1f).keepFieldVisible(),singleLine=true,
@@ -131,7 +131,7 @@ import com.o2dialer.app.ui.theme.*
     val cs=MaterialTheme.colorScheme
     val dark=isDarkTheme()
     val count=Store.lists.count { Store.isRunningList(it.id) }
-    val tabs=listOf(Triple(1,O2Icons.Phone,L(R.string.ui_dialer_bd42b0f9)),Triple(2,O2Icons.Chart,L(R.string.ui_results_e87ed283)),Triple(0,O2Icons.Megaphone,L(R.string.ui_campaigns_d8df9f8a)),Triple(3,O2Icons.Clock,L(R.string.ui_history_1bdd62e7)),Triple(5,O2Icons.CreditCard,T("Plans", "الباقات")),Triple(4,O2Icons.Settings,L(R.string.ui_settings_f3f3f790)))
+    val tabs=listOf(Triple(0,O2Icons.Megaphone,L(R.string.ui_campaigns_d8df9f8a)),Triple(1,O2Icons.Phone,L(R.string.ui_dialer_bd42b0f9)),Triple(2,O2Icons.Chart,L(R.string.ui_results_e87ed283)),Triple(4,O2Icons.Settings,L(R.string.ui_settings_f3f3f790)))
     val navShape=RoundedCornerShape(32.dp)
     // Actual backdrop blur, NOT a tinted gradient. Haze samples the Compose
     // content behind this dock; icons remain sharp because only the source is blurred.
@@ -176,7 +176,12 @@ import com.o2dialer.app.ui.theme.*
                 Box(Modifier.size(navItemSize).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.pressScale(interaction, TouchFeedback.COMPACT_SCALE).clip(CircleShape).background(if(active) Color.Black.copy(alpha=if(dark) .12f else .085f) else Color.Transparent)
                     .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=Role.Tab }
                     .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
-                    Icon(icon,null,tint=Color.Black,modifier=Modifier.size(19.dp))
+                    Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                        Icon(icon,null,tint=Color.Black,modifier=Modifier.size(18.dp))
+                        Spacer(Modifier.height(2.dp))
+                        Text(label,color=if(active) cs.onSurface else cs.onSurfaceVariant,
+                            fontSize=9.5.sp,fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
+                    }
                     // A dot replaces the cramped circular count badge; stays inside the tab's bounds.
                     if(id==0 && count>0) Box(Modifier.align(Alignment.TopEnd).padding(top=9.dp,end=9.dp).size(7.dp).background(O2Colors.Accent,CircleShape))
                 }

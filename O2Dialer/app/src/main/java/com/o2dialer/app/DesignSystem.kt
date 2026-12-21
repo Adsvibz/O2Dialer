@@ -88,6 +88,19 @@ fun Responsive(content: @Composable () -> Unit) {
 @Composable
 fun isCompact(): Boolean = LocalConfiguration.current.screenWidthDp < 360
 
+/** The only container treatments in the app. */
+@Composable
+fun Modifier.o2Surface(radius: Dp = 20.dp): Modifier = this
+    .clip(RoundedCornerShape(radius))
+    .background(MaterialTheme.colorScheme.surface)
+    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(radius))
+
+/** Tiles, chips and inline buttons that sit on a surface: border only, no fill. */
+@Composable
+fun Modifier.o2Inset(radius: Dp = 14.dp): Modifier = this
+    .clip(RoundedCornerShape(radius))
+    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(radius))
+
 // ====================================================================== motion + atoms
 @Composable
 fun PulseDot(color: Color, size: Dp = 10.dp) {
@@ -121,7 +134,7 @@ fun Skeleton(modifier: Modifier = Modifier, radius: Dp = 12.dp) {
 // ====================================================================== progress
 @Composable
 fun BProgress(
-    progress: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary,
+    progress: Float, modifier: Modifier = Modifier, color: Color = Brand,
     track: Color = MaterialTheme.colorScheme.outline, height: Dp = 8.dp
 ) {
     val p by animateFloatAsState(
@@ -175,7 +188,7 @@ fun BButton(
     val height = if (compact) 44.dp else 48.dp
     val shape = CircleShape
     val brush = when (kind) {
-        BtnKind.Primary -> Brush.linearGradient(listOf(cs.primary, cs.primary))
+        BtnKind.Primary -> Brush.linearGradient(listOf(Brand, Brand))
         BtnKind.Danger -> Brush.linearGradient(listOf(cs.error, cs.error))
         BtnKind.Tonal -> Brush.linearGradient(
             listOf(cs.primaryContainer, cs.primaryContainer)
@@ -183,7 +196,7 @@ fun BButton(
         else -> Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
     }
     val fg = when (kind) {
-        BtnKind.Primary -> cs.onPrimary
+        BtnKind.Primary -> Color.White
         BtnKind.Danger -> cs.onError
         BtnKind.Tonal -> cs.onPrimaryContainer
         BtnKind.Outline, BtnKind.Ghost -> cs.onSurface
@@ -316,7 +329,7 @@ fun BTextField(
             interactionSource = src,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = cs.surface,
-                unfocusedContainerColor = cs.surfaceVariant.copy(alpha = 0.35f),
+                unfocusedContainerColor = cs.surface,
                 errorContainerColor = cs.surface,
                 focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                 disabledIndicatorColor = Color.Transparent, errorIndicatorColor = Color.Transparent,
@@ -387,7 +400,7 @@ fun Panel(
         .then(if (onClick != null) Modifier.pressScale(interaction, 0.99f) else Modifier)
         .clip(shape)
         .background(cs.surface)
-        .border(1.dp, accent?.copy(alpha = 0.5f) ?: if (isDarkTheme()) Color.White.copy(alpha=.08f) else Color.White.copy(alpha=.88f), shape)
+        .border(1.dp, accent?.copy(alpha = 0.5f) ?: cs.outlineVariant, shape)
         .then(if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick) else Modifier)
     Column(base.fillMaxWidth(), content = content)
 }
@@ -844,15 +857,15 @@ fun BrandFab(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Mod
     val src = remember { MutableInteractionSource() }
     Row(
         modifier.pressScale(src, TouchFeedback.COMPACT_SCALE)
-            .shadow(3.dp, shape, ambientColor = cs.primary.copy(alpha = 0.12f), spotColor = cs.primary.copy(alpha = 0.10f))
+            .shadow(3.dp, shape, ambientColor = Brand.copy(alpha = 0.12f), spotColor = Brand.copy(alpha = 0.10f))
             .clip(shape)
-            .background(Brush.horizontalGradient(listOf(cs.primary, cs.primary)))
+            .background(Brush.horizontalGradient(listOf(Brand, Brand)))
             .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
             .clickable(interactionSource = src, indication = null, role = Role.Button, onClick = onClick)
             .heightIn(min = 54.dp).padding(horizontal = 19.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(icon, null, tint = cs.onPrimary, modifier = Modifier.size(20.dp))
-        Text(text, color = cs.onPrimary, style = MaterialTheme.typography.labelLarge)
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge)
     }
 }

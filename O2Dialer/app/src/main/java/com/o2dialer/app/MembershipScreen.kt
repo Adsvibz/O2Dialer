@@ -40,8 +40,8 @@ fun MembershipScreen() {
     val cs = MaterialTheme.colorScheme
     val accent = Brand
     val dark = isDarkTheme()
-    val cardColor = if (dark) cs.surface else Color.White
-    val lineColor = if (dark) cs.outline.copy(alpha = .23f) else Color(0xFFE8EBEF)
+    val cardColor = cs.surface
+    val lineColor = cs.outlineVariant
     var detailsId by remember { mutableStateOf<String?>(null) }
 
     // These are sample *descriptions*, not active products or confirmed price/feature promises.

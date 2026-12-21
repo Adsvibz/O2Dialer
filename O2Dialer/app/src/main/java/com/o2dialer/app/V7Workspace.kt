@@ -5,6 +5,7 @@ import com.o2dialer.app.ui.theme.*
 
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -110,9 +111,6 @@ private fun PrecisionCampaignContent(
     val completion = if (total > 0) called.toFloat() / total else 0f
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("all") }
-    var sort by rememberSaveable { mutableStateOf("recent") }
-    var reversed by rememberSaveable { mutableStateOf(false) }
-    var sortMenu by remember { mutableStateOf(false) }
     var selecting by rememberSaveable { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<String>() }
     var confirmBulk by remember { mutableStateOf(false) }
@@ -122,15 +120,7 @@ private fun PrecisionCampaignContent(
     val shown = lists.filter {
         it.name.contains(query.trim(), ignoreCase = true) &&
             (filter == "all" || statusOf(it) == filter)
-    }.let { matches ->
-        val ordered = when (sort) {
-            "name" -> matches.sortedBy { it.name.lowercase() }
-            "contacts" -> matches.sortedByDescending { Store.prog(it).total }
-            "progress" -> matches.sortedByDescending { Store.prog(it).pct }
-            else -> matches.sortedByDescending { activityTime(it) }
-        }
-        if (reversed) ordered.reversed() else ordered
-    }
+    }.sortedByDescending { activityTime(it) }
     val counts = mapOf(
         "all" to lists.size,
         "active" to lists.count { statusOf(it) == "active" },
@@ -169,40 +159,7 @@ private fun PrecisionCampaignContent(
         }
         item { Spacer(Modifier.height(16.dp)) }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                O2InputField(query, { query = it }, L(R.string.ui_search_campaigns_349b7b2b), Modifier.weight(1f))
-                Box {
-                    val csBar = MaterialTheme.colorScheme
-                    Box(Modifier.size(44.dp)
-                        .shadow(4.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
-                        .clip(CircleShape).background(csBar.surface)
-                        .border(1.dp, csBar.outline.copy(alpha = 0.36f), CircleShape)
-                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { sortMenu = true },
-                        contentAlignment = Alignment.Center) {
-                        Icon(com.o2dialer.app.ui.components.O2Icons.Filter, L(R.string.ui_sort_f4cfeec2),
-                            tint = subtleAccentIconColor(), modifier = Modifier.size(18.dp))
-                    }
-                    DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
-                        listOf(
-                            "recent" to L(R.string.ui_recent_activity_c5a8535d),
-                            "name" to L(R.string.ui_name_007e0d57),
-                            "progress" to L(R.string.ui_progress_c5b4beec),
-                            "contacts" to L(R.string.ui_contacts_2fd3de50)
-                        ).forEach { (key, title) ->
-                            DropdownMenuItem(text = { Text(title, style = MaterialTheme.typography.bodyMedium) },
-                                trailingIcon = if (sort == key) { { Icon(
-                                    if (reversed) com.o2dialer.app.ui.components.O2Icons.ArrowUpward else com.o2dialer.app.ui.components.O2Icons.ArrowDownward,
-                                    null, modifier = Modifier.size(16.dp)) } } else null,
-                                onClick = {
-                                    reversed = if (sort == key) !reversed else key == "name"
-                                    sort = key
-                                    sortMenu = false
-                                })
-                        }
-                    }
-                }
-            }
+            O2InputField(query, { query = it }, L(R.string.ui_search_campaigns_349b7b2b), Modifier.fillMaxWidth())
         }
         item { Spacer(Modifier.height(3.dp)) }
         item {
@@ -218,14 +175,15 @@ private fun PrecisionCampaignContent(
                     val selectedChip = key == filter
                     Surface(
                         onClick = { filter = key },
-                        color = if (selectedChip) Color(0xFF17191D) else MaterialTheme.colorScheme.surface,
-                        shape = CircleShape
+                        color = if (selectedChip) O2Colors.Accent else MaterialTheme.colorScheme.surface,
+                        shape = CircleShape,
+                        border = if (selectedChip) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Row(Modifier.heightIn(min = 36.dp).padding(horizontal = 14.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Text(label, style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (selectedChip) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selectedChip) Color.White else Muted)
+                                color = if (selectedChip) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -235,27 +193,26 @@ private fun PrecisionCampaignContent(
 
         if (selecting) {
             item {
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp))
-                    .background(Ink).padding(horizontal = 13.dp, vertical = 10.dp),
+                Row(Modifier.fillMaxWidth().o2Surface(14.dp).padding(horizontal = 13.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(L(R.string.ui_selected_count, selected.size),
                         style = MaterialTheme.typography.labelLarge,
-                        color = Color.White, modifier = Modifier.weight(1f))
+                        color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                     TextButton(onClick = {
                         val ids = shown.map { it.id }
                         if (ids.all { it in selected }) selected.removeAll(ids.toSet())
                         else ids.forEach { if (it !in selected) selected.add(it) }
                     }) {
-                        Text(L(R.string.ui_select_all_e5bcdab4), color = Color.White,
+                        Text(L(R.string.ui_select_all_e5bcdab4), color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.labelSmall)
                     }
                     IconButton(onClick = { if (selected.isNotEmpty()) confirmBulk = true },
                         enabled = selected.isNotEmpty(), modifier = Modifier.size(34.dp)) {
                         Icon(com.o2dialer.app.ui.components.O2Icons.Trash, L(R.string.ui_delete_selected_36228609),
-                            tint = Color(0xFFFCA5A5), modifier = Modifier.size(19.dp))
+                            tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(19.dp))
                     }
                     IconButton(onClick = { selecting = false; selected.clear() }, modifier = Modifier.size(32.dp)) {
-                        Icon(com.o2dialer.app.ui.components.O2Icons.Close, L(R.string.ui_cancel_823a3ad2), tint = Color.White,
+                        Icon(com.o2dialer.app.ui.components.O2Icons.Close, L(R.string.ui_cancel_823a3ad2), tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(19.dp))
                     }
                 }
@@ -266,8 +223,7 @@ private fun PrecisionCampaignContent(
         if (Store.campActive()) {
             item {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(Soft)
+                    Modifier.fillMaxWidth().o2Surface(12.dp)
                         .combinedClickable(onClick = { Store.tab = 1 }, onLongClick = { Store.tab = 1 })
                         .padding(12.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -303,7 +259,7 @@ private fun PrecisionCampaignContent(
                         style = MaterialTheme.typography.bodySmall, color = Muted,
                         textAlign = TextAlign.Center)
                     if (lists.isEmpty()) {
-                        Button(onClick = onCreate, colors = ButtonDefaults.buttonColors(containerColor = Ink)) {
+                        Button(onClick = onCreate, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White)) {
                             Icon(com.o2dialer.app.ui.components.O2Icons.Plus, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(5.dp))
                             Text(L(R.string.ui_new_campaign_7a5af234))
@@ -395,7 +351,7 @@ private fun PrecisionCampaignCard(
             )
             .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Ink else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
+            .border(if (selected) 2.dp else 1.dp, if (selected) O2Colors.Accent else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
             .combinedClickable(
                 onClick = { if (selecting) onToggle() else onOpen() },
                 onLongClick = onToggle

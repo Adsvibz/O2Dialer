@@ -168,9 +168,10 @@ fun fmtTime(ms: Long): String = latinDigits(
     SimpleDateFormat("dd MMM, HH:mm", if (Store.cfg.lang == 1) Locale("ar") else Locale.US).format(Date(ms))
 )
 
-fun fmtDur(s: Int): String =
-    if (s >= 3600) "%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
-    else "%d:%02d".format(s / 60, s % 60)
+fun fmtDur(s: Int): String = latinDigits(
+    if (s >= 3600) String.format(Locale.US, "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
+    else String.format(Locale.US, "%d:%02d", s / 60, s % 60)
+)
 
 fun shareText(ctx: Context, text: String) {
     if (!License.canExport) { License.denyExport(); return }
