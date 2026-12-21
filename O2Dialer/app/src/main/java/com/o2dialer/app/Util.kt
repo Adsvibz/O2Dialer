@@ -89,65 +89,27 @@ private fun splitImportFields(line: String): List<String> {
 }
 
 private val numRegex = Regex("\\+?[\\p{Nd}][\\p{Nd} \\-()]{5,}")
-private val datePattern = Regex("^\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}$")
 
-/** A date column or an ID column must never become a phone number. */
-private fun looksLikeDate(raw: String, digits: String): Boolean {
-    if (datePattern.matches(raw.trim())) return true
-    if (digits.length != 8) return false
-    val year = digits.substring(0, 4).toIntOrNull() ?: return false
-    val month = digits.substring(4, 6).toIntOrNull() ?: return false
-    val day = digits.substring(6, 8).toIntOrNull() ?: return false
-    return year in 1900..2099 && month in 1..12 && day in 1..31
-}
-
-/** The digits of a field when it can be a phone number, else null. */
-private fun numberCandidate(raw: String): String? {
-    val p = raw.trim()
-    if (p.isEmpty()) return null
-    if (!p.all { it.isDigit() || it in "+-() *#." }) return null
-    val cleaned = cleanNumber(p)
-    val digits = cleaned.filter { it.isDigit() }
-    if (digits.length !in 7..15) return null
-    if (looksLikeDate(p, digits)) return null
-    // Keep a leading + and any * / # the field had; only the digits are scored.
-    return cleaned
-}
-
-/**
- * Import parsing. Fields are scored, not taken in order, so a date, price or ID
- * column cannot win. The best-normalising number is the number; every other
- * plausible field stays visible in the contact name.
- */
-fun parseLines(text: String, defCc: String = ""): List<Pair<String, String>> = text.lines().mapNotNull { line ->
-    val fields = splitImportFields(line).map { it.trim().removePrefix("\uFEFF") }
-    val candidates = fields.indices.mapNotNull { i -> numberCandidate(fields[i])?.let { i to it } }
+fun parseLines(text: String): List<Pair<String, String>> = text.lines().mapNotNull { line ->
     var num: String? = null
-    var nameFields: List<String> = fields.filter { it.isNotEmpty() }
-    if (candidates.isNotEmpty()) {
-        val best = candidates.maxByOrNull { (i, digits) ->
-            val international = smartNumber(digits, defCc).startsWith("+")
-            val explicit = fields[i].startsWith("+") || digits.startsWith("0")
-            (if (international) 2 else 0) + (if (explicit) 1 else 0) - i * 0.001f
-        }!!
-        num = best.second
-        // Date and ID columns are dropped, not glued onto the contact name.
-        nameFields = fields.filterIndexed { i, f ->
-            i != best.first && f.isNotEmpty() && !looksLikeDate(f, cleanNumber(f).filter { it.isDigit() })
-        }
-    } else {
+    val names = mutableListOf<String>()
+    for (raw in splitImportFields(line)) {
+        val p = raw.trim().removePrefix("\uFEFF")
+        if (p.isEmpty()) continue
+        val digits = cleanNumber(p)
+        val numeric = p.all { it.isDigit() || it in "+-() *#." }
+        if (num == null && numeric && digits.length >= 5) num = digits else names.add(p)
+    }
+    if (num == null) {
         val m = numRegex.find(line)
         if (m != null) {
-            val cleaned = cleanNumber(m.value)
-            val digits = cleaned.filter { it.isDigit() }
-            if (digits.length in 7..15 && !looksLikeDate(m.value, digits)) {
-                num = cleaned
-                val rest = line.replace(m.value, " ").trim().trim(',', ';', '-', ' ')
-                nameFields = if (rest.isEmpty()) emptyList() else listOf(rest)
-            }
+            num = cleanNumber(m.value)
+            names.clear()
+            val rest = line.replace(m.value, " ").trim().trim(',', ';', '-', ' ')
+            if (rest.isNotEmpty()) names.add(rest)
         }
     }
-    num?.let { nameFields.joinToString(" ") to it }
+    num?.let { names.joinToString(" ") to it }
 }
 
 /** Arabic month names are fine, but every digit stays Latin so times match counts. */

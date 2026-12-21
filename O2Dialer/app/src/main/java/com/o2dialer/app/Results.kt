@@ -43,14 +43,13 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.o2dialer.app.ui.components.O2Card
 import com.o2dialer.app.ui.components.O2Icons
-import com.o2dialer.app.ui.theme.O2Colors
 
 @Composable
 internal fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(50)
-    val bg by animateColorAsState(if (selected) O2Colors.Accent else Color.Transparent, tween(200), label = "pillBg")
-    val fg by animateColorAsState(if (selected) Color.White else cs.onSurfaceVariant, tween(200), label = "pillFg")
+    val bg by animateColorAsState(if (selected) cs.onSurface else Color.Transparent, tween(200), label = "pillBg")
+    val fg by animateColorAsState(if (selected) cs.surface else cs.onSurfaceVariant, tween(200), label = "pillFg")
     Box(
         Modifier.clip(shape).background(bg)
             .border(1.dp, if (selected) Color.Transparent else cs.outlineVariant, shape)
@@ -117,8 +116,7 @@ private fun WhatsAppMini(number: String) {
 /** The campaign summary: identity, progress and key numbers in one card. */
 @Composable
 private fun ResultsHero(
-    name: String, total: Int, called: Int, answered: Int, unverified: Int, missed: Int,
-    remaining: Int, pct: Int,
+    name: String, total: Int, called: Int, answered: Int, remaining: Int, pct: Int,
     actionLabel: String, changeSlot: (@Composable () -> Unit)?, onAction: () -> Unit
 ) {
     val white = Color.White
@@ -137,9 +135,7 @@ private fun ResultsHero(
                         color = white, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        L(R.string.ui_contacts_a01f7e45, total) + " · " +
-                            L(R.string.ui_called_c764210c) + " " + called + " · " +
-                            L(R.string.ui_remaining_8cbe3646) + " " + remaining,
+                        L(R.string.ui_contacts_a01f7e45, total),
                         style = MaterialTheme.typography.bodySmall, color = white.copy(alpha = 0.68f)
                     )
                 }
@@ -154,9 +150,9 @@ private fun ResultsHero(
                     )
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
+                    HeroStat(L(R.string.ui_called_c764210c), called, white, Modifier.weight(1f))
+                    HeroStat(L(R.string.ui_remaining_8cbe3646), remaining, white, Modifier.weight(1f))
                     HeroStat(L(R.string.ui_answered_f0c92feb), answered, white, Modifier.weight(1f))
-                    HeroStat(L(R.string.ui_unverified_23ef196a), unverified, white, Modifier.weight(1f))
-                    HeroStat(L(R.string.ui_no_answer_b66d7832) + "/" + L(R.string.ui_failed_5eae74b5), missed, white, Modifier.weight(1f))
                 }
             }
             Row(
@@ -190,22 +186,18 @@ private fun HeroStat(label: String, value: Int, color: Color, modifier: Modifier
     }
 }
 
-/** One segmented bar shows the whole stage mix; each segment filters the list too. */
+/** One segmented bar shows the whole stage mix at a glance. */
 @Composable
-private fun StageShareBar(entries: List<Entry>, total: Int, selected: Int, onSelect: (Int) -> Unit) {
+private fun StageShareBar(entries: List<Entry>, total: Int) {
     val cs = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().height(12.dp).clip(CircleShape)
+        Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)
             .background(cs.outlineVariant.copy(alpha = 0.55f))
     ) {
         Stg.all.forEach { k ->
             val count = entries.count { it.stage == k }
             if (count > 0 && total > 0) Box(
-                Modifier.weight(count.toFloat()).fillMaxHeight()
-                    .background(
-                        Stg.color(k).copy(alpha = if (selected == Stg.NONE || selected == k) 1f else 0.30f)
-                    )
-                    .clickable(onClickLabel = Stg.label(k)) { onSelect(k) }
+                Modifier.weight(count.toFloat()).fillMaxHeight().background(Stg.color(k))
             )
         }
     }
@@ -214,14 +206,15 @@ private fun StageShareBar(entries: List<Entry>, total: Int, selected: Int, onSel
 /** Chart-style legend: every stage with its count, tappable to filter the list. */
 @Composable
 private fun StageLegend(entries: List<Entry>, selected: Int, onSelect: (Int) -> Unit) {
+    val cells = listOf(-1 to entries.size) + Stg.all.map { k -> k to entries.count { it.stage == k } }
     Column(verticalArrangement = Arrangement.spacedBy(Sp.s)) {
-        Stg.all.chunked(2).forEach { row ->
+        cells.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
-                row.forEach { k ->
+                row.forEach { (k, count) ->
                     StageLegendCell(
-                        label = Stg.label(k),
-                        count = entries.count { it.stage == k },
-                        color = Stg.color(k),
+                        label = if (k == -1) L(R.string.ui_all_40d8dc7f) else Stg.label(k),
+                        count = count,
+                        color = if (k == -1) Brand else Stg.color(k),
                         selected = selected == k,
                         modifier = Modifier.weight(1f)
                     ) { onSelect(k) }
@@ -263,16 +256,16 @@ private fun StageLegendCell(
 }
 
 @Composable
-internal fun ResultRow(e: Entry, listId: String?, campaign: String? = null) {
+private fun ResultRow(e: Entry, listId: String) {
     val cs = MaterialTheme.colorScheme
-    val canStage = listId != null && St.isAnswered(e.status)
+    val canStage = St.isAnswered(e.status)
     val accent = if (e.stage != Stg.NONE) Stg.color(e.stage) else statusColor(e.status)
     val shape = RoundedCornerShape(Rd.s)
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min)
             .clip(shape)
             .background(if (isDarkTheme()) cs.surface else cs.surfaceVariant.copy(alpha = 0.26f))
-            .then(if (canStage && listId != null) Modifier.clickable { Store.stageTarget = listId to e.id } else Modifier)
+            .then(if (canStage) Modifier.clickable { Store.stageTarget = listId to e.id } else Modifier)
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
         Column(
@@ -318,11 +311,6 @@ internal fun ResultRow(e: Entry, listId: String?, campaign: String? = null) {
                     Text(
                         St.label(e.status), style = MaterialTheme.typography.labelSmall,
                         color = cs.onSurfaceVariant, maxLines = 1
-                    )
-                    // The campaign name is noise when the log already shows one campaign.
-                    if (campaign != null && campaign.isNotBlank()) Text(
-                        campaign, style = MaterialTheme.typography.labelSmall,
-                        color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     val meta = buildList {
                         if (e.calledAt > 0) add(fmtTime(e.calledAt))
@@ -419,7 +407,7 @@ internal fun searchResultEntries(entries: List<Entry>, query: String): List<Entr
     if (term.isEmpty()) return entries
     return entries.filter {
         it.name.contains(term, ignoreCase = true) ||
-            it.number.contains(term) ||
+            it.number.contains(term, ignoreCase = true) ||
             it.feedback.contains(term, ignoreCase = true)
     }
 }
@@ -439,9 +427,6 @@ fun ResultsScreen(act: MainActivity) {
     var query by rememberSaveable(id) { mutableStateOf("") }
     var picker by remember { mutableStateOf(false) }
     var sharing by rememberSaveable(id) { mutableStateOf(false) }
-    var mode by rememberSaveable(id) { mutableIntStateOf(0) }
-    var logFilter by rememberSaveable(id) { mutableIntStateOf(-1) }
-    var logQuery by rememberSaveable(id) { mutableStateOf("") }
     Scaffold(topBar={ BlendBar(L(R.string.ui_results_e87ed283),subtitle=list?.name,showLanguage=false,actions={
         if(list!=null) ResultsAction(com.o2dialer.app.ui.components.O2Icons.Share,L(R.string.ui_share_report_28dd6cbd)){ sharing = true }
         ResultsAction(com.o2dialer.app.ui.components.O2Icons.Globe,L(R.string.ui_change_language_1c32e0d1)){ LanguageTransition.toggle() }
@@ -455,8 +440,7 @@ fun ResultsScreen(act: MainActivity) {
             val classified=list.entries.count { it.stage!=Stg.NONE }
             val categoryRows = resultCategoryEntries(list.entries, stage, outcome)
             val rows = searchResultEntries(categoryRows, query)
-            // Copy what the user can see: stage, status and search all apply.
-            val numbersToCopy = resultNumbersForClipboard(rows)
+            val numbersToCopy = resultNumbersForClipboard(categoryRows)
             val changeSlot: (@Composable () -> Unit)? = if (Store.lists.size > 1) {
                 {
                     Box {
@@ -485,30 +469,7 @@ fun ResultsScreen(act: MainActivity) {
                     }
                 }
             } else null
-            val padValues = PaddingValues(start=20.dp,end=20.dp,top=ScreenFrame.contentTop,bottom=ScreenFrame.contentBottom)
-            // History lives here, one tap away, and reuses the same row as the results list.
-            val logShown = Store.log.filter {
-                (logFilter == -1 || it.status == logFilter) && (logQuery.isBlank() ||
-                    it.name.contains(logQuery, true) || it.number.contains(logQuery) || it.listName.contains(logQuery, true))
-            }
-            val segment: @Composable () -> Unit = {
-                Row(horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
-                    FilterPill(L(R.string.ui_results_e87ed283), mode == 0) { mode = 0 }
-                    FilterPill(L(R.string.ui_history_1bdd62e7), mode == 1) { mode = 1 }
-                }
-            }
-            if (mode == 1) {
-                LazyColumn(Modifier.padding(pad),contentPadding=padValues,verticalArrangement=Arrangement.spacedBy(Sp.m)) {
-                    item { segment() }
-                    historySection(
-                        shown = logShown, oneCampaign = Store.lists.size == 1,
-                        f = logFilter, query = logQuery,
-                        onFilter = { logFilter = it }, onQuery = { logQuery = it }
-                    )
-                }
-            } else {
-            LazyColumn(Modifier.padding(pad),contentPadding=padValues,verticalArrangement=Arrangement.spacedBy(Sp.m)) {
-                item { segment() }
+            LazyColumn(Modifier.padding(pad),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=ScreenFrame.contentTop,bottom=ScreenFrame.contentBottom),verticalArrangement=Arrangement.spacedBy(Sp.m)) {
                 item {
                     val label = when {
                         Store.campActive() -> L(R.string.ui_return_to_live_session_404572f9)
@@ -519,8 +480,7 @@ fun ResultsScreen(act: MainActivity) {
                     }
                     ResultsHero(
                         name = list.name, total = list.entries.size, called = p.called,
-                        answered = p.answered, unverified = p.unverified, missed = p.noAnswer + p.failed,
-                        remaining = p.remaining, pct = p.pct,
+                        answered = p.answered, remaining = p.remaining, pct = p.pct,
                         actionLabel = label, changeSlot = changeSlot,
                         onAction = {
                             if (Store.campActive()) Store.tab = 1
@@ -532,27 +492,31 @@ fun ResultsScreen(act: MainActivity) {
                 if(p.unverified>0) item { Banner(Tk.INFO,L(R.string.ui_unverified_calls_935baf8e, p.unverified),
                     L(R.string.ui_these_calls_are_not_counted_as_confirm_443022e3)) }
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(Sp.m)) {
-                        // The whole stage mix in one bar; tapping a stage (bar or legend) filters the list.
-                        Column(verticalArrangement = Arrangement.spacedBy(Sp.s)) {
+                    com.o2dialer.app.ui.components.O2Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Sp.l), verticalArrangement = Arrangement.spacedBy(Sp.m)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    L(R.string.ui_stage_distribution_95944235), Modifier.weight(1f),
-                                    style = MaterialTheme.typography.labelLarge
-                                )
-                                Text(
-                                    L(R.string.ui_classified_contacts_10849ea4, classified),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        L(R.string.ui_stage_distribution_95944235),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                    Text(
+                                        L(R.string.ui_classified_contacts_10849ea4, classified),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                if (stage != -1) TextButton(onClick = { stage = -1 }) {
+                                    Text(L(R.string.ui_clear_filters_48a9b1a9))
+                                }
                             }
-                            StageShareBar(list.entries, classified, stage) { k ->
-                                stage = if (stage == k) Stg.NONE else k
-                            }
-                            StageLegend(list.entries, stage) { k ->
-                                stage = if (stage == k) Stg.NONE else k
-                            }
+                            StageShareBar(list.entries, classified)
+                            StageLegend(list.entries, stage) { stage = if (stage == it) -1 else it }
                         }
+                    }
+                }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(Sp.m)) {
                         com.o2dialer.app.ui.components.O2InputField(
                             query, { query = it }, L(R.string.ui_search_contacts_or_notes_5ad47609)
                         )
@@ -616,7 +580,6 @@ fun ResultsScreen(act: MainActivity) {
                     }
                 }
                 itemsIndexed(rows,key={_,e->e.id}) {_,e->ResultRow(e,list.id)}
-            }
             }
         }
     }

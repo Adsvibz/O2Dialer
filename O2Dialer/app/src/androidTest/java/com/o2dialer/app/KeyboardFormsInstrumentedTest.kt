@@ -32,25 +32,6 @@ class KeyboardFormsInstrumentedTest {
     private val appPackage = "com.o2dialer.app"
     private fun editable() = By.pkg(appPackage).clazz("android.widget.EditText")
 
-    /**
-     * A CI emulator can boot with a hardware keyboard, and Android then keeps the
-     * soft keyboard hidden. The test needs the real IME window, so ask the system
-     * to show it even when a hardware keyboard is present, and wait for an
-     * input method to be ready before the first tap.
-     */
-    private fun ensureSoftKeyboard() {
-        runCatching { device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1") }
-        val deadline = SystemClock.uptimeMillis() + 10_000
-        while (SystemClock.uptimeMillis() < deadline) {
-            val current = runCatching {
-                device.executeShellCommand("settings get secure default_input_method").trim()
-            }.getOrDefault("")
-            if (current.isNotEmpty() && current != "null") return
-            SystemClock.sleep(500)
-        }
-        fail("No input method is enabled on this emulator")
-    }
-
     private fun reportFailure(name: String) {
         val folder = instrumentation.targetContext.getExternalFilesDir(null) ?: return
         runCatching { device.takeScreenshot(File(folder, "$name.png")) }
@@ -75,7 +56,7 @@ class KeyboardFormsInstrumentedTest {
         val info = automation.serviceInfo
         info.flags = info.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         automation.serviceInfo = info
-        val deadline = SystemClock.uptimeMillis() + 20_000
+        val deadline = SystemClock.uptimeMillis() + 12_000
         while (SystemClock.uptimeMillis() < deadline) {
             val keyboard = automation.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
             if (keyboard != null) {
@@ -129,7 +110,6 @@ class KeyboardFormsInstrumentedTest {
     }
 
     @Test fun pasteNumbersKeepsTypedTextAboveRealKeyboard() {
-        ensureSoftKeyboard()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 check(!Store.campActive()) { "Use an isolated test emulator" }
@@ -150,7 +130,6 @@ class KeyboardFormsInstrumentedTest {
     }
 
     @Test fun feedbackKeepsTypedTextAboveRealKeyboard() {
-        ensureSoftKeyboard()
         val listId = UUID.randomUUID().toString()
         val entry = Entry(number = "01000000000", status = St.ANSWERED)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->

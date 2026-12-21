@@ -406,8 +406,8 @@ private fun PrecisionCampaignCard(
             if (selecting) {
                 Box(
                     Modifier.size(19.dp).clip(RoundedCornerShape(5.dp))
-                        .background(if (selected) com.o2dialer.app.ui.theme.O2Colors.Accent else MaterialTheme.colorScheme.surface)
-                        .border(1.dp, if (selected) com.o2dialer.app.ui.theme.O2Colors.Accent else MaterialTheme.colorScheme.outline, RoundedCornerShape(5.dp)),
+                        .background(if (selected) Ink else MaterialTheme.colorScheme.surface)
+                        .border(1.dp, if (selected) Ink else Color(0xFFD1D5DB), RoundedCornerShape(5.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     if (selected) Icon(com.o2dialer.app.ui.components.O2Icons.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
@@ -492,7 +492,7 @@ private fun PrecisionCampaignCard(
         }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text((if (list.simSlot >= 0) L(R.string.ui_sim_bcecb5b1, displayNumber(list.simSlot + 1)) else L(R.string.ui_default_sim_bf6ca60e)) + " · " + L(R.string.ref_answered_count, p.answered),
+            Text((if (list.simSlot >= 0) "SIM ${list.simSlot + 1}" else L(R.string.ui_default_sim_bf6ca60e)) + " · " + L(R.string.ref_answered_count, p.answered),
                 color = Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
             Text(last,
                 color = Muted, fontSize = 12.sp, maxLines = 1)

@@ -31,7 +31,7 @@ fun ReferenceColorOption() {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(L(R.string.ref_app_color), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(L(R.string.ref_color_sunset) + " · " + L(R.string.ref_color_slate) + " · " + L(R.string.ref_color_stone), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(L(R.string.ref_color_count), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
             .clickable { opened = true }.heightIn(min = 40.dp).padding(horizontal = 12.dp),
@@ -70,7 +70,7 @@ private fun ReferenceColorPicker(onDismiss: () -> Unit) {
                             pair.forEach { color ->
                                 val active = color.id == selected.id
                                 Row(Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                                    .background(if (active) O2Colors.Accent else cs.primaryContainer)
+                                    .background(if (active) O2Colors.Ink else cs.primaryContainer)
                                     .selectable(active, role = Role.RadioButton, onClick = {
                                         ReferenceAppearance.select(color.id)
                                         onDismiss()

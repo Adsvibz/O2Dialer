@@ -131,8 +131,7 @@ import com.o2dialer.app.ui.theme.*
     val cs=MaterialTheme.colorScheme
     val dark=isDarkTheme()
     val count=Store.lists.count { Store.isRunningList(it.id) }
-    // Four destinations, each with a label, in this order: Campaigns, Dial, Results, Settings.
-    val tabs=listOf(Triple(0,O2Icons.Megaphone,L(R.string.ui_campaigns_d8df9f8a)),Triple(1,O2Icons.Phone,L(R.string.ui_dialer_bd42b0f9)),Triple(2,O2Icons.Chart,L(R.string.ui_results_e87ed283)),Triple(4,O2Icons.Settings,L(R.string.ui_settings_f3f3f790)))
+    val tabs=listOf(Triple(1,O2Icons.Phone,L(R.string.ui_dialer_bd42b0f9)),Triple(2,O2Icons.Chart,L(R.string.ui_results_e87ed283)),Triple(0,O2Icons.Megaphone,L(R.string.ui_campaigns_d8df9f8a)),Triple(3,O2Icons.Clock,L(R.string.ui_history_1bdd62e7)),Triple(5,O2Icons.CreditCard,T("Plans", "الباقات")),Triple(4,O2Icons.Settings,L(R.string.ui_settings_f3f3f790)))
     val navShape=RoundedCornerShape(32.dp)
     // Actual backdrop blur, NOT a tinted gradient. Haze samples the Compose
     // content behind this dock; icons remain sharp because only the source is blurred.
@@ -152,30 +151,34 @@ import com.o2dialer.app.ui.theme.*
     }
     val navBorder = if (dark) Color.White.copy(alpha = .25f)
                     else Color.White.copy(alpha = .85f)
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=12.dp),contentAlignment=Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=12.dp),contentAlignment=Alignment.Center) {
+        val navItemSize=when {
+            maxWidth < 285.dp -> 36.dp
+            maxWidth < 330.dp -> 42.dp
+            else -> 46.dp
+        }
         Row(Modifier.widthIn(max=390.dp).fillMaxWidth()
             .shadow(16.dp,navShape,ambientColor=Color.Black.copy(alpha=.11f),spotColor=Color.Black.copy(alpha=.17f))
             .then(backdropBlur).clip(navShape).background(navFill)
             .border(1.dp,navBorder,navShape).padding(6.dp),horizontalArrangement=Arrangement.SpaceBetween) {
             tabs.forEach { (id,icon,label) ->
                 val active=Store.tab==id
+                val reduced = LocalReducedMotion.current
+                val pop = remember { Animatable(1f) }
                 val interaction = remember { MutableInteractionSource() }
-                val muted = MaterialTheme.colorScheme.onSurfaceVariant
-                Box(Modifier.weight(1f).height(46.dp)
-                    .pressScale(interaction, TouchFeedback.COMPACT_SCALE)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if(active) O2Colors.Accent.copy(alpha=.11f) else Color.Transparent)
+                LaunchedEffect(active, reduced) {
+                    if (active && !reduced) {
+                        // The selected tab settles gently instead of bouncing after release.
+                        pop.snapTo(.975f)
+                        pop.animateTo(1f, tween(145, easing = ReferenceEase))
+                    } else pop.snapTo(1f)
+                }
+                Box(Modifier.size(navItemSize).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.pressScale(interaction, TouchFeedback.COMPACT_SCALE).clip(CircleShape).background(if(active) Color.Black.copy(alpha=if(dark) .12f else .085f) else Color.Transparent)
                     .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=Role.Tab }
-                    .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },
-                    contentAlignment=Alignment.Center) {
-                    Column(horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                        Icon(icon,null,tint=if(active) O2Colors.Accent else muted,modifier=Modifier.size(18.dp))
-                        Text(label, fontSize=9.5.sp, lineHeight=11.sp, maxLines=1, overflow=TextOverflow.Ellipsis,
-                            fontWeight=if(active) FontWeight.SemiBold else FontWeight.Medium,
-                            color=if(active) O2Colors.Accent else muted)
-                    }
+                    .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
+                    Icon(icon,null,tint=Color.Black,modifier=Modifier.size(19.dp))
                     // A dot replaces the cramped circular count badge; stays inside the tab's bounds.
-                    if(id==0 && count>0) Box(Modifier.align(Alignment.TopEnd).padding(top=6.dp,end=14.dp).size(7.dp).background(O2Colors.Accent,CircleShape))
+                    if(id==0 && count>0) Box(Modifier.align(Alignment.TopEnd).padding(top=9.dp,end=9.dp).size(7.dp).background(O2Colors.Accent,CircleShape))
                 }
             }
         }

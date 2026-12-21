@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Third accent: a neutral grey, next to the app orange and Nordic Slate. -->
-    <string name="ref_color_stone">Stone Grey</string>
-</resources>

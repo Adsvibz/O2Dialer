@@ -34,8 +34,8 @@ fun ReferenceSimPicker(selected: Int, onSelect: (Int) -> Unit) {
         options.forEachIndexed { index, (label, hint) ->
             val active = selected == index - 1
             Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
-                .background(if (active) O2Colors.Accent else cs.surfaceVariant)
-                .border(1.dp, if (active) O2Colors.Accent else cs.outlineVariant, RoundedCornerShape(12.dp))
+                .background(if (active) O2Colors.Ink else cs.surfaceVariant)
+                .border(1.dp, if (active) O2Colors.Ink else cs.outlineVariant, RoundedCornerShape(12.dp))
                 .selectable(active, role = Role.RadioButton, onClick = { onSelect(index - 1) })
                 .padding(10.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -99,8 +99,8 @@ fun ReferenceCampaignForm(initial: CallList?, onDismiss: () -> Unit, onSave: (St
                                 }
                                 Button({ onSave(name.trim(), sim) }, enabled = name.isNotBlank(),
                                     shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White,
-                                        disabledContainerColor = cs.onSurface.copy(alpha = .12f), disabledContentColor = cs.onSurface.copy(alpha = .40f))) {
+                                    colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White,
+                                        disabledContainerColor = O2Colors.Ink.copy(alpha = .4f), disabledContentColor = Color.White.copy(alpha = .4f))) {
                                     Text(action, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
                                 }
                             }

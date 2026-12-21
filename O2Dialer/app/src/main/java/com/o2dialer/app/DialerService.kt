@@ -21,10 +21,8 @@ import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.CallLog
-import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
-import android.telephony.SubscriptionManager
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
@@ -97,23 +95,6 @@ class DialerService : Service() {
     private var wake: PowerManager.WakeLock? = null
     private var previousSpeaker: Boolean? = null
     private var previousMute: Boolean? = null
-    /** The SIM warning is shown once per campaign, not on every call. */
-    private var warnedSim = false
-    private var lastSessionSave = 0L
-
-    /** Throttled snapshot of the live session: list, queue, round and retry counters. */
-    private fun persistSession() {
-        if (listId.isEmpty()) return
-        val now = System.currentTimeMillis()
-        if (now - lastSessionSave < 1000) return
-        lastSessionSave = now
-        snapshotSession()
-    }
-
-    private fun snapshotSession() {
-        if (listId.isEmpty()) return
-        Store.saveSession(SavedSession(listId, queue.toList(), loop, retriesLeft.toMap(), System.currentTimeMillis()))
-    }
 
     private val nextRunnable = Runnable { next() }
     private val noCallRunnable = Runnable { onNoCall() }
@@ -168,7 +149,7 @@ class DialerService : Service() {
         }
         tm = getSystemService(TelephonyManager::class.java)
         telecom = getSystemService(TelecomManager::class.java)
-        listId = id; running = true; paused = false; busy = false; awaiting = false; loop = 1; warnedSim = false
+        listId = id; running = true; paused = false; busy = false; awaiting = false; loop = 1
         if (restart) Store.resetForRestart(id, S.skipAnswered)
         val list = Store.lists.find { it.id == id } ?: return
         acquireWake()
@@ -236,36 +217,10 @@ class DialerService : Service() {
         place(queue.removeFirst())
     }
 
-    /**
-     * Resolve the chosen SIM slot through its subscription. The phone-account list is
-     * ordered by registration, so its index is not the SIM slot.
-     */
     @SuppressLint("MissingPermission")
-    private fun simHandle(slot: Int): PhoneAccountHandle? {
-        if (slot < 0) return null
-        if (!has(Manifest.permission.READ_PHONE_STATE)) return null
-        val sm = getSystemService(SubscriptionManager::class.java)
-        val subs = runCatching { sm?.activeSubscriptionInfoList }.getOrNull().orEmpty()
-        val info = subs.firstOrNull { it.simSlotIndex == slot }
-        // A SIM phone account is registered under its ICC ID, so match on that, not on list order.
-        val icc = runCatching { info?.iccId }.getOrNull().orEmpty()
-        val handle = if (icc.isEmpty()) null else runCatching {
-            telecom.callCapablePhoneAccounts.firstOrNull { h -> h.id != null && h.id.contains(icc) }
-        }.getOrNull()
-        if (handle == null) warnMissingSim(slot)
-        return handle
-    }
-
-    /** Never fall back to the default SIM in silence: the broker must know which line runs. */
-    private fun warnMissingSim(slot: Int) {
-        if (warnedSim) return
-        warnedSim = true
-        val label = slot + 1
-        Store.notify(Tk.WARN, T(
-            "SIM $label is not available on this phone. Calls use the default SIM.",
-            "الشريحة $label غير متاحة على هذا الهاتف. ستتم المكالمات بالشريحة الافتراضية."
-        ))
-    }
+    private fun simHandle(slot: Int) = if (
+        slot < 0 || !has(Manifest.permission.READ_PHONE_STATE)
+    ) null else runCatching { telecom.callCapablePhoneAccounts.getOrNull(slot) }.getOrNull()
 
     private fun place(id: String) {
         val list = Store.lists.find { it.id == listId }
@@ -346,26 +301,6 @@ class DialerService : Service() {
             if (d != null) { record(id, if (d > 0) St.ANSWERED else St.NO_ANSWER, d); return }
         }
         record(id, St.DONE, 0, offerUnverifiedStage = dur >= 8) // OFFHOOK includes ringing; it is not connected talk time.
-    }
-
-    /**
-     * Stop was pressed while a call was connected. Record it on the same evaluation
-     * path before the service closes, so the number is neither lost nor dialled again.
-     */
-    private fun recordStopped(id: String) {
-        val list = Store.lists.find { it.id == listId } ?: return
-        val e = list.entries.find { it.id == id } ?: return
-        val started = callStart
-        val talk = ((System.currentTimeMillis() - offhookAt) / 1000).toInt().coerceAtLeast(0)
-        val logged = if (S.useCallLog && has(Manifest.permission.READ_CALL_LOG)) queryLog(started, e.number) else null
-        val status = when {
-            logged == null -> St.DONE
-            logged > 0 -> St.ANSWERED
-            else -> St.NO_ANSWER
-        }
-        val dur = logged ?: talk
-        Store.updateEntry(listId, id) { it.copy(status = status, duration = dur, calledAt = started) }
-        Store.addLog(LogItem(System.currentTimeMillis(), list.name, e.name, e.number, status, dur, e.attempts))
     }
 
     private fun queryLog(since: Long, number: String): Int? = try {
@@ -502,8 +437,6 @@ class DialerService : Service() {
     private fun finish(msg: String, completed: Boolean = false, error: Boolean = false) {
         License.event("campaign_end", msg)
         if (::telecom.isInitialized && (curId != null || sawOffhook)) hangup()
-        // A connected call is recorded before shutdown; only a call that never happened is reset.
-        if (curId != null && sawOffhook) recordStopped(curId!!)
         running = false; paused = false; busy = false; curId = null; sawOffhook = false; awaiting = false
         handler.removeCallbacksAndMessages(null)
         applyAudio(false)
@@ -517,8 +450,6 @@ class DialerService : Service() {
             nextAt = 0, awaitingStage = false, error = error, completed = completed, queuedIds = emptyList(), evaluating = false)
         Store.stageTarget = null
         Store.flush()
-        // A completed campaign needs no resume offer; a stopped one keeps its place.
-        if (completed) Store.clearSession() else snapshotSession()
         if (completed) {
             Store.resultsListId = listId
             Store.pendingResultsNav = true
@@ -582,7 +513,6 @@ class DialerService : Service() {
 
     private fun upd(c: CampState) {
         Store.camp = c.copy(queuedIds = queue.toList())
-        persistSession()
         if (running) runCatching { getSystemService(NotificationManager::class.java).notify(1, notif()) }
     }
 
@@ -653,7 +583,6 @@ class DialerService : Service() {
         handler.removeCallbacksAndMessages(null)
         applyAudio(false)
         Store.flush()
-        snapshotSession()
         unregister(); releaseWake()
         super.onDestroy()
     }

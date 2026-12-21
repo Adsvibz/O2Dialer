@@ -33,8 +33,7 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
     val ctx = LocalContext.current
     val entry = Store.lists.find { it.id == listId }?.entries?.find { it.id == entryId }
     if (entry == null) { LaunchedEffect(Unit) { Store.stageTarget = null }; return }
-    // Nothing is picked on open: an untouched sheet must never record a stage.
-    var selected by rememberSaveable(listId, entryId) { mutableIntStateOf(entry.stage) }
+    var selected by rememberSaveable(listId, entryId) { mutableIntStateOf(entry.stage.takeIf { it != Stg.NONE } ?: Stg.POTENTIAL) }
     var notes by rememberSaveable(listId, entryId) { mutableStateOf(entry.feedback) }
     LaunchedEffect(listId, entryId) { if (Store.campActive()) DialerService.send(ctx, DialerService.ACT_STAGE_HOLD) }
     val close: () -> Unit = {
