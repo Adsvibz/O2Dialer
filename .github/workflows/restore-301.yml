@@ -1,0 +1,22 @@
+name: restore screens 301
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Restore the app screens from build 301
+        run: |
+          git config user.name "O2Dialer Bot"
+          git config user.email "bot@o2dialer.local"
+          git checkout 17cf49c -- O2Dialer/app/src/main/java O2Dialer/app/src/test O2Dialer/app/src/androidTest O2Dialer/app/src/main/res/values-ar/strings.xml O2Dialer/app/src/main/res/drawable/ic_brand_mark.xml
+          rm -f O2Dialer/app/src/main/res/values/accent.xml O2Dialer/app/src/main/res/values-ar/accent.xml
+          git add -A
+          git commit -m "O2Dialer 7.0: the app screens go back to build 301 [skip ci]"
+          git push origin HEAD:main
