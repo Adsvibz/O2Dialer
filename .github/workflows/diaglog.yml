@@ -20,4 +20,4 @@ jobs:
           git config user.email ahmedha8m@gmail.com
           git add -f tail.log
           git commit -m "Add failed job tail [skip ci]"
-          git push origin HEAD:main --force-with-lease=refs/heads/main:$(git rev-parse HEAD)
+          git push origin HEAD:main
