@@ -1,7 +1,0 @@
-322:2026-12-21T13:09:50.7997551Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/KeyboardCompatibility.kt:37:62 'FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java
-323:2026-12-21T13:09:50.7999988Z w: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/src/main/java/com/o2dialer/app/KeyboardCompatibility.kt:39:57 'SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java
-783:2026-12-21T13:12:31.0357460Z com.o2dialer.app.KeyboardFormsInstrumentedTest > feedbackKeepsTypedTextAboveRealKeyboard[emulator-5554 - 8.0.0] [31mFAILED [0m
-784:2026-12-21T13:12:31.0358602Z 	java.lang.AssertionError: Input lost focus when IME opened
-793:2026-12-21T13:12:37.7405838Z > Task :app:connectedDebugAndroidTest FAILED
-800:2026-12-21T13:12:37.8456098Z > There were failing tests. See the report at: file:///home/runner/work/O2Dialer/O2Dialer/O2Dialer/app/build/reports/androidTests/connected/debug/index.html
-808:2026-12-21T13:12:37.8635407Z BUILD FAILED in 48s
