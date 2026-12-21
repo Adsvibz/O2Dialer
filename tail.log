@@ -1,0 +1,130 @@
+ected/debug/index.html
+2026-12-21T13:12:37.8485006Z 
+2026-12-21T13:12:37.8487739Z * Try:
+2026-12-21T13:12:37.8515338Z > Run with --stacktrace option to get the stack trace.
+2026-12-21T13:12:37.8545375Z > Run with --info or --debug option to get more log output.
+2026-12-21T13:12:37.8595500Z > Run with --scan to get full insights.
+2026-12-21T13:12:37.8609505Z > Get more help at https://help.gradle.org.
+2026-12-21T13:12:37.8634979Z 
+2026-12-21T13:12:37.8635407Z BUILD FAILED in 48s
+2026-12-21T13:12:37.8636069Z 66 actionable tasks: 2 executed, 64 up-to-date
+2026-12-21T13:12:38.2535402Z adb: error: failed to stat remote object '/sdcard/Android/data/com.o2dialer.app/files/': No such file or directory
+2026-12-21T13:12:38.2564669Z ##[error]The process '/usr/bin/sh' failed with exit code 1
+2026-12-21T13:12:38.2566809Z ##[group]Terminate Emulator
+2026-12-21T13:12:38.2571873Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 emu kill
+2026-12-21T13:12:38.2605135Z OK: killing emulator, bye bye
+2026-12-21T13:12:38.2605826Z OK
+2026-12-21T13:12:38.2607487Z INFO         | Wait for emulator (pid 3274) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+2026-12-21T13:12:38.2608603Z 
+2026-12-21T13:12:38.2609239Z ##[endgroup]
+2026-12-21T13:12:38.2724031Z USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
+2026-12-21T13:12:38.2726494Z INFO         | Saving snapshot 'default_boot' took 1 ms
+2026-12-21T13:12:38.9467377Z WARNING      | Emulator client has not yet been configured.. Call configure me first!
+2026-12-21T13:12:38.9579852Z INFO         | removeAll
+2026-12-21T13:12:40.0070904Z ##[group]Run actions/upload-artifact@v4
+2026-12-21T13:12:40.0071305Z with:
+2026-12-21T13:12:40.0071637Z   name: android-26-keyboard-test-results
+2026-12-21T13:12:40.0072075Z   path: O2Dialer/app/build/outputs/androidTest-results/
+2026-12-21T13:12:40.0072665Z   if-no-files-found: ignore
+2026-12-21T13:12:40.0073001Z   compression-level: 6
+2026-12-21T13:12:40.0073328Z   overwrite: false
+2026-12-21T13:12:40.0073635Z   include-hidden-files: false
+2026-12-21T13:12:40.0073965Z env:
+2026-12-21T13:12:40.0074348Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-21T13:12:40.0075191Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-21T13:12:40.0075740Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-21T13:12:40.0076114Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-21T13:12:40.0076471Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-21T13:12:40.0076832Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-21T13:12:40.0077364Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-21T13:12:40.0077896Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-21T13:12:40.0078268Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-21T13:12:40.0078627Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-12-21T13:12:40.0078976Z ##[endgroup]
+2026-12-21T13:12:40.1745722Z (node:4054) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-21T13:12:40.1746439Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-21T13:12:40.1850235Z With the provided path, there will be 15 files uploaded
+2026-12-21T13:12:40.1854592Z Artifact name is valid!
+2026-12-21T13:12:40.1855075Z Root directory input is valid!
+2026-12-21T13:12:40.4802037Z Beginning upload of artifact content to blob storage
+2026-12-21T13:12:40.5225954Z (node:4054) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-21T13:12:40.6945925Z Uploaded bytes 29678
+2026-12-21T13:12:40.7353947Z Finished uploading artifact content to blob storage!
+2026-12-21T13:12:40.7355207Z SHA256 digest of uploaded artifact zip is a6cd6026167cb96b78e21342084a8bd8b665bdf795f5169757d2d4e9b3506795
+2026-12-21T13:12:40.7356382Z Finalizing artifact upload
+2026-12-21T13:12:41.0837220Z Artifact android-26-keyboard-test-results.zip successfully finalized. Artifact ID 17439643659
+2026-12-21T13:12:41.0838481Z Artifact android-26-keyboard-test-results has been successfully uploaded! Final size is 29678 bytes. Artifact ID is 17439643659
+2026-12-21T13:12:41.0844177Z Artifact download URL: https://github.com/Adsvibz/O2Dialer/actions/runs/50807557139/artifacts/17439643659
+2026-12-21T13:12:41.0982498Z ##[group]Run actions/upload-artifact@v4
+2026-12-21T13:12:41.0982868Z with:
+2026-12-21T13:12:41.0983182Z   name: android-26-launch-screenshot
+2026-12-21T13:12:41.0983557Z   path: O2Dialer/compat-artifacts/
+2026-12-21T13:12:41.0983927Z   if-no-files-found: ignore
+2026-12-21T13:12:41.0984256Z   compression-level: 6
+2026-12-21T13:12:41.0984792Z   overwrite: false
+2026-12-21T13:12:41.0985164Z   include-hidden-files: false
+2026-12-21T13:12:41.0985477Z env:
+2026-12-21T13:12:41.0985851Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-21T13:12:41.0986408Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-21T13:12:41.0986887Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-21T13:12:41.0987268Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-21T13:12:41.0987625Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-21T13:12:41.0987989Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-21T13:12:41.0988523Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-21T13:12:41.0989061Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-21T13:12:41.0989443Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-21T13:12:41.0989808Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-12-21T13:12:41.0990150Z ##[endgroup]
+2026-12-21T13:12:41.2651583Z (node:4066) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-21T13:12:41.2653299Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-21T13:12:41.2715733Z With the provided path, there will be 2 files uploaded
+2026-12-21T13:12:41.2721777Z Artifact name is valid!
+2026-12-21T13:12:41.2722401Z Root directory input is valid!
+2026-12-21T13:12:41.5674215Z Beginning upload of artifact content to blob storage
+2026-12-21T13:12:41.5932164Z (node:4066) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-21T13:12:41.8165822Z Uploaded bytes 141470
+2026-12-21T13:12:41.8555157Z Finished uploading artifact content to blob storage!
+2026-12-21T13:12:41.8556229Z SHA256 digest of uploaded artifact zip is f8e8462a3ddf1add83d471ae7a2e552d211612cfe7e15caa2e25461620e60c8d
+2026-12-21T13:12:41.8557200Z Finalizing artifact upload
+2026-12-21T13:12:42.2060743Z Artifact android-26-launch-screenshot.zip successfully finalized. Artifact ID 17440916233
+2026-12-21T13:12:42.2061702Z Artifact android-26-launch-screenshot has been successfully uploaded! Final size is 141470 bytes. Artifact ID is 17440916233
+2026-12-21T13:12:42.2068027Z Artifact download URL: https://github.com/Adsvibz/O2Dialer/actions/runs/50807557139/artifacts/17440916233
+2026-12-21T13:12:42.2287474Z Post job cleanup.
+2026-12-21T13:12:42.4880867Z In post-action step
+2026-12-21T13:12:42.4892988Z ##[group]Stopping Gradle daemons
+2026-12-21T13:12:42.4894036Z Stopping Gradle daemons for /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.11.1
+2026-12-21T13:12:42.4908803Z [command]/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.11.1/bin/gradle --stop
+2026-12-21T13:12:43.1625824Z No Gradle daemons are running.
+2026-12-21T13:12:43.1829876Z ##[endgroup]
+2026-12-21T13:12:43.1830937Z Not performing cache-cleanup due to build failure
+2026-12-21T13:12:43.1832275Z ##[group]Caching Gradle state
+2026-12-21T13:12:44.2330153Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/O2Dialer/O2Dialer --files-from manifest.txt --use-compress-program zstdmt
+2026-12-21T13:12:47.1076547Z Sent 21239404 of 222565996 (9.5%), 20.2 MBs/sec
+2026-12-21T13:12:47.9932235Z Sent 222565996 of 222565996 (100.0%), 112.2 MBs/sec
+2026-12-21T13:12:48.1721774Z Saved cache entry with key gradle-transforms-v1-bd7d68840db6b753e3a1c6de204c2bab from /home/runner/.gradle/caches/transforms-4/*/,/home/runner/.gradle/caches/*/transforms/*/ in 4277ms
+2026-12-21T13:12:49.2299836Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/O2Dialer/O2Dialer --files-from manifest.txt --use-compress-program zstdmt
+2026-12-21T13:12:50.3537420Z Sent 33094530 of 33094530 (100.0%), 38.5 MBs/sec
+2026-12-21T13:12:50.5165968Z Saved cache entry with key gradle-home-v1|Linux-X64|launch-smoke[0a2ac50893cbd2b29de1ba79a14e5cbc]-de59be72303b31f3d4885d56338cd80adc1a33d5 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1301ms
+2026-12-21T13:12:50.5167990Z ##[endgroup]
+2026-12-21T13:12:50.5173226Z Generating Job Summary
+2026-12-21T13:12:50.5186582Z Completed post-action step
+2026-12-21T13:12:50.5400880Z Post job cleanup.
+2026-12-21T13:12:50.6788521Z (node:4142) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-21T13:12:50.6789593Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-21T13:12:50.6987772Z Post job cleanup.
+2026-12-21T13:12:50.7940208Z [command]/usr/bin/git version
+2026-12-21T13:12:50.7979012Z git version 2.56.1
+2026-12-21T13:12:50.8020696Z Temporarily overriding HOME='/home/runner/work/_temp/1545be66-c762-46a8-9b35-7a1ed1f8ca5f' before making global git config changes
+2026-12-21T13:12:50.8022588Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-21T13:12:50.8026594Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/O2Dialer/O2Dialer
+2026-12-21T13:12:50.8070144Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-21T13:12:50.8102015Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-21T13:12:50.8387606Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-21T13:12:50.8412318Z http.https://github.com/.extraheader
+2026-12-21T13:12:50.8443000Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-21T13:12:50.8479681Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-21T13:12:50.8736736Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-21T13:12:50.8770674Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-21T13:12:50.9173782Z Cleaning up orphan processes
+2026-12-21T13:12:50.9632191Z Terminate orphan process: pid (3402) (adb)
+2026-12-21T13:12:50.9691846Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
