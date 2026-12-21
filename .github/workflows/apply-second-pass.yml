@@ -1,0 +1,26 @@
+name: Apply visual pass
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download files
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsSL --max-time 60 https://astronomy-dvds-explaining-economy.trycloudflare.com/o2pass.tar.gz -o /tmp/p.tar.gz; then break; fi
+            sleep 5
+          done
+          echo "6fb6fb5899c205826c27732f1a00d59c3bfbaf6f22d3af57ec3057ca4eee196a  /tmp/p.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/p.tar.gz
+      - name: Commit and push
+        run: |
+          git config user.name "Adsvibz"
+          git config user.email "ahmedha8m@gmail.com"
+          git add O2Dialer/app/src/main/java/com/o2dialer/app/DesignSystem.kt O2Dialer/app/src/main/java/com/o2dialer/app/Live.kt O2Dialer/app/src/main/java/com/o2dialer/app/V7Workspace.kt O2Dialer/app/src/main/java/com/o2dialer/app/Results.kt O2Dialer/app/src/main/java/com/o2dialer/app/CallLog.kt O2Dialer/app/src/main/java/com/o2dialer/app/SettingsScreen.kt O2Dialer/app/src/main/java/com/o2dialer/app/ui/components/O2Components.kt
+          git rm -q .github/workflows/apply-second-pass.yml
+          git commit -m "O2Dialer second visual pass: seven tasks [skip ci]"
+          git push
