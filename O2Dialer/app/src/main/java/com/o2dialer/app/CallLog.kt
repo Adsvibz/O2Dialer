@@ -130,13 +130,22 @@ private fun LogRow(l: LogItem, isFirst: Boolean, isLast: Boolean) {
     }
 }
 
+/** The results header controls that drive the log list. */
+internal class LogViewState(searchOpen: Boolean = false) {
+    var searchOpen by mutableStateOf(searchOpen)
+    var confirmClear by mutableStateOf(false)
+}
+
 /** The log list itself: one scroll owner, used by the results screen and by the legacy screen. */
 @Composable
-internal fun CallLogBody(contentPadding: PaddingValues) {
+internal fun CallLogBody(
+    contentPadding: PaddingValues,
+    state: LogViewState,
+    segment: (@Composable () -> Unit)? = null
+) {
     val ctx = LocalContext.current
     var f by rememberSaveable { mutableIntStateOf(-1) }
     var query by rememberSaveable { mutableStateOf("") }
-    var confirm by remember { mutableStateOf(false) }
     val shown = Store.log.filter {
         (f == -1 || it.status == f) && (query.isBlank() ||
             it.name.contains(query, true) || it.number.contains(query) || it.listName.contains(query, true))
@@ -147,21 +156,7 @@ internal fun CallLogBody(contentPadding: PaddingValues) {
         Modifier.fillMaxSize(),
         contentPadding = contentPadding
     ) {
-        item {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ActionChip(O2Icons.Share, L(R.string.ui_share_log_92b24a45)) {
-                    if (shown.isNotEmpty()) shareText(ctx, Store.logReport(shown))
-                }
-                Spacer(Modifier.width(Sp.s))
-                ActionChip(O2Icons.Trash, L(R.string.ui_clear_log_84f5bc4d)) {
-                    if (Store.log.isNotEmpty()) confirm = true
-                }
-            }
-        }
+        if (segment != null) item { segment() }
         item {
             V7HistoryHeader(
                 total = Store.log.size,
@@ -170,8 +165,10 @@ internal fun CallLogBody(contentPadding: PaddingValues) {
             )
         }
         item { Spacer(Modifier.height(Sp.m)) }
-        item { com.o2dialer.app.ui.components.O2InputField(query, { query = it }, L(R.string.ui_search_history)) }
-        item { Spacer(Modifier.height(Sp.m)) }
+        if (state.searchOpen) {
+            item { com.o2dialer.app.ui.components.O2InputField(query, { query = it }, L(R.string.ui_search_history)) }
+            item { Spacer(Modifier.height(Sp.m)) }
+        }
         item {
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
@@ -218,9 +215,17 @@ internal fun CallLogBody(contentPadding: PaddingValues) {
                 }
             }
         }
+        item {
+            Spacer(Modifier.height(Sp.m))
+            BButton(
+                L(R.string.ui_share_log_92b24a45),
+                { if (shown.isNotEmpty()) shareText(ctx, Store.logReport(shown)) },
+                Modifier.fillMaxWidth(), kind = BtnKind.Outline, compact = true, icon = O2Icons.Share
+            )
+        }
     }
-    if (confirm) ConfirmDialog(L(R.string.ui_clear_the_whole_call_log_db3c2744), { confirm = false }) {
-        Store.clearLog(); confirm = false; Store.notify(Tk.INFO, L(R.string.ui_call_log_cleared_1fd03b72))
+    if (state.confirmClear) ConfirmDialog(L(R.string.ui_clear_the_whole_call_log_db3c2744), { state.confirmClear = false }) {
+        Store.clearLog(); state.confirmClear = false; Store.notify(Tk.INFO, L(R.string.ui_call_log_cleared_1fd03b72))
     }
 }
 
@@ -229,6 +234,7 @@ internal fun CallLogBody(contentPadding: PaddingValues) {
 fun LogScreen() {
     val ctx = LocalContext.current
     val shown = Store.log
+    val logState = remember { LogViewState(searchOpen = true) }
     Scaffold(
         topBar = {
             BlendBar(
@@ -252,7 +258,8 @@ fun LogScreen() {
                 PaddingValues(
                     start = Sp.xl, end = Sp.xl,
                     top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom
-                )
+                ),
+                state = logState
             )
         }
     }

@@ -10,13 +10,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -158,13 +156,35 @@ private fun PrecisionCampaignContent(
             ))
         }
         item { Spacer(Modifier.height(16.dp)) }
+        if (Store.campActive()) {
+            item {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .combinedClickable(onClick = { Store.tab = 1 }, onLongClick = { Store.tab = 1 })
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(com.o2dialer.app.ui.components.O2Icons.PhoneCall, null, tint = O2Colors.Accent, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(9.dp))
+                    Text(
+                        Store.camp.listName, modifier = Modifier.weight(1f),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        L(R.string.ui_open_session_f01b3bf1), color = O2Colors.Accent,
+                        fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
         item {
             O2InputField(query, { query = it }, L(R.string.ui_search_campaigns_349b7b2b), Modifier.fillMaxWidth())
         }
         item { Spacer(Modifier.height(3.dp)) }
         item {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
                     "all" to L(R.string.ui_all_40d8dc7f),
                     "active" to L(R.string.ui_active_1597f9da),
@@ -175,15 +195,19 @@ private fun PrecisionCampaignContent(
                     val selectedChip = key == filter
                     Surface(
                         onClick = { filter = key },
+                        modifier = Modifier.weight(1f),
                         color = if (selectedChip) O2Colors.Accent else MaterialTheme.colorScheme.surface,
                         shape = CircleShape,
                         border = if (selectedChip) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
-                        Row(Modifier.heightIn(min = 36.dp).padding(horizontal = 14.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 36.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center) {
                             Text(label, style = MaterialTheme.typography.labelSmall,
+                                fontSize = if (isCompact()) 9.5.sp else 10.5.sp,
                                 fontWeight = if (selectedChip) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selectedChip) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+                                color = if (selectedChip) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -220,24 +244,6 @@ private fun PrecisionCampaignContent(
             }
         }
 
-        if (Store.campActive()) {
-            item {
-                Row(
-                    Modifier.fillMaxWidth().o2Surface(12.dp)
-                        .combinedClickable(onClick = { Store.tab = 1 }, onLongClick = { Store.tab = 1 })
-                        .padding(12.dp), verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(com.o2dialer.app.ui.components.O2Icons.PhoneCall, null, tint = Ink, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(9.dp))
-                    Text(Store.camp.listName, modifier = Modifier.weight(1f),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium, color = Ink)
-                    Text(L(R.string.ui_open_session_f01b3bf1), color = ProgressBlue,
-                        style = MaterialTheme.typography.labelSmall)
-                }
-                Spacer(Modifier.height(12.dp))
-            }
-        }
         if (shown.isEmpty()) {
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 48.dp),

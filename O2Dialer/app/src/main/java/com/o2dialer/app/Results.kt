@@ -488,9 +488,16 @@ fun ResultsScreen(act: MainActivity) {
     var sharing by rememberSaveable(id) { mutableStateOf(false) }
     // 0 shows the campaign summary; 1 shows the call log in the same screen.
     var view by rememberSaveable { mutableIntStateOf(0) }
+    val logState = remember { LogViewState() }
     Scaffold(topBar={ BlendBar(L(R.string.ui_results_e87ed283),subtitle=list?.name,showLanguage=false,actions={
-        if(list!=null && view == 0) ResultsAction(com.o2dialer.app.ui.components.O2Icons.Share,L(R.string.ui_share_report_28dd6cbd)){ sharing = true }
-        ResultsAction(com.o2dialer.app.ui.components.O2Icons.Globe,L(R.string.ui_change_language_1c32e0d1)){ LanguageTransition.toggle() }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if(list!=null && view == 0) ResultsAction(com.o2dialer.app.ui.components.O2Icons.Share,L(R.string.ui_share_report_28dd6cbd)){ sharing = true }
+            if(view == 1) {
+                ResultsAction(com.o2dialer.app.ui.components.O2Icons.Search,L(R.string.ui_search_history)){ logState.searchOpen = !logState.searchOpen }
+                ResultsAction(com.o2dialer.app.ui.components.O2Icons.Trash,L(R.string.ui_clear_log_84f5bc4d)){ logState.confirmClear = true }
+            }
+            ResultsAction(com.o2dialer.app.ui.components.O2Icons.Globe,L(R.string.ui_change_language_1c32e0d1)){ LanguageTransition.toggle() }
+        }
     }) },containerColor=Color.Transparent) { pad ->
         if(list==null) {
             EmptyStateCard(com.o2dialer.app.ui.components.O2Icons.Chart,L(R.string.ui_no_results_yet_8f72d7a5),
@@ -534,7 +541,6 @@ fun ResultsScreen(act: MainActivity) {
             val slidePx = with(LocalDensity.current) { 8.dp.roundToPx() }
             val reducedMotion = LocalReducedMotion.current
             Column(Modifier.padding(pad).fillMaxSize()) {
-            ResultsViewSegment(logSegment = view == 1) { view = it }
             AnimatedContent(
                 targetState = view,
                 modifier = Modifier.weight(1f),
@@ -545,6 +551,7 @@ fun ResultsScreen(act: MainActivity) {
                 label = "resultsView"
             ) { segment ->
             if (segment == 0) LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=ScreenFrame.contentTop,bottom=ScreenFrame.contentBottom),verticalArrangement=Arrangement.spacedBy(Sp.m)) {
+                item { ResultsViewSegment(logSegment = false) { view = it } }
                 item {
                     val label = when {
                         Store.campActive() -> L(R.string.ui_return_to_live_session_404572f9)
@@ -656,7 +663,11 @@ fun ResultsScreen(act: MainActivity) {
                     }
                 }
                 itemsIndexed(rows,key={_,e->e.id}) {_,e->ResultRow(e,list.id)}
-            } else CallLogBody(PaddingValues(start = 20.dp, end = 20.dp, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom))
+            } else CallLogBody(
+                PaddingValues(start = 20.dp, end = 20.dp, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
+                state = logState,
+                segment = { ResultsViewSegment(logSegment = true) { view = it } }
+            )
             }
             }
         }

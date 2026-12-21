@@ -160,7 +160,7 @@ import com.o2dialer.app.ui.theme.*
         Row(Modifier.widthIn(max=390.dp).fillMaxWidth()
             .shadow(16.dp,navShape,ambientColor=Color.Black.copy(alpha=.11f),spotColor=Color.Black.copy(alpha=.17f))
             .then(backdropBlur).clip(navShape).background(navFill)
-            .border(1.dp,navBorder,navShape).padding(6.dp),horizontalArrangement=Arrangement.SpaceBetween) {
+            .border(1.dp,navBorder,navShape).padding(6.dp),horizontalArrangement=Arrangement.spacedBy(0.dp)) {
             tabs.forEach { (id,icon,label) ->
                 val active=Store.tab==id
                 val reduced = LocalReducedMotion.current
@@ -173,17 +173,19 @@ import com.o2dialer.app.ui.theme.*
                         pop.animateTo(1f, tween(145, easing = ReferenceEase))
                     } else pop.snapTo(1f)
                 }
-                Box(Modifier.size(navItemSize).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.pressScale(interaction, TouchFeedback.COMPACT_SCALE).clip(CircleShape).background(if(active) Color.Black.copy(alpha=if(dark) .12f else .085f) else Color.Transparent)
-                    .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=Role.Tab }
-                    .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
-                    Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                        Icon(icon,null,tint=Color.Black,modifier=Modifier.size(18.dp))
-                        Spacer(Modifier.height(2.dp))
-                        Text(label,color=if(active) cs.onSurface else cs.onSurfaceVariant,
-                            fontSize=9.5.sp,fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(navItemSize).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.pressScale(interaction, TouchFeedback.COMPACT_SCALE).clip(CircleShape).background(if(active) Color.Black.copy(alpha=if(dark) .12f else .085f) else Color.Transparent)
+                        .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=Role.Tab }
+                        .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
+                        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                            Icon(icon,null,tint=Color.Black,modifier=Modifier.size(18.dp))
+                            Spacer(Modifier.height(2.dp))
+                            Text(label,color=if(active) cs.onSurface else cs.onSurfaceVariant,
+                                fontSize=9.5.sp,fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        }
+                        // A dot replaces the cramped circular count badge; stays inside the tab's bounds.
+                        if(id==0 && count>0) Box(Modifier.align(Alignment.TopEnd).padding(top=9.dp,end=9.dp).size(7.dp).background(O2Colors.Accent,CircleShape))
                     }
-                    // A dot replaces the cramped circular count badge; stays inside the tab's bounds.
-                    if(id==0 && count>0) Box(Modifier.align(Alignment.TopEnd).padding(top=9.dp,end=9.dp).size(7.dp).background(O2Colors.Accent,CircleShape))
                 }
             }
         }

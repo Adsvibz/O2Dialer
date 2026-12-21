@@ -6,8 +6,16 @@ import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,19 +25,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -67,29 +82,50 @@ private fun SettingsFooter() {
     }
 }
 
-/** One always-open group: a labelled surface that holds rows. */
+/** One collapsible group bar: a header that opens its rows, one group at a time. */
 @Composable
 private fun SettingsGroup(
-    icon: ImageVector, title: String, content: @Composable ColumnScope.() -> Unit
+    icon: ImageVector, title: String, open: Boolean, onToggle: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
-    Column(
-        Modifier.fillMaxWidth().o2Surface().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+    val rotation by animateFloatAsState(
+        targetValue = if (open) 180f else 0f,
+        animationSpec = tween<Float>(220, easing = ReferenceEase),
+        label = "settingsGroupChevron"
+    )
+    Column(Modifier.fillMaxWidth().o2Surface()) {
         Row(
-            Modifier.fillMaxWidth().padding(bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                .semantics { stateDescription = if (open) T("Expanded", "مفتوح") else T("Collapsed", "مغلق") }
+                .clickable(role = Role.Button, onClick = onToggle)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(32.dp).clip(RoundedCornerShape(10.dp))
-                    .border(1.dp, cs.outlineVariant, RoundedCornerShape(10.dp)),
+                Modifier.size(32.dp).o2Inset(10.dp),
                 Alignment.Center
             ) { Icon(icon, null, Modifier.size(17.dp), tint = O2Colors.Accent) }
-            Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                title, Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            Icon(
+                Icons.Rounded.KeyboardArrowDown, null,
+                Modifier.size(20.dp).rotate(rotation), tint = cs.onSurfaceVariant
+            )
         }
-        content()
+        AnimatedVisibility(
+            visible = open,
+            enter = expandVertically(tween(240, easing = ReferenceEase)) + fadeIn(tween(180)),
+            exit = shrinkVertically(tween(220, easing = ReferenceEase)) + fadeOut(tween(140))
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) { content() }
+        }
     }
 }
 
@@ -204,6 +240,7 @@ private fun SettingsNumber(
 fun SettingsScreen() {
     val c = Store.cfg
     val ctx = LocalContext.current
+    var openGroup by rememberSaveable { mutableIntStateOf(0) }
     fun up(f: (Cfg) -> Cfg) = Store.updateCfg(f)
 
     Scaffold(
@@ -225,11 +262,14 @@ fun SettingsScreen() {
         Column(
             Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(start = Sp.xl, end = Sp.xl, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
             // ------------------------------------------------------------ calls
-            SettingsGroup(O2Icons.Phone, L(R.string.ui_timing_72ace5eb)) {
+            SettingsGroup(
+                O2Icons.Phone, L(R.string.ui_timing_72ace5eb),
+                open = openGroup == 0, onToggle = { openGroup = if (openGroup == 0) -1 else 0 }
+            ) {
                 SettingsSlider(
                     L(R.string.ui_delay_between_calls_380656be), c.delaySec, 0, 120, "${c.delaySec}s"
                 ) { v -> up { it.copy(delaySec = v) } }
@@ -295,7 +335,10 @@ fun SettingsScreen() {
             }
 
             // ------------------------------------------------------- appearance
-            SettingsGroup(O2Icons.Star, L(R.string.ui_general_509ae930)) {
+            SettingsGroup(
+                O2Icons.Star, L(R.string.ui_general_509ae930),
+                open = openGroup == 1, onToggle = { openGroup = if (openGroup == 1) -1 else 1 }
+            ) {
                 ReferenceSettingChoice(
                     L(R.string.ui_language_a2d96192), listOf("English", "العربية"), c.lang
                 ) { i -> LanguageTransition.changeTo(i) }
@@ -316,7 +359,10 @@ fun SettingsScreen() {
             }
 
             // ------------------------------------------------- numbers and data
-            SettingsGroup(O2Icons.Filter, L(R.string.ui_numbers_c2b4f604)) {
+            SettingsGroup(
+                O2Icons.Filter, L(R.string.ui_numbers_c2b4f604),
+                open = openGroup == 2, onToggle = { openGroup = if (openGroup == 2) -1 else 2 }
+            ) {
                 BTextField(
                     c.countryCode,
                     { t -> up { s -> s.copy(countryCode = t.filter { ch -> ch.isDigit() }) } },
@@ -342,7 +388,10 @@ fun SettingsScreen() {
             }
 
             // ---------------------------------------------------------- alerts
-            SettingsGroup(O2Icons.Notifications, L(R.string.ui_screen_alerts_537ed863)) {
+            SettingsGroup(
+                O2Icons.Notifications, L(R.string.ui_screen_alerts_537ed863),
+                open = openGroup == 3, onToggle = { openGroup = if (openGroup == 3) -1 else 3 }
+            ) {
                 SettingsSwitch(
                     L(R.string.ui_keep_screen_on_during_a_campaign_c045927c), null, c.keepScreenOn
                 ) { v -> up { it.copy(keepScreenOn = v) } }
@@ -353,7 +402,10 @@ fun SettingsScreen() {
             }
 
             // -------------------------------------------------- account and app
-            SettingsGroup(O2Icons.Security, L(R.string.ui_permissions_background_ba88001d)) {
+            SettingsGroup(
+                O2Icons.Security, L(R.string.ui_permissions_background_ba88001d),
+                open = openGroup == 4, onToggle = { openGroup = if (openGroup == 4) -1 else 4 }
+            ) {
                 LicenseSettingsSection()
                 Hairline()
                 UpdateSettingsSection()

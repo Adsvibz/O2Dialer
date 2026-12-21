@@ -40,7 +40,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -490,7 +489,7 @@ fun LiveScreen(act: MainActivity) {
 @Composable
 private fun ReferenceDialerHeader(selected: CallList?, state: CampState, onPicker: () -> Unit, onOperational: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -500,9 +499,9 @@ private fun ReferenceDialerHeader(selected: CallList?, state: CampState, onPicke
                 Text(L(R.string.ui_dialer_bd42b0f9), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 // Place campaign selection alongside the title; ellipsize long names.
                 Row(
-                    Modifier.weight(1f).heightIn(min = 32.dp).o2Inset(50.dp)
+                    Modifier.weight(1f).heightIn(min = 32.dp)
                         .clickable(onClick = onPicker)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -531,24 +530,6 @@ private fun ReferenceDialerHeader(selected: CallList?, state: CampState, onPicke
                 )
             }
         }
-        DialerHeaderAction(O2Icons.Globe, L(R.string.ui_change_language_1c32e0d1)) { LanguageTransition.toggle() }
-    }
-}
-
-/** Bounded, accessible actions that remain distinct from the pale dialer canvas. */
-@Composable
-private fun DialerHeaderAction(icon: ImageVector, description: String, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val shape = CircleShape
-    Box(
-        Modifier.size(44.dp)
-            .shadow(4.dp, shape, ambientColor = Color.Black.copy(alpha = .05f), spotColor = Color.Black.copy(alpha = .12f))
-            .clip(shape)
-            .background(cs.surface)
-            .border(1.dp, cs.outline.copy(alpha = .36f), shape)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, description, Modifier.size(18.dp), tint = subtleAccentIconColor())
+        SoftIconButton(O2Icons.Globe, L(R.string.ui_change_language_1c32e0d1), { LanguageTransition.toggle() })
     }
 }

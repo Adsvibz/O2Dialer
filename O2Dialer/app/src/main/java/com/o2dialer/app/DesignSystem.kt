@@ -721,24 +721,6 @@ fun O2PinnedTopBar(content: @Composable RowScope.() -> Unit) {
 }
 
 @Composable
-private fun LivePill() {
-    val pct = Store.lists.find { it.id == Store.camp.listId }?.let { Store.prog(it).pct } ?: 0
-    Row(
-        Modifier.clip(RoundedCornerShape(50)).background(Sem.success.copy(alpha = 0.10f))
-            .border(1.dp, Sem.success.copy(alpha = 0.18f), RoundedCornerShape(50))
-            .clickable { Store.tab = 1 }.heightIn(min = 32.dp).padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        PulseDot(Sem.success, 7.dp)
-        Spacer(Modifier.width(7.dp))
-        Text(
-            "${L(R.string.ui_live_e8a7c51c)} $pct%", color = readable(Sem.success),
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
-        )
-    }
-}
-
-@Composable
 fun BlendBar(
     title: String, onBack: (() -> Unit)? = null, showSettings: Boolean = false,
     subtitle: String? = null, showLanguage: Boolean = true,
@@ -755,10 +737,6 @@ fun BlendBar(
             }
             if (showLanguage) {
                 SoftIconButton(com.o2dialer.app.ui.components.O2Icons.Globe,L(R.string.ui_change_language_1c32e0d1),{LanguageTransition.toggle()})
-                Spacer(Modifier.width(Sp.s))
-            }
-            if (Store.campActive() && Store.tab != 1) {
-                LivePill()
                 Spacer(Modifier.width(Sp.s))
             }
             actions()
