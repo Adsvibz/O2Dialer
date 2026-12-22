@@ -64,6 +64,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.o2dialer.app.ui.theme.O2Shape
+import com.o2dialer.app.ui.theme.Radius
+import com.o2dialer.app.ui.theme.Size
+import com.o2dialer.app.ui.theme.Space
+import com.o2dialer.app.ui.theme.Stroke
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -93,13 +98,13 @@ fun isCompact(): Boolean = LocalConfiguration.current.screenWidthDp < 360
 fun Modifier.o2Surface(radius: Dp = 20.dp): Modifier = this
     .clip(RoundedCornerShape(radius))
     .background(MaterialTheme.colorScheme.surface)
-    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(radius))
+    .border(Stroke.hairline, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(radius))
 
 /** Tiles, chips and inline buttons that sit on a surface: border only, no fill. */
 @Composable
 fun Modifier.o2Inset(radius: Dp = 14.dp): Modifier = this
     .clip(RoundedCornerShape(radius))
-    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(radius))
+    .border(Stroke.hairline, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(radius))
 
 // ====================================================================== motion + atoms
 @Composable
@@ -185,7 +190,7 @@ fun BButton(
 ) {
     val src = remember { MutableInteractionSource() }
     val cs = MaterialTheme.colorScheme
-    val height = if (compact) 44.dp else 48.dp
+    val height = if (compact) Size.buttonSecondary else 48.dp
     val shape = CircleShape
     val brush = when (kind) {
         BtnKind.Primary -> Brush.linearGradient(listOf(Brand, Brand))
@@ -202,8 +207,8 @@ fun BButton(
         BtnKind.Outline, BtnKind.Ghost -> cs.onSurface
     }
     val border = when (kind) {
-        BtnKind.Outline -> Modifier.border(1.dp, cs.outline, shape)
-        BtnKind.Tonal -> Modifier.border(1.dp, cs.primary.copy(alpha = 0.18f), shape)
+        BtnKind.Outline -> Modifier.border(Stroke.hairline, cs.outline, shape)
+        BtnKind.Tonal -> Modifier.border(Stroke.hairline, cs.primary.copy(alpha = 0.18f), shape)
         else -> Modifier
     }
     val elevation = Modifier
@@ -247,7 +252,7 @@ fun SoftIconButton(
     Box(
         modifier.size(48.dp).pressScale(src)
             .clip(shape).background(container)
-            .border(1.dp, cs.outline.copy(alpha = 0.7f), shape)
+            .border(Stroke.hairline, cs.outline.copy(alpha = 0.7f), shape)
             .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         Alignment.Center
     ) {
@@ -277,7 +282,7 @@ fun CircleAction(
                     if (outlined) Modifier.background(container)
                     else Modifier.background(container)
                 )
-                .then(if (outlined) Modifier.border(1.dp, cs.outline, CircleShape) else Modifier)
+                .then(if (outlined) Modifier.border(Stroke.hairline, cs.outline, CircleShape) else Modifier)
                 .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button, enabled = enabled, onClick = onClick),
             Alignment.Center
         ) { Icon(icon, null, tint = content, modifier = Modifier.size(25.dp)) }
@@ -309,11 +314,11 @@ fun BTextField(
         TextField(
             value = value, onValueChange = onChange,
             modifier = Modifier.fillMaxWidth().keepFieldVisible()
-                .border(if (focused || isError) 1.5.dp else 1.dp, line, RoundedCornerShape(12.dp))
+                .border(if (focused || isError) Stroke.selected else Stroke.hairline, line, RoundedCornerShape(Radius.input))
                 .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
             singleLine = singleLine, minLines = minLines,
             maxLines = if (singleLine) 1 else maxOf(5, minLines),
-            isError = isError, shape = RoundedCornerShape(12.dp),
+            isError = isError, shape = RoundedCornerShape(Radius.input),
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 textDirection = if (keyboardType == KeyboardType.Phone || keyboardType == KeyboardType.Number)
                     TextDirection.Ltr else TextDirection.Content),
@@ -321,7 +326,7 @@ fun BTextField(
                 Text(placeholder, color = cs.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
             } } else null,
             leadingIcon = if (leading != null) { {
-                Icon(leading, null, modifier = Modifier.size(20.dp), tint = subtleAccentIconColor())
+                Icon(leading, null, modifier = Modifier.size(Size.iconL), tint = subtleAccentIconColor())
             } } else null,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType,
                 imeAction = if (singleLine) androidx.compose.ui.text.input.ImeAction.Done else androidx.compose.ui.text.input.ImeAction.Default),
@@ -346,11 +351,11 @@ fun BTextField(
 @Composable
 fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(Rd.s)
+    val shape = RoundedCornerShape(Radius.input)
     BoxWithConstraints(
         Modifier.fillMaxWidth().height(50.dp).clip(shape)
             .background(cs.surfaceVariant.copy(alpha = 0.55f))
-            .border(1.dp, cs.outline.copy(alpha = 0.6f), shape).padding(4.dp)
+            .border(Stroke.hairline, cs.outline.copy(alpha = 0.6f), shape).padding(4.dp)
     ) {
         val n = options.size.coerceAtLeast(1)
         val slot = maxWidth / n
@@ -360,7 +365,7 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
             Modifier.offset(x = x).width(slot).fillMaxHeight()
                 .shadow(5.dp, RoundedCornerShape(11.dp), ambientColor = Color.Black.copy(alpha = 0.10f))
                 .clip(RoundedCornerShape(11.dp)).background(cs.surface)
-                .border(1.dp, cs.onSurface.copy(alpha = 0.04f), RoundedCornerShape(11.dp))
+                .border(Stroke.hairline, cs.onSurface.copy(alpha = 0.04f), RoundedCornerShape(11.dp))
         )
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { i, o ->
@@ -394,13 +399,13 @@ fun Panel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(Rd.m)
+    val shape = RoundedCornerShape(Radius.card)
     val interaction = remember { MutableInteractionSource() }
     val base = modifier
         .then(if (onClick != null) Modifier.pressScale(interaction, 0.99f) else Modifier)
         .clip(shape)
         .background(cs.surface)
-        .border(1.dp, accent?.copy(alpha = 0.5f) ?: cs.outlineVariant, shape)
+        .border(Stroke.hairline, accent?.copy(alpha = 0.5f) ?: cs.outlineVariant, shape)
         .then(if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick) else Modifier)
     Column(base.fillMaxWidth(), content = content)
 }
@@ -409,7 +414,7 @@ fun Panel(
 @Composable
 fun Hairline(modifier: Modifier = Modifier, startIndent: Dp = 0.dp) {
     Box(
-        modifier.fillMaxWidth().padding(start = startIndent).height(1.dp)
+        modifier.fillMaxWidth().padding(start = startIndent).height(Stroke.hairline)
             .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
     )
 }
@@ -426,7 +431,7 @@ fun IconTile(icon: ImageVector, color: Color = Brand, size: Dp = 42.dp) {
     Box(
         Modifier.size(size).clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, color.copy(alpha = 0.16f), shape), Alignment.Center
+            .border(Stroke.hairline, color.copy(alpha = 0.16f), shape), Alignment.Center
     ) {
         Icon(icon, null, tint = color, modifier = Modifier.size(size * 0.46f))
     }
@@ -447,19 +452,19 @@ fun Banner(
         Tk.WARN -> com.o2dialer.app.ui.components.O2Icons.Warning
         else -> com.o2dialer.app.ui.components.O2Icons.Info
     }
-    val shape = RoundedCornerShape(Rd.s)
+    val shape = RoundedCornerShape(Radius.input)
     Row(
         modifier.fillMaxWidth().animateContentSize()
             .clip(shape)
             .background(c.copy(alpha = 0.07f))
-            .border(1.dp, c.copy(alpha = 0.20f), shape)
-            .padding(start = Sp.m, end = Sp.s, top = Sp.m, bottom = Sp.m),
+            .border(Stroke.hairline, c.copy(alpha = 0.20f), shape)
+            .padding(start = Space.s12, end = Space.s8, top = Space.s12, bottom = Space.s12),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(32.dp).clip(CircleShape).background(c.copy(alpha = 0.14f)), Alignment.Center) {
             Icon(icon, null, tint = fg, modifier = Modifier.size(17.dp))
         }
-        Spacer(Modifier.width(Sp.m))
+        Spacer(Modifier.width(Space.s12))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             if (message != null) Text(
@@ -512,14 +517,14 @@ fun ToastHost(modifier: Modifier = Modifier) {
                 else -> com.o2dialer.app.ui.components.O2Icons.Info
             }
             Row(
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.shadow(18.dp, RoundedCornerShape(50), ambientColor = Color.Black.copy(alpha = 0.25f))
-                    .clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.inverseSurface)
-                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(50))
-                    .padding(horizontal = Sp.l, vertical = Sp.m),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.shadow(18.dp, O2Shape.Pill, ambientColor = Color.Black.copy(alpha = 0.25f))
+                    .clip(O2Shape.Pill).background(MaterialTheme.colorScheme.inverseSurface)
+                    .border(Stroke.hairline, Color.White.copy(alpha = 0.08f), O2Shape.Pill)
+                    .padding(horizontal = Space.s16, vertical = Space.s12),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(icon, null, tint = c, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(Sp.s))
+                Icon(icon, null, tint = c, modifier = Modifier.size(Size.iconM))
+                Spacer(Modifier.width(Space.s8))
                 Text(
                     shown.msg, color = MaterialTheme.colorScheme.inverseOnSurface,
                     style = MaterialTheme.typography.bodyMedium, maxLines = 2
@@ -536,7 +541,7 @@ fun EmptyState(
 ) {
     val cs = MaterialTheme.colorScheme
     Column(
-        modifier.fillMaxSize().padding(Sp.xxxl), horizontalAlignment = Alignment.CenterHorizontally,
+        modifier.fillMaxSize().padding(Space.s32), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(Modifier.size(136.dp), Alignment.Center) {
@@ -550,15 +555,15 @@ fun EmptyState(
                 Icon(icon, null, tint = subtleAccentIconColor(), modifier = Modifier.size(27.dp))
             }
         }
-        Spacer(Modifier.height(Sp.xl))
+        Spacer(Modifier.height(Space.s20))
         Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(Sp.s))
+        Spacer(Modifier.height(Space.s8))
         Text(
             sub, color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.widthIn(max = 300.dp)
         )
         if (actionText != null && onAction != null) {
-            Spacer(Modifier.height(Sp.xl))
+            Spacer(Modifier.height(Space.s20))
             BButton(actionText, onAction, compact = true, icon = com.o2dialer.app.ui.components.O2Icons.Forward)
         }
     }
@@ -597,7 +602,7 @@ fun Avatar(text: String, color: Color = MaterialTheme.colorScheme.primary, size:
     Box(
         Modifier.size(size).clip(CircleShape)
             .background(color.copy(alpha = 0.10f))
-            .border(1.dp, color.copy(alpha = 0.24f), CircleShape),
+            .border(Stroke.hairline, color.copy(alpha = 0.24f), CircleShape),
         Alignment.Center
     ) {
         Text(ch, color = readable(color), style = MaterialTheme.typography.titleMedium)
@@ -607,8 +612,8 @@ fun Avatar(text: String, color: Color = MaterialTheme.colorScheme.primary, size:
 @Composable
 fun Pill(text: String, color: Color, icon: ImageVector? = null, onClick: (() -> Unit)? = null) {
     val fg = readable(color)
-    val shape = RoundedCornerShape(50)
-    var m = Modifier.clip(shape).background(color.copy(alpha = 0.11f)).border(1.dp, color.copy(alpha = 0.16f), shape)
+    val shape = O2Shape.Pill
+    var m = Modifier.clip(shape).background(color.copy(alpha = 0.11f)).border(Stroke.hairline, color.copy(alpha = 0.16f), shape)
     if (onClick != null) m = m.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
     Row(
         m.heightIn(min = if (onClick != null) 48.dp else 24.dp).padding(horizontal = 9.dp, vertical = 3.dp),
@@ -655,17 +660,17 @@ fun StatusDot(s: Int) {
 fun ActionChip(icon: ImageVector, label: String, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val src = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(50)
+    val shape = O2Shape.Pill
     Row(
         Modifier.clip(shape)
             .background(cs.surface)
-            .border(1.dp, cs.outline.copy(alpha = 0.8f), shape)
+            .border(Stroke.hairline, cs.outline.copy(alpha = 0.8f), shape)
             .pressScale(src, TouchFeedback.COMPACT_SCALE)
             .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button) { onClick() }
             .heightIn(min = 48.dp).padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = subtleAccentIconColor(), modifier = Modifier.size(16.dp))
+        Icon(icon, null, tint = subtleAccentIconColor(), modifier = Modifier.size(Size.iconS))
         Spacer(Modifier.width(7.dp))
         Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
@@ -677,7 +682,7 @@ fun WhatsAppButton(number: String, size: Dp = 40.dp) {
     val green = Color(0xFF1F8A70)
     Box(
         Modifier.size(maxOf(size, 48.dp)).clip(CircleShape).background(green.copy(alpha = 0.14f))
-            .border(1.dp, green.copy(alpha = 0.25f), CircleShape)
+            .border(Stroke.hairline, green.copy(alpha = 0.25f), CircleShape)
             .clickable { openWhatsApp(ctx, number) },
         Alignment.Center
     ) {
@@ -708,8 +713,8 @@ fun O2PinnedTopBar(content: @Composable RowScope.() -> Unit) {
         Modifier.fillMaxWidth()
             .statusBarsPadding()
             .padding(
-                start = Sp.xl,
-                end = Sp.l,
+                start = Space.s20,
+                end = Space.s16,
                 top = ScreenFrame.headerTop,
                 bottom = ScreenFrame.headerTop
             )
@@ -729,7 +734,7 @@ fun BlendBar(
     O2PinnedTopBar {
             if (onBack != null) {
                 SoftIconButton(com.o2dialer.app.ui.components.O2Icons.Back, L(R.string.ui_back_794ab43a), onBack)
-                Spacer(Modifier.width(Sp.m))
+                Spacer(Modifier.width(Space.s12))
             }
             Column(Modifier.weight(1f)) {
                 O2FitTitle(title, MaterialTheme.typography.headlineLarge)
@@ -737,7 +742,7 @@ fun BlendBar(
             }
             if (showLanguage) {
                 SoftIconButton(com.o2dialer.app.ui.components.O2Icons.Globe,L(R.string.ui_change_language_1c32e0d1),{LanguageTransition.toggle()})
-                Spacer(Modifier.width(Sp.s))
+                Spacer(Modifier.width(Space.s8))
             }
             actions()
             if (showSettings) {
@@ -754,7 +759,7 @@ fun BDialog(
     content: @Composable ColumnScope.() -> Unit
 ) {
     O2Modal(onDismiss = onDismiss, maxWidth = 384.dp, outerPadding = 16.dp) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(Sp.l)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(Space.s16)) {
             if (title != null) Text(title, style = MaterialTheme.typography.titleLarge)
             content()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -781,8 +786,8 @@ fun BSheet(
     val cs = MaterialTheme.colorScheme
     O2Modal(onDismiss, bottomAligned = true, maxWidth = 560.dp, outerPadding = 0.dp, scrollable = scrollable) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = Sp.xl, vertical = Sp.m),
-            verticalArrangement = Arrangement.spacedBy(Sp.l)
+            Modifier.fillMaxWidth().padding(horizontal = Space.s20, vertical = Space.s12),
+            verticalArrangement = Arrangement.spacedBy(Space.s16)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -797,11 +802,11 @@ fun BSheet(
             // A lazy contacts list is kept bounded; other sheets scroll as one form.
             Column(
                 Modifier.fillMaxWidth().then(if (scrollable) Modifier else Modifier.weight(1f, fill = false)),
-                verticalArrangement = Arrangement.spacedBy(Sp.l), content = content
+                verticalArrangement = Arrangement.spacedBy(Space.s16), content = content
             )
             if (actions != null) {
                 HorizontalDivider(color = cs.outlineVariant)
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sp.s), content = actions)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.s8), content = actions)
             }
         }
     }
@@ -838,12 +843,12 @@ fun BrandFab(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Mod
             .shadow(3.dp, shape, ambientColor = Brand.copy(alpha = 0.12f), spotColor = Brand.copy(alpha = 0.10f))
             .clip(shape)
             .background(Brush.horizontalGradient(listOf(Brand, Brand)))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+            .border(Stroke.hairline, Color.White.copy(alpha = 0.16f), shape)
             .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .heightIn(min = 54.dp).padding(horizontal = 19.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(Size.iconL))
         Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge)
     }
 }

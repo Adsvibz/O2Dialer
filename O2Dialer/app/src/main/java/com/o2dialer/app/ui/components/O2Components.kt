@@ -50,7 +50,7 @@ import com.o2dialer.app.ui.theme.*
     val gradient=Brush.linearGradient(listOf(lerp(O2Colors.Accent,Color.White,.04f),lerp(O2Colors.Accent,Color(0xFF18181B),.16f)))
     Column(modifier.shadow(if(hero) 10.dp else 3.dp,O2Shape.Card,ambientColor=Color.Black.copy(alpha=.05f),spotColor=if(hero) O2Colors.Accent.copy(alpha=.24f) else Color.Black.copy(alpha=.04f))
         .clip(O2Shape.Card).then(if(hero) Modifier.background(gradient) else Modifier.background(surface))
-        .border(1.dp,if(hero) Color.White.copy(alpha=.15f) else cs.outlineVariant,O2Shape.Card)) {
+        .border(Stroke.hairline,if(hero) Color.White.copy(alpha=.15f) else cs.outlineVariant,O2Shape.Card)) {
         CompositionLocalProvider(LocalContentColor provides if(hero) Color.White else cs.onSurface) { content() }
     }
 }
@@ -106,9 +106,9 @@ import com.o2dialer.app.ui.theme.*
 
 @Composable fun O2InputField(value:String,onChange:(String)->Unit,placeholder:String,modifier:Modifier=Modifier) {
     val cs = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().height(44.dp).background(cs.surface, CircleShape).border(1.dp, cs.outlineVariant, CircleShape).padding(horizontal=14.dp),
+    Row(modifier.fillMaxWidth().height(44.dp).background(cs.surface, CircleShape).border(Stroke.hairline, cs.outlineVariant, CircleShape).padding(horizontal=14.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        Icon(O2Icons.Search,null,Modifier.size(16.dp),tint=subtleAccentIconColor())
+        Icon(O2Icons.Search,null,Modifier.size(Size.iconS),tint=subtleAccentIconColor())
         androidx.compose.foundation.text.BasicTextField(value,onChange,Modifier.weight(1f).keepFieldVisible(),singleLine=true,
             textStyle=MaterialTheme.typography.bodyMedium.copy(fontSize=12.5.sp,color=cs.onSurface),cursorBrush=SolidColor(cs.onSurface),
             decorationBox={ field -> Box { if(value.isEmpty()) Text(placeholder,fontSize=12.5.sp,color=cs.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis); field() } })
@@ -155,12 +155,12 @@ import com.o2dialer.app.ui.theme.*
         val navItemSize=when {
             maxWidth < 285.dp -> 36.dp
             maxWidth < 330.dp -> 42.dp
-            else -> 46.dp
+            else -> Size.dockItem
         }
         Box(Modifier.widthIn(max=390.dp).fillMaxWidth()
             .shadow(16.dp,navShape,ambientColor=Color.Black.copy(alpha=.11f),spotColor=Color.Black.copy(alpha=.17f))
             .then(backdropBlur).clip(navShape).background(navFill)
-            .border(1.dp,navBorder,navShape).padding(6.dp)) {
+            .border(Stroke.hairline,navBorder,navShape).padding(6.dp)) {
             val slotCount = tabs.size.coerceAtLeast(1)
             val activeIndex = tabs.indexOfFirst { it.first == Store.tab }.coerceIn(0, slotCount - 1)
             val slide by animateFloatAsState(
@@ -173,8 +173,8 @@ import com.o2dialer.app.ui.theme.*
                 // Wide accent pill that slides under the active tab, like the results segment.
                 Box(
                     Modifier.offset(x = slot * slide).width(slot).height(navItemSize).padding(3.dp)
-                        .clip(RoundedCornerShape(50)).background(O2Colors.Accent.copy(alpha = .16f))
-                        .border(1.dp, O2Colors.Accent.copy(alpha = .35f), RoundedCornerShape(50))
+                        .clip(O2Shape.Pill).background(O2Colors.Accent.copy(alpha = .16f))
+                        .border(Stroke.hairline, O2Colors.Accent.copy(alpha = .35f), O2Shape.Pill)
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
                     tabs.forEach { (id,icon,label) ->
@@ -194,7 +194,7 @@ import com.o2dialer.app.ui.theme.*
                                 .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=androidx.compose.ui.semantics.Role.Tab }
                                 .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
                                 Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                                    Icon(icon,null,tint=Color.Black,modifier=Modifier.size(18.dp))
+                                    Icon(icon,null,tint=Color.Black,modifier=Modifier.size(Size.iconM))
                                     Spacer(Modifier.height(2.dp))
                                     Text(label,color=if(active) cs.onSurface else cs.onSurfaceVariant,
                                         fontSize=9.5.sp,fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
