@@ -36,9 +36,9 @@ fun ReferenceModal(onDismiss: () -> Unit, width: Dp = 384.dp, content: @Composab
 @Composable
 private fun ReferenceModalHeader(title: String, onDismiss: () -> Unit, icon: ImageVector? = null) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (icon != null) Icon(icon, null, Modifier.size(16.dp), tint = subtleAccentIconColor())
+        if (icon != null) Icon(icon, null, Modifier.size(Size.iconS), tint = subtleAccentIconColor())
         Text(title, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        IconButton(onDismiss, Modifier.size(24.dp)) { Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        IconButton(onDismiss, Modifier.size(24.dp)) { Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(Size.iconS), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
@@ -67,7 +67,7 @@ fun ReferenceRenameModal(list: CallList, onDismiss: () -> Unit) {
         Spacer(Modifier.height(4.dp))
         LaunchedEffect(Unit) { focus.requestFocus() }
         BasicTextField(name, { name = it }, Modifier.focusRequester(focus).fillMaxWidth().keepFieldVisible().height(36.dp)
-            .background(cs.surfaceVariant, RoundedCornerShape(8.dp)).border(1.dp, cs.outline, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp),
+            .background(cs.surfaceVariant, RoundedCornerShape(8.dp)).border(Stroke.hairline, cs.outline, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp),
             singleLine = true, textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, color = cs.onSurface), cursorBrush = SolidColor(cs.onSurface),
             decorationBox = { input -> Box(contentAlignment = Alignment.CenterStart) { input() } })
         Spacer(Modifier.height(24.dp))
@@ -84,7 +84,7 @@ fun ReferenceRenameModal(list: CallList, onDismiss: () -> Unit) {
 fun ReferenceDeleteModal(message: String, onDismiss: () -> Unit, title: String = L(R.string.ref_delete_campaign), onDelete: () -> Unit) {
     ReferenceModal(onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(36.dp).background(Color(0xFFFEF2F2), CircleShape), contentAlignment = Alignment.Center) { Icon(O2Icons.Trash, null, Modifier.size(16.dp), tint = Color(0xFFDC2626)) }
+            Box(Modifier.size(36.dp).background(Color(0xFFFEF2F2), CircleShape), contentAlignment = Alignment.Center) { Icon(O2Icons.Trash, null, Modifier.size(Size.iconS), tint = Color(0xFFDC2626)) }
             Column(Modifier.weight(1f)) {
                 Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Text(message, Modifier.padding(top = 4.dp), fontSize = 12.5.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -101,7 +101,7 @@ fun ReferenceDuplicateModal(list: CallList, onDismiss: () -> Unit) {
     val count = list.entries.size - list.entries.distinctBy { it.number }.size
     ReferenceModal(onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(36.dp).background(Color(0xFFFFFBEB), CircleShape), contentAlignment = Alignment.Center) { Icon(O2Icons.Users, null, Modifier.size(16.dp), tint = Color(0xFFD97706)) }
+            Box(Modifier.size(36.dp).background(Color(0xFFFFFBEB), CircleShape), contentAlignment = Alignment.Center) { Icon(O2Icons.Users, null, Modifier.size(Size.iconS), tint = Color(0xFFD97706)) }
             Column(Modifier.weight(1f)) {
                 Text(L(R.string.ui_remove_duplicates_f4f71e9f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Text(L(R.string.ref_duplicate_message, count, list.name), Modifier.padding(top = 4.dp), fontSize = 12.5.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -149,14 +149,14 @@ fun ReferenceShareModal(list: CallList, offerSystemShare: Boolean = false, onDis
         Spacer(Modifier.height(12.dp)); HorizontalDivider(color = cs.outlineVariant)
         Text(L(R.string.ref_csv_report_description, list.name, list.entries.size), Modifier.padding(top = 12.dp, bottom = 8.dp), fontSize = 12.sp, color = cs.onSurfaceVariant)
         SelectionContainer {
-            Box(Modifier.fillMaxWidth().heightIn(max = 192.dp).background(cs.surfaceVariant, RoundedCornerShape(12.dp))
-                .border(1.dp, cs.outline, RoundedCornerShape(12.dp)).verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(12.dp)) {
+            Box(Modifier.fillMaxWidth().heightIn(max = 192.dp).background(cs.surfaceVariant, RoundedCornerShape(Radius.input))
+                .border(Stroke.hairline, cs.outline, RoundedCornerShape(Radius.input)).verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(12.dp)) {
                 Text(csv, fontFamily = O2Type.Mono, fontSize = 10.5.sp, softWrap = false)
             }
         }
         if (offerSystemShare) {
             OutlinedButton({ shareText(ctx, csv) }, Modifier.fillMaxWidth().padding(top = 12.dp),
-                enabled = !saving, shape = RoundedCornerShape(12.dp)) {
+                enabled = !saving, shape = RoundedCornerShape(Radius.input)) {
                 Icon(O2Icons.Share, null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp))
                 Text(T("Share via apps", "المشاركة عبر التطبيقات"), fontSize = 12.sp)
             }
@@ -169,12 +169,12 @@ fun ReferenceShareModal(list: CallList, offerSystemShare: Boolean = false, onDis
                     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(list.name, csv))
                     copied = true; Store.notify(Tk.SUCCESS, L(R.string.ref_csv_copied))
                 } else License.denyExport()
-            }, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)) {
+            }, shape = RoundedCornerShape(Radius.input), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)) {
                 Icon(if (copied) O2Icons.Check else O2Icons.Copy, null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp))
                 Text(L(if (copied) R.string.ref_copied else R.string.ref_copy_csv), fontSize = 12.sp)
             }
             Button({ if (License.canExport) export.launch(list.name.lowercase().replace(Regex("[^\\p{L}\\p{N}_-]+"), "-").take(80).ifBlank { "campaign" } + "-report.csv") else License.denyExport() },
-                enabled = !saving, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                enabled = !saving, shape = RoundedCornerShape(Radius.input), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White)) {
                 Icon(O2Icons.SystemUpdate, null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp)); Text(L(R.string.ref_download_csv), fontSize = 12.sp)
             }

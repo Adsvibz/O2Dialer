@@ -164,7 +164,7 @@ private fun PrecisionCampaignContent(
                         .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(com.o2dialer.app.ui.components.O2Icons.PhoneCall, null, tint = O2Colors.Accent, modifier = Modifier.size(18.dp))
+                    Icon(com.o2dialer.app.ui.components.O2Icons.PhoneCall, null, tint = O2Colors.Accent, modifier = Modifier.size(Size.iconM))
                     Spacer(Modifier.width(9.dp))
                     Text(
                         Store.camp.listName, modifier = Modifier.weight(1f),
@@ -198,9 +198,9 @@ private fun PrecisionCampaignContent(
                         modifier = Modifier.weight(1f),
                         color = if (selectedChip) O2Colors.Accent else MaterialTheme.colorScheme.surface,
                         shape = CircleShape,
-                        border = if (selectedChip) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        border = if (selectedChip) null else BorderStroke(Stroke.hairline, MaterialTheme.colorScheme.outlineVariant)
                     ) {
-                        Row(Modifier.fillMaxWidth().heightIn(min = 36.dp),
+                        Row(Modifier.fillMaxWidth().heightIn(min = Size.chip),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center) {
                             Text(label, style = MaterialTheme.typography.labelSmall,
@@ -250,9 +250,9 @@ private fun PrecisionCampaignContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(
-                        Modifier.size(72.dp).clip(RoundedCornerShape(20.dp))
+                        Modifier.size(72.dp).clip(RoundedCornerShape(Radius.card))
                             .background(Soft.copy(alpha = 0.55f))
-                            .border(1.dp, Line, RoundedCornerShape(20.dp)),
+                            .border(Stroke.hairline, Line, RoundedCornerShape(Radius.card)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(com.o2dialer.app.ui.components.O2Icons.FolderOpen, null, tint = Muted, modifier = Modifier.size(28.dp))
@@ -266,7 +266,7 @@ private fun PrecisionCampaignContent(
                         textAlign = TextAlign.Center)
                     if (lists.isEmpty()) {
                         Button(onClick = onCreate, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White)) {
-                            Icon(com.o2dialer.app.ui.components.O2Icons.Plus, null, modifier = Modifier.size(16.dp))
+                            Icon(com.o2dialer.app.ui.components.O2Icons.Plus, null, modifier = Modifier.size(Size.iconS))
                             Spacer(Modifier.width(5.dp))
                             Text(L(R.string.ui_new_campaign_7a5af234))
                         }
@@ -352,12 +352,12 @@ private fun PrecisionCampaignCard(
     Column(
         Modifier.fillMaxWidth()
             .shadow(
-                if (selected) 0.dp else 5.dp, RoundedCornerShape(20.dp),
+                if (selected) 0.dp else 5.dp, RoundedCornerShape(Radius.card),
                 ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.07f)
             )
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Radius.card))
             .background(MaterialTheme.colorScheme.surface)
-            .border(if (selected) 2.dp else 1.dp, if (selected) O2Colors.Accent else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
+            .border(if (selected) Stroke.emphasis else Stroke.hairline, if (selected) O2Colors.Accent else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(Radius.card))
             .combinedClickable(
                 onClick = { if (selecting) onToggle() else onOpen() },
                 onLongClick = onToggle
@@ -369,7 +369,7 @@ private fun PrecisionCampaignCard(
                 Box(
                     Modifier.size(19.dp).clip(RoundedCornerShape(5.dp))
                         .background(if (selected) com.o2dialer.app.ui.theme.O2Colors.Accent else MaterialTheme.colorScheme.surface)
-                        .border(1.dp, if (selected) com.o2dialer.app.ui.theme.O2Colors.Accent else MaterialTheme.colorScheme.outline, RoundedCornerShape(5.dp)),
+                        .border(Stroke.hairline, if (selected) com.o2dialer.app.ui.theme.O2Colors.Accent else MaterialTheme.colorScheme.outline, RoundedCornerShape(5.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     if (selected) Icon(com.o2dialer.app.ui.components.O2Icons.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
