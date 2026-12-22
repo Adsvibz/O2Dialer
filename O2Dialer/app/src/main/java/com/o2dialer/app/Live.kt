@@ -167,7 +167,7 @@ private fun RunSetupPanel() {
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                role = Role.Button,
+                role = androidx.compose.ui.semantics.Role.Button,
                 onClick = { Store.openSettings() }
             )
             .padding(horizontal = 8.dp, vertical = 7.dp),
@@ -518,7 +518,7 @@ private fun ReferenceDialerHeader(selected: CallList?, state: CampState, onPicke
                 }
             }
             // The colored campaign state now sits directly underneath Dialer.
-            Box(Modifier.clickable(role = Role.Button, onClick = onOperational)) {
+            Box(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOperational)) {
                 O2StatusBadge(
                     text = if (state.status == CS.IDLE && selected != null)
                         L(R.string.ui_ready_0c93aede) else sessionLabel(state),

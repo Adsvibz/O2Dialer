@@ -191,7 +191,7 @@ import com.o2dialer.app.ui.theme.*
                         }
                         Box(Modifier.weight(1f).height(navItemSize), contentAlignment = Alignment.Center) {
                             Box(Modifier.size(navItemSize).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.pressScale(interaction, TouchFeedback.COMPACT_SCALE).clip(CircleShape)
-                                .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=Role.Tab }
+                                .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=androidx.compose.ui.semantics.Role.Tab }
                                 .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
                                 Column(horizontalAlignment=Alignment.CenterHorizontally) {
                                     Icon(icon,null,tint=Color.Black,modifier=Modifier.size(18.dp))

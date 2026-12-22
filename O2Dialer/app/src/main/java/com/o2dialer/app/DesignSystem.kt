@@ -215,7 +215,7 @@ fun BButton(
             .clip(shape)
             .background(brush)
             .then(border)
-            .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = src, indication = null, enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .padding(horizontal = if (iconOnly) 0.dp else if (compact) 12.dp else 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
@@ -248,7 +248,7 @@ fun SoftIconButton(
         modifier.size(48.dp).pressScale(src)
             .clip(shape).background(container)
             .border(1.dp, cs.outline.copy(alpha = 0.7f), shape)
-            .clickable(interactionSource = src, indication = null, role = Role.Button, onClick = onClick),
+            .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         Alignment.Center
     ) {
         Icon(icon, desc, tint = if (tint == Color.Unspecified) subtleAccentIconColor() else tint,
@@ -278,7 +278,7 @@ fun CircleAction(
                     else Modifier.background(container)
                 )
                 .then(if (outlined) Modifier.border(1.dp, cs.outline, CircleShape) else Modifier)
-                .clickable(interactionSource = src, indication = null, role = Role.Button, enabled = enabled, onClick = onClick),
+                .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button, enabled = enabled, onClick = onClick),
             Alignment.Center
         ) { Icon(icon, null, tint = content, modifier = Modifier.size(25.dp)) }
         Text(
@@ -368,7 +368,7 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
                 val fg by animateColorAsState(if (on) cs.onSurface else cs.onSurfaceVariant, tween(200), label = "segFg")
                 Box(
                     Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(11.dp))
-                        .selectable(selected = on, role = Role.Tab) { onSelect(i) },
+                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) },
                     Alignment.Center
                 ) {
                     Text(
@@ -401,7 +401,7 @@ fun Panel(
         .clip(shape)
         .background(cs.surface)
         .border(1.dp, accent?.copy(alpha = 0.5f) ?: cs.outlineVariant, shape)
-        .then(if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick) else Modifier)
+        .then(if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick) else Modifier)
     Column(base.fillMaxWidth(), content = content)
 }
 
@@ -609,7 +609,7 @@ fun Pill(text: String, color: Color, icon: ImageVector? = null, onClick: (() -> 
     val fg = readable(color)
     val shape = RoundedCornerShape(50)
     var m = Modifier.clip(shape).background(color.copy(alpha = 0.11f)).border(1.dp, color.copy(alpha = 0.16f), shape)
-    if (onClick != null) m = m.clickable(role = Role.Button, onClick = onClick)
+    if (onClick != null) m = m.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
     Row(
         m.heightIn(min = if (onClick != null) 48.dp else 24.dp).padding(horizontal = 9.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -661,7 +661,7 @@ fun ActionChip(icon: ImageVector, label: String, onClick: () -> Unit) {
             .background(cs.surface)
             .border(1.dp, cs.outline.copy(alpha = 0.8f), shape)
             .pressScale(src, TouchFeedback.COMPACT_SCALE)
-            .clickable(interactionSource = src, indication = null, role = Role.Button) { onClick() }
+            .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button) { onClick() }
             .heightIn(min = 48.dp).padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -839,7 +839,7 @@ fun BrandFab(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Mod
             .clip(shape)
             .background(Brush.horizontalGradient(listOf(Brand, Brand)))
             .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
-            .clickable(interactionSource = src, indication = null, role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .heightIn(min = 54.dp).padding(horizontal = 19.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {

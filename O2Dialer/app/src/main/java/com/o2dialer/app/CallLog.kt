@@ -72,7 +72,7 @@ private fun LogAction(icon: ImageVector, desc: String, onClick: () -> Unit) {
             .shadow(4.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
             .clip(CircleShape).background(cs.surface)
             .border(1.dp, cs.outline.copy(alpha = 0.36f), CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { Icon(icon, desc, Modifier.size(18.dp), tint = subtleAccentIconColor()) }
 }

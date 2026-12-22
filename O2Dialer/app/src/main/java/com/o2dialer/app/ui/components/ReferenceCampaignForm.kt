@@ -36,7 +36,7 @@ fun ReferenceSimPicker(selected: Int, onSelect: (Int) -> Unit) {
             Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
                 .background(if (active) O2Colors.Accent else cs.surfaceVariant)
                 .border(1.dp, if (active) O2Colors.Accent else cs.outlineVariant, RoundedCornerShape(12.dp))
-                .selectable(active, role = Role.RadioButton, onClick = { onSelect(index - 1) })
+                .selectable(active, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { onSelect(index - 1) })
                 .padding(10.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(O2Icons.Smartphone, null, Modifier.size(14.dp), tint = if (active) Color.White else subtleAccentIconColor())

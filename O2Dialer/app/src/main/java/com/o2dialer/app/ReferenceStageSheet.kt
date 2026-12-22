@@ -75,7 +75,7 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
             Spacer(Modifier.width(10.dp))
             Box(
                 Modifier.size(36.dp).o2Inset(50.dp)
-                    .clickable(role = Role.Button, onClick = close),
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = close),
                 Alignment.Center
             ) { Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(16.dp), tint = cs.onSurfaceVariant) }
         }
@@ -131,7 +131,7 @@ private fun StageRow(stage: Int, active: Boolean, onClick: () -> Unit) {
             .clip(shape)
             .background(if (active) O2Colors.Accent.copy(alpha = 0.07f) else cs.surface)
             .border(if (active) 1.5.dp else 1.dp, if (active) O2Colors.Accent else cs.outlineVariant, shape)
-            .selectable(selected = active, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = active, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)

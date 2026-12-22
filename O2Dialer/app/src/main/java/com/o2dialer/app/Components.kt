@@ -249,7 +249,7 @@ fun SettingsSection(
                 Modifier.fillMaxWidth()
                     .clip(shape)
                     .semantics { stateDescription = if (expanded) T("Expanded", "مفتوح") else T("Collapsed", "مغلق") }
-                    .clickable(role = Role.Button, onClick = onToggle)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
                     .heightIn(min = 64.dp)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

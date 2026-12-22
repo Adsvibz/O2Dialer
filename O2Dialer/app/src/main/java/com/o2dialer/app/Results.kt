@@ -86,7 +86,7 @@ private fun ResultsAction(icon: ImageVector, desc: String, onClick: () -> Unit) 
             .shadow(4.dp, shape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
             .clip(shape).background(cs.surface)
             .border(1.dp, cs.outline.copy(alpha = 0.36f), shape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { Icon(icon, desc, Modifier.size(18.dp), tint = subtleAccentIconColor()) }
 }
@@ -458,7 +458,7 @@ private fun ResultsViewSegment(logSegment: Boolean, onSelect: (Int) -> Unit) {
                 val on = (id == 1) == logSegment
                 Box(
                     Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(50))
-                        .selectable(selected = on, role = Role.Tab) { onSelect(id) },
+                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { onSelect(id) },
                     Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

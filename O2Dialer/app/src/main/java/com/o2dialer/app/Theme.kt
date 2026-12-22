@@ -41,6 +41,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.TextUnit
+import com.o2dialer.app.ui.theme.Role
+import com.o2dialer.app.ui.theme.Space
+import com.o2dialer.app.ui.theme.Radius
 import androidx.core.view.WindowCompat
 
 /**
@@ -98,38 +101,51 @@ const val APP_NAME = "O2Dialer"
 const val APP_VERSION = "7.0"
 
 // ------------------------------------------------------------------ design tokens
-/** Spacing scale (4-pt grid). */
+/** Spacing scale (4-pt grid). Deprecated: read from Space. */
 object Sp {
-    val xs = 4.dp
-    val s = 8.dp
-    val m = 12.dp
-    val l = 16.dp
-    val xl = 20.dp
-    val xxl = 24.dp
-    val xxxl = 32.dp
+    @Deprecated("Use Space.s4", ReplaceWith("Space.s4"), DeprecationLevel.WARNING)
+    val xs = Space.s4
+    @Deprecated("Use Space.s8", ReplaceWith("Space.s8"), DeprecationLevel.WARNING)
+    val s = Space.s8
+    @Deprecated("Use Space.s12", ReplaceWith("Space.s12"), DeprecationLevel.WARNING)
+    val m = Space.s12
+    @Deprecated("Use Space.s16", ReplaceWith("Space.s16"), DeprecationLevel.WARNING)
+    val l = Space.s16
+    @Deprecated("Use Space.s20", ReplaceWith("Space.s20"), DeprecationLevel.WARNING)
+    val xl = Space.s20
+    @Deprecated("Use Space.s24", ReplaceWith("Space.s24"), DeprecationLevel.WARNING)
+    val xxl = Space.s24
+    @Deprecated("Use Space.s32", ReplaceWith("Space.s32"), DeprecationLevel.WARNING)
+    val xxxl = Space.s32
 }
 
-/** Corner radii. Softer than stock Material, still disciplined. */
+/** Corner radii. Deprecated: read from Radius. */
 object Rd {
-    val xs = 10.dp
-    val s = 12.dp
-    val m = 24.dp
-    val l = 24.dp
-    val xl = 30.dp
+    @Deprecated("Use Radius.input", ReplaceWith("Radius.input"), DeprecationLevel.WARNING)
+    val xs = Radius.input
+    @Deprecated("Use Radius.input", ReplaceWith("Radius.input"), DeprecationLevel.WARNING)
+    val s = Radius.input
+    @Deprecated("Use Radius.card", ReplaceWith("Radius.card"), DeprecationLevel.WARNING)
+    val m = Radius.card
+    @Deprecated("Use Radius.card", ReplaceWith("Radius.card"), DeprecationLevel.WARNING)
+    val l = Radius.card
+    @Deprecated("Use Radius.sheet", ReplaceWith("Radius.sheet"), DeprecationLevel.WARNING)
+    val xl = Radius.sheet
 }
 
-/** Semantic status colours. */
+/** Semantic status colours. Thin alias over Role. */
 object Sem {
-    val success = Color(0xFF0D966A)
-    val warning = Color(0xFFD48B1E)
-    val danger = Color(0xFFB42318)
-    val info = Color(0xFF2457E7)
+    val success get() = Role.success
+    val warning get() = Role.warning
+    val danger get() = Role.danger
+    val info get() = Role.info
 }
 
-/** Supporting blue accent used sparingly for progress and emphasis. */
+/** Supporting accents, kept as deprecated aliases until their call sites are swept. */
+@Deprecated("Move to Role in phase 2", level = DeprecationLevel.WARNING)
 val Brass = Color(0xFF5C7DFF)
+@Deprecated("Move to Role in phase 2", level = DeprecationLevel.WARNING)
 val Cream = Color(0xFFF7F9FC)
-val Sage = Color(0xFF7CA7E8)
 
 /** The dark "focus" surfaces: hero cards, live dialer, daily brief. */
 val InkCard = Color(0xFF101828)
@@ -137,7 +153,7 @@ val InkCardDark = Color(0xFF14213B)
 
 @Composable
 fun inkSurface(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) InkCardDark else InkCard
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Role.heroDark else Role.heroLight
 
 /** Primary accent from the executable AI Studio reference. */
 val Brand get() = com.o2dialer.app.ui.theme.O2Colors.Accent

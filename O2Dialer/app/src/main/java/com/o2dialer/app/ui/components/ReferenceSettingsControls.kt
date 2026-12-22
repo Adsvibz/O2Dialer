@@ -27,7 +27,7 @@ fun ReferenceSettingChoice(title: String, options: List<String>, selected: Int, 
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             options.forEachIndexed { index, text ->
                 Text(text, Modifier.clip(CircleShape).background(if (index == selected) O2Colors.Accent else Color.Transparent)
-                    .selectable(index == selected, role = Role.RadioButton, onClick = { onSelect(index) })
+                    .selectable(index == selected, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { onSelect(index) })
                     .padding(horizontal = 12.dp, vertical = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     color = if (index == selected) Color.White else cs.onSurfaceVariant)
             }
@@ -38,7 +38,7 @@ fun ReferenceSettingChoice(title: String, options: List<String>, selected: Int, 
 @Composable
 fun ReferenceSettingCheck(title: String, sub: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox, onValueChange = onChange)
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = onChange)
         .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)

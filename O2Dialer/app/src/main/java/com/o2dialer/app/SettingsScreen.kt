@@ -98,7 +98,7 @@ private fun SettingsGroup(
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 .semantics { stateDescription = if (open) T("Expanded", "مفتوح") else T("Collapsed", "مغلق") }
-                .clickable(role = Role.Button, onClick = onToggle)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -158,7 +158,7 @@ private fun SettingsSwitch(
     val cs = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+            .toggleable(value = checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -71,7 +71,7 @@ private fun ReferenceColorPicker(onDismiss: () -> Unit) {
                                 val active = color.id == selected.id
                                 Row(Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
                                     .background(if (active) O2Colors.Accent else cs.primaryContainer)
-                                    .selectable(active, role = Role.RadioButton, onClick = {
+                                    .selectable(active, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = {
                                         ReferenceAppearance.select(color.id)
                                         onDismiss()
                                         Store.notify(Tk.INFO, L(R.string.ref_color_changed, L(color.label)))

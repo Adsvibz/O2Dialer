@@ -313,7 +313,7 @@ private fun MembershipPlanCard(
                 .clip(RoundedCornerShape(12.dp))
                 .background(if (filled) accent else background)
                 .border(1.dp, if (filled) accent else borderColor, RoundedCornerShape(12.dp))
-                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onView)
+                .clickable(interactionSource = interaction, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onView)
                 .padding(horizontal = 12.dp, vertical = 11.dp),
             contentAlignment = Alignment.Center
         ) {
