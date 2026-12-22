@@ -51,6 +51,10 @@ import kotlin.math.roundToInt
 import com.o2dialer.app.ui.components.*
 import com.o2dialer.app.ui.theme.O2Colors
 import com.o2dialer.app.ui.theme.O2Type
+import com.o2dialer.app.ui.theme.Space
+import com.o2dialer.app.ui.theme.Radius
+import com.o2dialer.app.ui.theme.Size
+import com.o2dialer.app.ui.theme.Stroke
 
 @Composable
 private fun Hint(text: String) {
@@ -61,8 +65,8 @@ private fun Hint(text: String) {
 private fun SettingsFooter() {
     val cs = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().padding(top = Sp.l),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Sp.s)
+        Modifier.fillMaxWidth().padding(top = Space.s16),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.s8)
     ) {
         Box(
             Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
@@ -113,7 +117,7 @@ private fun SettingsGroup(
             )
             Icon(
                 Icons.Rounded.KeyboardArrowDown, null,
-                Modifier.size(20.dp).rotate(rotation), tint = cs.onSurfaceVariant
+                Modifier.size(Size.iconL).rotate(rotation), tint = cs.onSurfaceVariant
             )
         }
         AnimatedVisibility(
@@ -145,7 +149,7 @@ private fun SettingsRow(
                 hint, fontSize = 12.sp, color = cs.onSurfaceVariant, maxLines = 2
             )
         }
-        Spacer(Modifier.width(Sp.m))
+        Spacer(Modifier.width(Space.s12))
         Box(Modifier.widthIn(max = 160.dp)) { control() }
     }
 }
@@ -165,7 +169,7 @@ private fun SettingsSwitch(
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
             if (hint != null) Text(hint, fontSize = 12.sp, color = cs.onSurfaceVariant, maxLines = 2)
         }
-        Spacer(Modifier.width(Sp.m))
+        Spacer(Modifier.width(Space.s12))
         Box(Modifier.widthIn(max = 160.dp)) {
             Switch(
                 checked = checked, onCheckedChange = null,
@@ -221,8 +225,8 @@ private fun SettingsNumber(
                 }
             },
             modifier = Modifier.width(72.dp).height(40.dp).keepFieldVisible()
-                .background(cs.surface, RoundedCornerShape(12.dp))
-                .border(1.dp, cs.outlineVariant, RoundedCornerShape(12.dp))
+                .background(cs.surface, RoundedCornerShape(Radius.input))
+                .border(Stroke.hairline, cs.outlineVariant, RoundedCornerShape(Radius.input))
                 .padding(horizontal = 10.dp),
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(
@@ -261,7 +265,7 @@ fun SettingsScreen() {
     ) { pad ->
         Column(
             Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(start = Sp.xl, end = Sp.xl, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
+                .padding(start = Space.s20, end = Space.s20, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
@@ -429,17 +433,17 @@ fun SettingsScreen() {
                             fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(Modifier.width(Sp.m))
+                        Spacer(Modifier.width(Space.s12))
                         Row(
                             Modifier.widthIn(max = 160.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Dot(if (ok) Sem.success else Sem.danger, 6.dp)
+                            Dot(if (ok) com.o2dialer.app.ui.theme.Role.success else com.o2dialer.app.ui.theme.Role.danger, 6.dp)
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 if (ok) L(R.string.ui_granted_8a550fc3) else L(R.string.ui_missing_3a72962b),
                                 fontSize = 12.sp,
-                                color = if (ok) readable(Sem.success) else readable(Sem.danger)
+                                color = if (ok) readable(com.o2dialer.app.ui.theme.Role.success) else readable(com.o2dialer.app.ui.theme.Role.danger)
                             )
                         }
                     }

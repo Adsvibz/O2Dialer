@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.haze
+import com.o2dialer.app.ui.theme.Space
 
 class MainActivity : ComponentActivity() {
 
@@ -310,7 +311,7 @@ fun Root(act: MainActivity) {
                 exit = fadeOut(tween(if (reducedMotion) 0 else 300)) + slideOutVertically(tween(if (reducedMotion) 0 else 300)) { (20 * density).toInt() }
             ) { AppNavBar(navHazeState) }
             ToastHost(
-                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = Sp.m, start = Sp.l, end = Sp.l)
+                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = Space.s12, start = Space.s16, end = Space.s16)
             )
             Store.stageTarget?.let { (lid, eid) -> StageSheet(lid, eid) }
             if (License.showActivation) ActivationDialog(act)

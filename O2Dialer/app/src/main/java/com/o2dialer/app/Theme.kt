@@ -42,8 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.TextUnit
 import com.o2dialer.app.ui.theme.Role
-import com.o2dialer.app.ui.theme.Space
-import com.o2dialer.app.ui.theme.Radius
 import androidx.core.view.WindowCompat
 
 /**
@@ -101,50 +99,7 @@ const val APP_NAME = "O2Dialer"
 const val APP_VERSION = "7.0"
 
 // ------------------------------------------------------------------ design tokens
-/** Spacing scale (4-pt grid). Deprecated: read from Space. */
-object Sp {
-    @Deprecated("Use Space.s4", ReplaceWith("Space.s4"), DeprecationLevel.WARNING)
-    val xs = Space.s4
-    @Deprecated("Use Space.s8", ReplaceWith("Space.s8"), DeprecationLevel.WARNING)
-    val s = Space.s8
-    @Deprecated("Use Space.s12", ReplaceWith("Space.s12"), DeprecationLevel.WARNING)
-    val m = Space.s12
-    @Deprecated("Use Space.s16", ReplaceWith("Space.s16"), DeprecationLevel.WARNING)
-    val l = Space.s16
-    @Deprecated("Use Space.s20", ReplaceWith("Space.s20"), DeprecationLevel.WARNING)
-    val xl = Space.s20
-    @Deprecated("Use Space.s24", ReplaceWith("Space.s24"), DeprecationLevel.WARNING)
-    val xxl = Space.s24
-    @Deprecated("Use Space.s32", ReplaceWith("Space.s32"), DeprecationLevel.WARNING)
-    val xxxl = Space.s32
-}
-
-/** Corner radii. Deprecated: read from Radius. */
-object Rd {
-    @Deprecated("Use Radius.input", ReplaceWith("Radius.input"), DeprecationLevel.WARNING)
-    val xs = Radius.input
-    @Deprecated("Use Radius.input", ReplaceWith("Radius.input"), DeprecationLevel.WARNING)
-    val s = Radius.input
-    @Deprecated("Use Radius.card", ReplaceWith("Radius.card"), DeprecationLevel.WARNING)
-    val m = Radius.card
-    @Deprecated("Use Radius.card", ReplaceWith("Radius.card"), DeprecationLevel.WARNING)
-    val l = Radius.card
-    @Deprecated("Use Radius.sheet", ReplaceWith("Radius.sheet"), DeprecationLevel.WARNING)
-    val xl = Radius.sheet
-}
-
-/** Semantic status colours. Thin alias over Role. */
-object Sem {
-    val success get() = Role.success
-    val warning get() = Role.warning
-    val danger get() = Role.danger
-    val info get() = Role.info
-}
-
-/** Supporting accents, kept as deprecated aliases until their call sites are swept. */
-@Deprecated("Move to Role in phase 2", level = DeprecationLevel.WARNING)
-val Brass = Color(0xFF5C7DFF)
-@Deprecated("Move to Role in phase 2", level = DeprecationLevel.WARNING)
+/** Fixed ink for the brand mark; the logo keeps one tint in both themes. */
 val Cream = Color(0xFFF7F9FC)
 
 /** The dark "focus" surfaces: hero cards, live dialer, daily brief. */
@@ -183,10 +138,10 @@ private val LightC get() = com.o2dialer.app.ui.theme.O2Colors.Light
 val NocturneDark get() = com.o2dialer.app.ui.theme.O2Colors.Dark
 
 fun statusColor(s: Int): Color = when (s) {
-    St.ANSWERED -> Sem.success
-    St.NO_ANSWER -> Sem.warning
-    St.FAILED -> Sem.danger
-    St.CALLING -> Sem.info
+    St.ANSWERED -> com.o2dialer.app.ui.theme.Role.success
+    St.NO_ANSWER -> com.o2dialer.app.ui.theme.Role.warning
+    St.FAILED -> com.o2dialer.app.ui.theme.Role.danger
+    St.CALLING -> com.o2dialer.app.ui.theme.Role.info
     St.DONE -> Color(0xFF327A68)
     else -> Color(0xFF8A948C)
 }

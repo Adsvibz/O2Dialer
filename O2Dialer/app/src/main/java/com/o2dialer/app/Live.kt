@@ -524,7 +524,7 @@ private fun ReferenceDialerHeader(selected: CallList?, state: CampState, onPicke
                         L(R.string.ui_ready_0c93aede) else sessionLabel(state),
                     color = when {
                         state.error -> cs.error
-                        state.status == CS.PAUSED -> Sem.warning
+                        state.status == CS.PAUSED -> com.o2dialer.app.ui.theme.Role.warning
                         else -> O2Colors.Accent
                     }
                 )

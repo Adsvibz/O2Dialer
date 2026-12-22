@@ -36,7 +36,7 @@ fun ReferenceColorOption() {
         Row(Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
             .clickable { opened = true }.heightIn(min = 40.dp).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(16.dp).background(selected.color, CircleShape))
+            Box(Modifier.size(Size.iconS).background(selected.color, CircleShape))
             Text(L(selected.label), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Icon(O2Icons.ChevronRight, null, Modifier.size(14.dp), tint = subtleAccentIconColor())
         }
@@ -54,14 +54,14 @@ private fun ReferenceColorPicker(onDismiss: () -> Unit) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size(32.dp).background(selected.color, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(O2Icons.Palette, null, Modifier.size(16.dp), tint = Color.White)
+                        Icon(O2Icons.Palette, null, Modifier.size(Size.iconS), tint = Color.White)
                     }
                     Column(Modifier.weight(1f)) {
                         Text(L(R.string.ref_choose_color), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                         Text(L(R.string.ref_choose_color_hint), fontSize = 12.sp, color = cs.onSurfaceVariant)
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp).background(cs.primaryContainer, CircleShape)) {
-                        Icon(O2Icons.Close, L(R.string.ref_close_color_picker), Modifier.size(16.dp))
+                        Icon(O2Icons.Close, L(R.string.ref_close_color_picker), Modifier.size(Size.iconS))
                     }
                 }
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -41,6 +41,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import com.o2dialer.app.ui.theme.Space
+import com.o2dialer.app.ui.theme.Radius
 
 /** Asks for the admin-issued activation code. Shown when a campaign is started on a device that is not activated. */
 @Composable
@@ -74,7 +76,7 @@ fun ActivationDialog(act: MainActivity) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconTile(com.o2dialer.app.ui.components.O2Icons.VerifiedUser, size = 38.dp)
-            Spacer(Modifier.width(Sp.m))
+            Spacer(Modifier.width(Space.s12))
             Text(
                 L(R.string.ui_enter_the_activation_code_you_received_fde03925),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -83,9 +85,9 @@ fun ActivationDialog(act: MainActivity) {
         BTextField(code, { code = it.uppercase(); error = "" }, label = L(R.string.ui_activation_code_d1a218cf),
             placeholder = "O2D-XXXX-XXXX-XXXX", isError = error.isNotEmpty())
         if (error.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(com.o2dialer.app.ui.components.O2Icons.Error, null, tint = readable(Sem.danger), modifier = Modifier.size(15.dp))
+            Icon(com.o2dialer.app.ui.components.O2Icons.Error, null, tint = readable(com.o2dialer.app.ui.theme.Role.danger), modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
-            Text(error, style = MaterialTheme.typography.bodySmall, color = readable(Sem.danger))
+            Text(error, style = MaterialTheme.typography.bodySmall, color = readable(com.o2dialer.app.ui.theme.Role.danger))
         }
     }
 }
@@ -118,21 +120,21 @@ fun AdminMessageBanner() {
     }
     if (expired) return
     val accent = when (License.msgTone) {
-        "alert", "error", "danger" -> Sem.danger
-        "warn", "warning", "strong" -> Sem.warning
-        "success" -> Sem.success
+        "alert", "error", "danger" -> com.o2dialer.app.ui.theme.Role.danger
+        "warn", "warning", "strong" -> com.o2dialer.app.ui.theme.Role.warning
+        "success" -> com.o2dialer.app.ui.theme.Role.success
         else -> null
     }
     val url = License.msgButtonUrl
     Dialog(onDismissRequest = { License.dismissMessage() },
         properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().padding(Sp.xl), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(Space.s20), contentAlignment = Alignment.Center) {
             Surface(
-                shape = RoundedCornerShape(Rd.m),
+                shape = RoundedCornerShape(Radius.card),
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
             ) {
-                Column(Modifier.padding(Sp.l), verticalArrangement = Arrangement.spacedBy(Sp.m)) {
+                Column(Modifier.padding(Space.s16), verticalArrangement = Arrangement.spacedBy(Space.s12)) {
                     if (accent != null) {
                         Box(Modifier.width(28.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(accent))
                     }
@@ -143,7 +145,7 @@ fun AdminMessageBanner() {
                             TextButton(onClick = { openLink(ctx, url) }) {
                                 Text(License.msgButtonLabel.ifBlank { T("Open", "\u0641\u062a\u062d") })
                             }
-                            Spacer(Modifier.width(Sp.s))
+                            Spacer(Modifier.width(Space.s8))
                         }
                         TextButton(onClick = { License.dismissMessage() }) {
                             Text(T("Close", "\u0625\u063a\u0644\u0627\u0642"))
@@ -160,7 +162,7 @@ fun AdminMessageBanner() {
 fun LicenseBanner() {
     if (!License.enabled) return
     if (License.activated && License.status != "suspended") return
-    Column(verticalArrangement = Arrangement.spacedBy(Sp.m)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s12)) {
         if (!License.activated) {
             Banner(
                 Tk.WARN, L(R.string.ui_this_device_is_not_activated_5775181c),
@@ -185,9 +187,9 @@ fun LicenseSettingsSection() {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(L(R.string.ui_status_47653a45), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             when {
-                !License.activated -> Pill(L(R.string.ui_not_activated_4092e000), Sem.warning, com.o2dialer.app.ui.components.O2Icons.Warning)
-                License.status == "suspended" -> Pill(L(R.string.ui_deactivated_b0ebb30f), Sem.danger, com.o2dialer.app.ui.components.O2Icons.Error)
-                else -> Pill(L(R.string.ui_activated_f7e94061), Sem.success, com.o2dialer.app.ui.components.O2Icons.CheckCircle)
+                !License.activated -> Pill(L(R.string.ui_not_activated_4092e000), com.o2dialer.app.ui.theme.Role.warning, com.o2dialer.app.ui.components.O2Icons.Warning)
+                License.status == "suspended" -> Pill(L(R.string.ui_deactivated_b0ebb30f), com.o2dialer.app.ui.theme.Role.danger, com.o2dialer.app.ui.components.O2Icons.Error)
+                else -> Pill(L(R.string.ui_activated_f7e94061), com.o2dialer.app.ui.theme.Role.success, com.o2dialer.app.ui.components.O2Icons.CheckCircle)
             }
         }
         if (!License.activated) {

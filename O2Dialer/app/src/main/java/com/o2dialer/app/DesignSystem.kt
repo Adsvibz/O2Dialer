@@ -444,7 +444,7 @@ fun Banner(
     actionText: String? = null, onAction: (() -> Unit)? = null,
     secondaryText: String? = null, onSecondary: (() -> Unit)? = null
 ) {
-    val c = when (kind) { Tk.SUCCESS -> Sem.success; Tk.ERROR -> Sem.danger; Tk.WARN -> Sem.warning; else -> Sem.info }
+    val c = when (kind) { Tk.SUCCESS -> com.o2dialer.app.ui.theme.Role.success; Tk.ERROR -> com.o2dialer.app.ui.theme.Role.danger; Tk.WARN -> com.o2dialer.app.ui.theme.Role.warning; else -> com.o2dialer.app.ui.theme.Role.info }
     val fg = readable(c)
     val icon = when (kind) {
         Tk.SUCCESS -> com.o2dialer.app.ui.components.O2Icons.CheckCircle
@@ -509,7 +509,7 @@ fun ToastHost(modifier: Modifier = Modifier) {
     ) {
         val shown = t ?: last
         if (shown != null) {
-            val c = when (shown.kind) { Tk.SUCCESS -> Sem.success; Tk.ERROR -> Sem.danger; Tk.WARN -> Sem.warning; else -> Sem.info }
+            val c = when (shown.kind) { Tk.SUCCESS -> com.o2dialer.app.ui.theme.Role.success; Tk.ERROR -> com.o2dialer.app.ui.theme.Role.danger; Tk.WARN -> com.o2dialer.app.ui.theme.Role.warning; else -> com.o2dialer.app.ui.theme.Role.info }
             val icon = when (shown.kind) {
                 Tk.SUCCESS -> com.o2dialer.app.ui.components.O2Icons.CheckCircle
                 Tk.ERROR -> com.o2dialer.app.ui.components.O2Icons.Error

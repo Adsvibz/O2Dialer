@@ -44,8 +44,8 @@ fun ReferenceSettingCheck(title: String, sub: String?, checked: Boolean, onChang
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             if (sub != null) Text(sub, fontSize = 12.sp, color = cs.onSurfaceVariant)
         }
-        Box(Modifier.size(16.dp).clip(RoundedCornerShape(3.dp)).background(if (checked) O2Colors.Accent else cs.surface)
-            .border(1.dp, if (checked) O2Colors.Accent else cs.outline, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(Size.iconS).clip(RoundedCornerShape(3.dp)).background(if (checked) O2Colors.Accent else cs.surface)
+            .border(Stroke.hairline, if (checked) O2Colors.Accent else cs.outline, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
             if (checked) Icon(O2Icons.Check, null, Modifier.size(13.dp), tint = Color.White)
         }
     }
@@ -62,7 +62,7 @@ fun ReferenceSettingNumber(title: String, value: Int, min: Int, max: Int, modifi
         BasicTextField(input, { next ->
             if (next.isEmpty()) input = next
             else next.toIntOrNull()?.let { onChange(it.coerceIn(min, max)); input = it.coerceIn(min, max).toString() }
-        }, Modifier.fillMaxWidth().keepFieldVisible().height(40.dp).background(cs.surface, RoundedCornerShape(16.dp)).border(1.dp, cs.outlineVariant, RoundedCornerShape(16.dp))
+        }, Modifier.fillMaxWidth().keepFieldVisible().height(40.dp).background(cs.surface, RoundedCornerShape(16.dp)).border(Stroke.hairline, cs.outlineVariant, RoundedCornerShape(16.dp))
             .padding(horizontal = 14.dp), singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = O2Type.Mono, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = cs.onSurface),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), cursorBrush = SolidColor(cs.onSurface),
