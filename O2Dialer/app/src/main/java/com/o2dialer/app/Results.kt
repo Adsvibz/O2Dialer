@@ -50,6 +50,11 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.o2dialer.app.ui.theme.O2Colors
+import com.o2dialer.app.ui.theme.O2Shape
+import com.o2dialer.app.ui.theme.Radius
+import com.o2dialer.app.ui.theme.Size
+import com.o2dialer.app.ui.theme.Space
+import com.o2dialer.app.ui.theme.Stroke
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.o2dialer.app.ui.components.O2Card
@@ -58,12 +63,12 @@ import com.o2dialer.app.ui.components.O2Icons
 @Composable
 internal fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(50)
+    val shape = O2Shape.Pill
     val bg by animateColorAsState(if (selected) com.o2dialer.app.ui.theme.O2Colors.Accent else Color.Transparent, tween(200), label = "pillBg")
     val fg by animateColorAsState(if (selected) Color.White else cs.onSurfaceVariant, tween(200), label = "pillFg")
     Box(
         Modifier.clip(shape).background(bg)
-            .border(1.dp, if (selected) Color.Transparent else cs.outlineVariant, shape)
+            .border(Stroke.hairline, if (selected) Color.Transparent else cs.outlineVariant, shape)
             .clickable(onClick = onClick)
             .heightIn(min = 40.dp).padding(horizontal = 14.dp),
         Alignment.Center
@@ -85,10 +90,10 @@ private fun ResultsAction(icon: ImageVector, desc: String, onClick: () -> Unit) 
         Modifier.size(44.dp)
             .shadow(4.dp, shape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
             .clip(shape).background(cs.surface)
-            .border(1.dp, cs.outline.copy(alpha = 0.36f), shape)
+            .border(Stroke.hairline, cs.outline.copy(alpha = 0.36f), shape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
-    ) { Icon(icon, desc, Modifier.size(18.dp), tint = subtleAccentIconColor()) }
+    ) { Icon(icon, desc, Modifier.size(Size.iconM), tint = subtleAccentIconColor()) }
 }
 
 /** Quiet stage tag: soft tint, small icon, tight but readable label. */
@@ -133,12 +138,12 @@ private fun ResultsHero(
 ) {
     val white = Color.White
     O2Card(Modifier.fillMaxWidth(), hero = true) {
-        Column(Modifier.padding(Sp.xl), verticalArrangement = Arrangement.spacedBy(Sp.l)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.m)) {
+        Column(Modifier.padding(Space.s20), verticalArrangement = Arrangement.spacedBy(Space.s16)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s12)) {
                 Box(
                     Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
                         .background(white.copy(alpha = 0.13f))
-                        .border(1.dp, white.copy(alpha = 0.18f), RoundedCornerShape(13.dp)),
+                        .border(Stroke.hairline, white.copy(alpha = 0.18f), RoundedCornerShape(13.dp)),
                     Alignment.Center
                 ) { Icon(com.o2dialer.app.ui.components.O2Icons.Megaphone, null, tint = white, modifier = Modifier.size(19.dp)) }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -155,7 +160,7 @@ private fun ResultsHero(
                 }
                 changeSlot?.invoke()
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Sp.l)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s16)) {
                 ProgressRing(pct / 100f, 74.dp, 7.dp, white, white.copy(alpha = 0.16f)) {
                     Text(
                         "$pct%",
@@ -163,7 +168,7 @@ private fun ResultsHero(
                         color = white
                     )
                 }
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
                     HeroStat(L(R.string.ui_answered_f0c92feb), answered, white, Modifier.weight(1f))
                     HeroStat(L(R.string.ui_unverified_23ef196a), unverified, white, Modifier.weight(1f))
                     HeroStat(L(R.string.ui_no_answer_b66d7832) + "/" + L(R.string.ui_failed_5eae74b5), missed, white, Modifier.weight(1f))
@@ -171,11 +176,11 @@ private fun ResultsHero(
             }
             Row(
                 Modifier.fillMaxWidth().clip(CircleShape).background(white)
-                    .clickable(onClick = onAction).heightIn(min = 50.dp).padding(horizontal = Sp.xl),
+                    .clickable(onClick = onAction).heightIn(min = 50.dp).padding(horizontal = Space.s20),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
             ) {
-                Icon(com.o2dialer.app.ui.components.O2Icons.Play, null, tint = InkCard, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(Sp.s))
+                Icon(com.o2dialer.app.ui.components.O2Icons.Play, null, tint = InkCard, modifier = Modifier.size(Size.iconM))
+                Spacer(Modifier.width(Space.s8))
                 Text(
                     actionLabel, color = InkCard,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
@@ -221,9 +226,9 @@ private fun StageShareBar(entries: List<Entry>, total: Int) {
 @Composable
 private fun StageLegend(entries: List<Entry>, selected: Int, onSelect: (Int) -> Unit) {
     val cells = listOf(-1 to entries.size) + Stg.all.map { k -> k to entries.count { it.stage == k } }
-    Column(verticalArrangement = Arrangement.spacedBy(Sp.s)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s8)) {
         cells.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
                 row.forEach { (k, count) ->
                     StageLegendCell(
                         label = if (k == -1) L(R.string.ui_all_40d8dc7f) else Stg.label(k),
@@ -244,14 +249,14 @@ private fun StageLegendCell(
     label: String, count: Int, color: Color, selected: Boolean, modifier: Modifier, onClick: () -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(Rd.s)
+    val shape = RoundedCornerShape(Radius.input)
     val bg by animateColorAsState(
         if (selected) color.copy(alpha = 0.14f) else cs.surface,
         tween(200), label = "legendBg"
     )
     Row(
         modifier.clip(shape).background(bg)
-            .border(1.dp, if (selected) color.copy(alpha = 0.45f) else cs.outlineVariant, shape)
+            .border(Stroke.hairline, if (selected) color.copy(alpha = 0.45f) else cs.outlineVariant, shape)
             .clickable(onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp)
@@ -274,17 +279,17 @@ private fun ResultRow(e: Entry, listId: String) {
     val cs = MaterialTheme.colorScheme
     val canStage = St.isAnswered(e.status)
     val accent = if (e.stage != Stg.NONE) Stg.color(e.stage) else statusColor(e.status)
-    val shape = RoundedCornerShape(Rd.s)
+    val shape = RoundedCornerShape(Radius.input)
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min)
             .clip(shape)
             .background(cs.surface)
-            .border(1.dp, cs.outlineVariant, shape)
+            .border(Stroke.hairline, cs.outlineVariant, shape)
             .then(if (canStage) Modifier.clickable { Store.stageTarget = listId to e.id } else Modifier)
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
         Column(
-            Modifier.weight(1f).padding(start = Sp.m, end = Sp.m, top = 12.dp, bottom = 10.dp),
+            Modifier.weight(1f).padding(start = Space.s12, end = Space.s12, top = 12.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -292,7 +297,7 @@ private fun ResultRow(e: Entry, listId: String) {
                     e.name.ifBlank { e.number },
                     if (e.stage != Stg.NONE) Stg.color(e.stage) else statusColor(e.status), size = 38.dp
                 )
-                Spacer(Modifier.width(Sp.m))
+                Spacer(Modifier.width(Space.s12))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
                         e.name.ifBlank { e.number },
@@ -303,7 +308,7 @@ private fun ResultRow(e: Entry, listId: String) {
                         e.number, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant
                     )
                 }
-                Spacer(Modifier.width(Sp.s))
+                Spacer(Modifier.width(Space.s8))
                 if (e.stage != Stg.NONE) StageTag(e.stage)
                 else if (canStage) Text(
                     L(R.string.ui_stage_71ed493b),
@@ -339,7 +344,7 @@ private fun ResultRow(e: Entry, listId: String) {
                 if (e.stage != Stg.NONE) WhatsAppMini(e.number)
                 else if (canStage) Icon(
                     com.o2dialer.app.ui.components.O2Icons.ChevronRight, null,
-                    tint = cs.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(18.dp)
+                    tint = cs.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(Size.iconM)
                 )
             }
         }
@@ -369,17 +374,17 @@ internal fun CampaignPickerPopup(
                     spotColor = Color.Black.copy(alpha = 0.10f)
                 )
                 .clip(shape).background(cs.surface)
-                .border(1.dp, cs.outlineVariant, shape)
+                .border(Stroke.hairline, cs.outlineVariant, shape)
                 .heightIn(max = 340.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(Sp.s),
+                .padding(Space.s8),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             lists.forEach { c ->
                 val on = c.id == selectedId
                 val p = Store.prog(c)
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.input))
                         .background(if (on) cs.primary.copy(alpha = 0.10f) else Color.Transparent)
                         .clickable { onPick(c.id) }
                         .padding(horizontal = 10.dp, vertical = 9.dp),
@@ -389,7 +394,7 @@ internal fun CampaignPickerPopup(
                     Icon(
                         com.o2dialer.app.ui.components.O2Icons.Megaphone, null,
                         tint = if (on) cs.primary else cs.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(Size.iconS)
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
@@ -405,7 +410,7 @@ internal fun CampaignPickerPopup(
                     }
                     if (on) Icon(
                         com.o2dialer.app.ui.components.O2Icons.CheckCircle, null,
-                        tint = cs.primary, modifier = Modifier.size(16.dp)
+                        tint = cs.primary, modifier = Modifier.size(Size.iconS)
                     )
                 }
             }
@@ -443,12 +448,12 @@ private fun ResultsViewSegment(logSegment: Boolean, onSelect: (Int) -> Unit) {
     )
     BoxWithConstraints(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = ScreenFrame.contentTop)
-            .height(44.dp).o2Inset(50.dp)
+            .height(44.dp).o2Inset(Radius.pill)
     ) {
         val slot = maxWidth / 2
         Box(
             Modifier.offset(x = slot * indicator).width(slot).fillMaxHeight()
-                .padding(3.dp).clip(RoundedCornerShape(50)).background(O2Colors.Accent)
+                .padding(3.dp).clip(O2Shape.Pill).background(O2Colors.Accent)
         )
         Row(Modifier.fillMaxSize()) {
             listOf(
@@ -457,7 +462,7 @@ private fun ResultsViewSegment(logSegment: Boolean, onSelect: (Int) -> Unit) {
             ).forEach { (id, pair) ->
                 val on = (id == 1) == logSegment
                 Box(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(50))
+                    Modifier.weight(1f).fillMaxHeight().clip(O2Shape.Pill)
                         .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { onSelect(id) },
                     Alignment.Center
                 ) {
@@ -516,9 +521,9 @@ fun ResultsScreen(act: MainActivity) {
                         Row(
                             Modifier.clip(CircleShape)
                                 .background(Color.White.copy(alpha = 0.12f))
-                                .border(1.dp, Color.White.copy(alpha = 0.20f), CircleShape)
+                                .border(Stroke.hairline, Color.White.copy(alpha = 0.20f), CircleShape)
                                 .clickable { picker = true }
-                                .heightIn(min = 36.dp).padding(horizontal = 12.dp),
+                                .heightIn(min = Size.chip).padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -550,7 +555,7 @@ fun ResultsScreen(act: MainActivity) {
                 },
                 label = "resultsView"
             ) { segment ->
-            if (segment == 0) LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=ScreenFrame.contentTop,bottom=ScreenFrame.contentBottom),verticalArrangement=Arrangement.spacedBy(Sp.m)) {
+            if (segment == 0) LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=ScreenFrame.contentTop,bottom=ScreenFrame.contentBottom),verticalArrangement=Arrangement.spacedBy(Space.s12)) {
                 item { ResultsViewSegment(logSegment = false) { view = it } }
                 item {
                     val label = when {
@@ -576,7 +581,7 @@ fun ResultsScreen(act: MainActivity) {
                     L(R.string.ui_these_calls_are_not_counted_as_confirm_443022e3)) }
                 item {
                     com.o2dialer.app.ui.components.O2Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(Sp.l), verticalArrangement = Arrangement.spacedBy(Sp.m)) {
+                        Column(Modifier.padding(Space.s16), verticalArrangement = Arrangement.spacedBy(Space.s12)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
@@ -599,11 +604,11 @@ fun ResultsScreen(act: MainActivity) {
                     }
                 }
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(Sp.m)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Space.s12)) {
                         com.o2dialer.app.ui.components.O2InputField(
                             query, { query = it }, L(R.string.ui_search_contacts_or_notes_5ad47609)
                         )
-                        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(Sp.s)) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(Space.s8)) {
                             listOf(-1 to L(R.string.ui_all_40d8dc7f),St.ANSWERED to L(R.string.ui_answered_f0c92feb),St.NO_ANSWER to L(R.string.ui_no_answer_b66d7832),St.FAILED to L(R.string.ui_failed_5eae74b5),St.DONE to L(R.string.ui_unverified_23ef196a)).forEach { (k,label) ->
                                 FilterPill(label,outcome==k) {outcome=k}
                             }
@@ -646,9 +651,9 @@ fun ResultsScreen(act: MainActivity) {
                 }
                 if(rows.isEmpty()) item {
                     Column(
-                        Modifier.fillMaxWidth().padding(vertical = Sp.xxl),
+                        Modifier.fillMaxWidth().padding(vertical = Space.s24),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(Sp.s)
+                        verticalArrangement = Arrangement.spacedBy(Space.s8)
                     ) {
                         Icon(
                             O2Icons.Search, null,

@@ -163,7 +163,7 @@ private fun RunSetupPanel() {
             .pressScale(interaction)
             .clip(RoundedCornerShape(14.dp))
             .background(cs.surface)
-            .border(1.dp, cs.outlineVariant, RoundedCornerShape(14.dp))
+            .border(com.o2dialer.app.ui.theme.Stroke.hairline, cs.outlineVariant, RoundedCornerShape(14.dp))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -307,7 +307,7 @@ private fun UpNext(list: CallList, remaining: Int) {
                                 O2Icons.Close,
                                 contentDescription = L(R.string.ui_remove_from_the_queue_6ec0b8d7),
                                 tint = cs.onSurfaceVariant.copy(alpha = .67f),
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(Size.iconS)
                             )
                         }
                     }
@@ -350,7 +350,7 @@ private fun ReadyHero(selected: CallList?, p: Prog?, act: MainActivity) {
                 else act.startCampaign(selected.id, p.called > 0 && p.remaining == 0)
             }, Modifier.heightIn(min = 46.dp).pressScale(startTouch), shape = CircleShape,
                 interactionSource = startTouch, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White), contentPadding = PaddingValues(horizontal = 24.dp)) {
-                Icon(if(p.total == 0) O2Icons.PersonAdd else O2Icons.Phone, null, Modifier.size(16.dp))
+                Icon(if(p.total == 0) O2Icons.PersonAdd else O2Icons.Phone, null, Modifier.size(Size.iconS))
                 Spacer(Modifier.width(8.dp))
                 Text(L(if(p.total == 0) R.string.ref_add_contacts else if(p.remaining == 0) R.string.ui_restart_campaign_062996bf else if(p.called > 0) R.string.ui_resume_1c6804ad else R.string.ui_start_campaign_28d1c94b), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
@@ -372,7 +372,7 @@ private fun StoppedSummaryCard(list: CallList, p: Prog, onContinue: () -> Unit, 
             L(R.string.ui_contacts_processed_1073aee5, p.called),
             fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = cs.onSurface, maxLines = 2
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
             SummaryStat(L(R.string.ui_called_c764210c), p.called, Modifier.weight(1f))
             SummaryStat(L(R.string.ref_answered), p.answered, Modifier.weight(1f))
             SummaryStat(L(R.string.ui_unverified_23ef196a), p.unverified, Modifier.weight(1f))
@@ -387,7 +387,7 @@ private fun StoppedSummaryCard(list: CallList, p: Prog, onContinue: () -> Unit, 
             colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White),
             contentPadding = PaddingValues(horizontal = 24.dp)
         ) {
-            Icon(O2Icons.Play, null, Modifier.size(16.dp))
+            Icon(O2Icons.Play, null, Modifier.size(Size.iconS))
             Spacer(Modifier.width(8.dp))
             Text(
                 L(if (p.remaining > 0) R.string.ui_resume_1c6804ad else R.string.ui_restart_campaign_062996bf),
@@ -445,8 +445,8 @@ fun LiveScreen(act: MainActivity) {
     ) { pad ->
         Column(
             Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(start = Sp.xl, end = Sp.xl, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
-            verticalArrangement = Arrangement.spacedBy(Sp.m)
+                .padding(start = Space.s20, end = Space.s20, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
+            verticalArrangement = Arrangement.spacedBy(Space.s12)
         ) {
             AdminMessageBanner()
             if (showHero && heroList != null) {

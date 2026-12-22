@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.o2dialer.app.ui.components.O2Icons
 import com.o2dialer.app.ui.theme.O2Colors
+import com.o2dialer.app.ui.theme.Radius
+import com.o2dialer.app.ui.theme.Size
+import com.o2dialer.app.ui.theme.Stroke
 
 /**
  * Post-call feedback. One short list finishes the call; notes come after the
@@ -74,10 +77,10 @@ fun ReferenceStageSheet(listId: String, entryId: String) {
             }
             Spacer(Modifier.width(10.dp))
             Box(
-                Modifier.size(36.dp).o2Inset(50.dp)
+                Modifier.size(36.dp).o2Inset(Radius.pill)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = close),
                 Alignment.Center
-            ) { Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(16.dp), tint = cs.onSurfaceVariant) }
+            ) { Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(Size.iconS), tint = cs.onSurfaceVariant) }
         }
         // ------------------------------------------------------------- notes
         // The notes field stays at the top of the sheet: on the small CI screen
@@ -130,7 +133,7 @@ private fun StageRow(stage: Int, active: Boolean, onClick: () -> Unit) {
         Modifier.fillMaxWidth().height(56.dp)
             .clip(shape)
             .background(if (active) O2Colors.Accent.copy(alpha = 0.07f) else cs.surface)
-            .border(if (active) 1.5.dp else 1.dp, if (active) O2Colors.Accent else cs.outlineVariant, shape)
+            .border(if (active) Stroke.selected else Stroke.hairline, if (active) O2Colors.Accent else cs.outlineVariant, shape)
             .selectable(selected = active, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -146,13 +149,13 @@ private fun StageRow(stage: Int, active: Boolean, onClick: () -> Unit) {
             color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
         if (active) {
-            Box(Modifier.size(20.dp).clip(CircleShape).background(O2Colors.Accent), Alignment.Center) {
+            Box(Modifier.size(Size.iconL).clip(CircleShape).background(O2Colors.Accent), Alignment.Center) {
                 Icon(O2Icons.Check, null, Modifier.size(12.dp), tint = Color.White)
             }
         } else {
             Box(
-                Modifier.size(20.dp).clip(CircleShape)
-                    .border(1.5.dp, cs.outline, CircleShape)
+                Modifier.size(Size.iconL).clip(CircleShape)
+                    .border(Stroke.selected, cs.outline, CircleShape)
             )
         }
     }
