@@ -34,7 +34,7 @@ import com.o2dialer.app.*
 import com.o2dialer.app.ui.theme.*
 
 @Composable fun O2Canvas(dark: Boolean, content: @Composable () -> Unit) {
-    val colors = if(dark) O2Colors.DarkCanvas else O2Colors.LightCanvas
+    val colors = if(dark) listOf(Palette.Dark.canvas, Palette.Dark.canvas, Palette.Dark.canvas) else listOf(Palette.Light.canvas, Palette.Light.canvas, Palette.Light.canvas)
     Box(Modifier.fillMaxSize().drawWithCache {
         val base=Brush.verticalGradient(0f to colors[0], .52f to colors[1], 1f to colors[2])
         val top=Brush.radialGradient(listOf(Color.White.copy(alpha=if(dark) .025f else .72f),Color.Transparent),Offset(size.width*.5f,0f),size.height*.55f)
@@ -48,7 +48,7 @@ import com.o2dialer.app.ui.theme.*
     val cs=MaterialTheme.colorScheme
     val surface=cs.surface
     val gradient=Brush.linearGradient(listOf(lerp(O2Colors.Accent,Color.White,.04f),lerp(O2Colors.Accent,Color(0xFF18181B),.16f)))
-    Column(modifier.shadow(if(hero) 10.dp else 3.dp,O2Shape.Card,ambientColor=Color.Black.copy(alpha=.05f),spotColor=if(hero) O2Colors.Accent.copy(alpha=.24f) else Color.Black.copy(alpha=.04f))
+    Column(modifier
         .clip(O2Shape.Card).then(if(hero) Modifier.background(gradient) else Modifier.background(surface))
         .border(1.dp,if(hero) Color.White.copy(alpha=.15f) else cs.outlineVariant,O2Shape.Card)) {
         CompositionLocalProvider(LocalContentColor provides if(hero) Color.White else cs.onSurface) { content() }
@@ -158,7 +158,7 @@ import com.o2dialer.app.ui.theme.*
             else -> 46.dp
         }
         Row(Modifier.widthIn(max=390.dp).fillMaxWidth()
-            .shadow(16.dp,navShape,ambientColor=Color.Black.copy(alpha=.11f),spotColor=Color.Black.copy(alpha=.17f))
+            
             .then(backdropBlur).clip(navShape).background(navFill)
             .border(1.dp,navBorder,navShape).padding(6.dp),horizontalArrangement=Arrangement.SpaceBetween) {
             tabs.forEach { (id,icon,label) ->

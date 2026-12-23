@@ -83,9 +83,9 @@ fun ActivationDialog(act: MainActivity) {
         BTextField(code, { code = it.uppercase(); error = "" }, label = L(R.string.ui_activation_code_d1a218cf),
             placeholder = "O2D-XXXX-XXXX-XXXX", isError = error.isNotEmpty())
         if (error.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(com.o2dialer.app.ui.components.O2Icons.Error, null, tint = readable(Sem.danger), modifier = Modifier.size(15.dp))
+            Icon(com.o2dialer.app.ui.components.O2Icons.Error, null, tint = readable(dangerColor()), modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
-            Text(error, style = MaterialTheme.typography.bodySmall, color = readable(Sem.danger))
+            Text(error, style = MaterialTheme.typography.bodySmall, color = readable(dangerColor()))
         }
     }
 }
@@ -118,9 +118,9 @@ fun AdminMessageBanner() {
     }
     if (expired) return
     val accent = when (License.msgTone) {
-        "alert", "error", "danger" -> Sem.danger
-        "warn", "warning", "strong" -> Sem.warning
-        "success" -> Sem.success
+        "alert", "error", "danger" -> dangerColor()
+        "warn", "warning", "strong" -> warningColor()
+        "success" -> positiveColor()
         else -> null
     }
     val url = License.msgButtonUrl
@@ -185,9 +185,9 @@ fun LicenseSettingsSection() {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(L(R.string.ui_status_47653a45), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             when {
-                !License.activated -> Pill(L(R.string.ui_not_activated_4092e000), Sem.warning, com.o2dialer.app.ui.components.O2Icons.Warning)
-                License.status == "suspended" -> Pill(L(R.string.ui_deactivated_b0ebb30f), Sem.danger, com.o2dialer.app.ui.components.O2Icons.Error)
-                else -> Pill(L(R.string.ui_activated_f7e94061), Sem.success, com.o2dialer.app.ui.components.O2Icons.CheckCircle)
+                !License.activated -> Pill(L(R.string.ui_not_activated_4092e000), warningColor(), com.o2dialer.app.ui.components.O2Icons.Warning)
+                License.status == "suspended" -> Pill(L(R.string.ui_deactivated_b0ebb30f), dangerColor(), com.o2dialer.app.ui.components.O2Icons.Error)
+                else -> Pill(L(R.string.ui_activated_f7e94061), positiveColor(), com.o2dialer.app.ui.components.O2Icons.CheckCircle)
             }
         }
         if (!License.activated) {

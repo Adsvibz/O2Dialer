@@ -72,7 +72,7 @@ private fun ResultsAction(icon: ImageVector, desc: String, onClick: () -> Unit) 
     val shape = CircleShape
     Box(
         Modifier.size(44.dp)
-            .shadow(4.dp, shape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
+            
             .clip(shape).background(cs.surface)
             .border(1.dp, cs.outline.copy(alpha = 0.36f), shape)
             .clickable(role = Role.Button, onClick = onClick),
@@ -160,10 +160,10 @@ private fun ResultsHero(
                     .clickable(onClick = onAction).heightIn(min = 50.dp).padding(horizontal = Sp.xl),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
             ) {
-                Icon(com.o2dialer.app.ui.components.O2Icons.Play, null, tint = InkCard, modifier = Modifier.size(18.dp))
+                Icon(com.o2dialer.app.ui.components.O2Icons.Play, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(Sp.s))
                 Text(
-                    actionLabel, color = InkCard,
+                    actionLabel, color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
@@ -347,11 +347,7 @@ private fun CampaignPickerPopup(
     ) {
         Column(
             Modifier.widthIn(max = 280.dp)
-                .shadow(
-                    16.dp, shape,
-                    ambientColor = Color.Black.copy(alpha = 0.14f),
-                    spotColor = Color.Black.copy(alpha = 0.10f)
-                )
+                
                 .clip(shape).background(cs.surface)
                 .border(1.dp, cs.outlineVariant, shape)
                 .heightIn(max = 340.dp)

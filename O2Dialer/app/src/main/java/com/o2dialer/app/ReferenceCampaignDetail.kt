@@ -131,7 +131,7 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(-1 to L(R.string.ui_all_40d8dc7f), St.PENDING to L(R.string.ref_pending), St.ANSWERED to L(R.string.ref_answered),
                             St.NO_ANSWER to L(R.string.ref_no_answer), St.FAILED to L(R.string.ref_failed), St.DONE to L(R.string.ref_unverified)).forEach { (value, label) ->
-                            Box(Modifier.clip(CircleShape).background(if (filter == value) O2Colors.Ink else cs.onSurface.copy(alpha = .04f))
+                            Box(Modifier.clip(CircleShape).background(if (filter == value) MaterialTheme.colorScheme.onSurface else cs.onSurface.copy(alpha = .04f))
                                 .clickable { filter = value }.heightIn(min = 34.dp).padding(horizontal = 12.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
                                 Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (filter == value) Color.White else cs.onSurfaceVariant)
                             }

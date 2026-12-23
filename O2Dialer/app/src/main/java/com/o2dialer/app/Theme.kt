@@ -118,29 +118,17 @@ object Rd {
     val xl = 30.dp
 }
 
-/** Semantic status colours. */
-object Sem {
-    val success = Color(0xFF0D966A)
-    val warning = Color(0xFFD48B1E)
-    val danger = Color(0xFFB42318)
-    val info = Color(0xFF2457E7)
-}
-
-/** Supporting blue accent used sparingly for progress and emphasis. */
-val Brass = Color(0xFF5C7DFF)
-val Cream = Color(0xFFF7F9FC)
-val Sage = Color(0xFF7CA7E8)
-
-/** The dark "focus" surfaces: hero cards, live dialer, daily brief. */
-val InkCard = Color(0xFF101828)
-val InkCardDark = Color(0xFF14213B)
-
-@Composable
-fun inkSurface(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) InkCardDark else InkCard
-
 /** Primary accent from the executable AI Studio reference. */
 val Brand get() = com.o2dialer.app.ui.theme.O2Colors.Accent
+
+@Composable fun positiveColor(): Color =
+    if (isDarkTheme()) com.o2dialer.app.ui.theme.Palette.Dark.positive else com.o2dialer.app.ui.theme.Palette.Light.positive
+
+@Composable fun warningColor(): Color =
+    if (isDarkTheme()) com.o2dialer.app.ui.theme.Palette.Dark.warning else com.o2dialer.app.ui.theme.Palette.Light.warning
+
+@Composable fun dangerColor(): Color =
+    if (isDarkTheme()) com.o2dialer.app.ui.theme.Palette.Dark.danger else com.o2dialer.app.ui.theme.Palette.Light.danger
 
 /** Kept as an alias so older references stay valid. */
 val BrandIndigo get() = Brand
@@ -166,13 +154,20 @@ fun subtleAccentIconColor(): Color = Brand
 private val LightC get() = com.o2dialer.app.ui.theme.O2Colors.Light
 val NocturneDark get() = com.o2dialer.app.ui.theme.O2Colors.Dark
 
-fun statusColor(s: Int): Color = when (s) {
-    St.ANSWERED -> Sem.success
-    St.NO_ANSWER -> Sem.warning
-    St.FAILED -> Sem.danger
-    St.CALLING -> Sem.info
-    St.DONE -> Color(0xFF327A68)
-    else -> Color(0xFF8A948C)
+@Composable
+fun statusColor(s: Int): Color {
+    val positive = if (isDarkTheme()) com.o2dialer.app.ui.theme.Palette.Dark.positive else com.o2dialer.app.ui.theme.Palette.Light.positive
+    val warning = if (isDarkTheme()) com.o2dialer.app.ui.theme.Palette.Dark.warning else com.o2dialer.app.ui.theme.Palette.Light.warning
+    val danger = if (isDarkTheme()) com.o2dialer.app.ui.theme.Palette.Dark.danger else com.o2dialer.app.ui.theme.Palette.Light.danger
+    val accent = if (isDarkTheme()) com.o2dialer.app.ui.theme.Palette.Dark.accent else com.o2dialer.app.ui.theme.Palette.Light.accent
+    return when (s) {
+        St.ANSWERED -> positive
+        St.NO_ANSWER -> warning
+        St.FAILED -> danger
+        St.CALLING -> accent
+        St.DONE -> Color(0xFF327A68)
+        else -> Color(0xFF8A948C)
+    }
 }
 
 @Composable

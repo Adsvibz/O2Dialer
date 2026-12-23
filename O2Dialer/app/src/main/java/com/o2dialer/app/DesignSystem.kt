@@ -258,7 +258,6 @@ fun CircleAction(
             Modifier.size(62.dp).pressScale(src, TouchFeedback.COMPACT_SCALE)
                 .semantics { contentDescription = label }
                 .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
-                .shadow(if (outlined) 6.dp else 14.dp, CircleShape, ambientColor = container.copy(alpha = 0.4f))
                 .clip(CircleShape)
                 .then(
                     if (outlined) Modifier.background(container)
@@ -345,7 +344,6 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
         val x = slot * pos // offset is already layout-direction aware
         Box(
             Modifier.offset(x = x).width(slot).fillMaxHeight()
-                .shadow(5.dp, RoundedCornerShape(11.dp), ambientColor = Color.Black.copy(alpha = 0.10f))
                 .clip(RoundedCornerShape(11.dp)).background(cs.surface)
                 .border(1.dp, cs.onSurface.copy(alpha = 0.04f), RoundedCornerShape(11.dp))
         )
@@ -426,7 +424,7 @@ fun Banner(
     actionText: String? = null, onAction: (() -> Unit)? = null,
     secondaryText: String? = null, onSecondary: (() -> Unit)? = null
 ) {
-    val c = when (kind) { Tk.SUCCESS -> Sem.success; Tk.ERROR -> Sem.danger; Tk.WARN -> Sem.warning; else -> Sem.info }
+    val c = when (kind) { Tk.SUCCESS -> positiveColor(); Tk.ERROR -> dangerColor(); Tk.WARN -> warningColor(); else -> MaterialTheme.colorScheme.primary }
     val fg = readable(c)
     val icon = when (kind) {
         Tk.SUCCESS -> com.o2dialer.app.ui.components.O2Icons.CheckCircle
@@ -491,7 +489,7 @@ fun ToastHost(modifier: Modifier = Modifier) {
     ) {
         val shown = t ?: last
         if (shown != null) {
-            val c = when (shown.kind) { Tk.SUCCESS -> Sem.success; Tk.ERROR -> Sem.danger; Tk.WARN -> Sem.warning; else -> Sem.info }
+            val c = when (shown.kind) { Tk.SUCCESS -> positiveColor(); Tk.ERROR -> dangerColor(); Tk.WARN -> warningColor(); else -> MaterialTheme.colorScheme.primary }
             val icon = when (shown.kind) {
                 Tk.SUCCESS -> com.o2dialer.app.ui.components.O2Icons.CheckCircle
                 Tk.ERROR -> com.o2dialer.app.ui.components.O2Icons.Error
@@ -499,7 +497,7 @@ fun ToastHost(modifier: Modifier = Modifier) {
                 else -> com.o2dialer.app.ui.components.O2Icons.Info
             }
             Row(
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.shadow(18.dp, RoundedCornerShape(50), ambientColor = Color.Black.copy(alpha = 0.25f))
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     .clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.inverseSurface)
                     .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(50))
                     .padding(horizontal = Sp.l, vertical = Sp.m),
@@ -574,7 +572,7 @@ fun CountUp(
     LaunchedEffect(value) { a.animateTo(value.toFloat(), tween(950, easing = Motion.easeOut)) }
     Text(
         a.value.roundToInt().toString(), modifier = modifier,
-        style = style.copy(fontFeatureSettings = "tnum"), color = color
+        style = style.copy(fontFamily = com.o2dialer.app.ui.theme.O2Type.Mono, fontFeatureSettings = "tnum"), color = color
     )
 }
 
@@ -674,7 +672,7 @@ fun WhatsAppButton(number: String, size: Dp = 40.dp) {
 
 /** A handset and forward-flow arrow, shared with the adaptive launcher icon. */
 @Composable
-fun LogoMark(dp: Dp, color: Color = Cream) {
+fun LogoMark(dp: Dp, color: Color = com.o2dialer.app.ui.theme.Palette.Light.surfaceRaised) {
     Icon(
         painter = androidx.compose.ui.res.painterResource(R.drawable.ic_brand_mark),
         contentDescription = null,
@@ -711,15 +709,15 @@ fun O2PinnedTopBar(content: @Composable RowScope.() -> Unit) {
 private fun LivePill() {
     val pct = Store.lists.find { it.id == Store.camp.listId }?.let { Store.prog(it).pct } ?: 0
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(Sem.success.copy(alpha = 0.10f))
-            .border(1.dp, Sem.success.copy(alpha = 0.18f), RoundedCornerShape(50))
+        Modifier.clip(RoundedCornerShape(50)).background(positiveColor().copy(alpha = 0.10f))
+            .border(1.dp, positiveColor().copy(alpha = 0.18f), RoundedCornerShape(50))
             .clickable { Store.tab = 1 }.heightIn(min = 32.dp).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PulseDot(Sem.success, 7.dp)
+        PulseDot(positiveColor(), 7.dp)
         Spacer(Modifier.width(7.dp))
         Text(
-            "${L(R.string.ui_live_e8a7c51c)} $pct%", color = readable(Sem.success),
+            "${L(R.string.ui_live_e8a7c51c)} $pct%", color = readable(positiveColor()),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
         )
     }
@@ -844,7 +842,6 @@ fun BrandFab(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Mod
     val src = remember { MutableInteractionSource() }
     Row(
         modifier.pressScale(src, TouchFeedback.COMPACT_SCALE)
-            .shadow(3.dp, shape, ambientColor = cs.primary.copy(alpha = 0.12f), spotColor = cs.primary.copy(alpha = 0.10f))
             .clip(shape)
             .background(Brush.horizontalGradient(listOf(cs.primary, cs.primary)))
             .border(1.dp, Color.White.copy(alpha = 0.16f), shape)

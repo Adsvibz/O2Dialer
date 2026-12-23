@@ -26,7 +26,7 @@ fun ReferenceSettingChoice(title: String, options: List<String>, selected: Int, 
         Row(Modifier.clip(CircleShape).background(cs.onSurface.copy(alpha = .05f)).padding(4.dp).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             options.forEachIndexed { index, text ->
-                Text(text, Modifier.clip(CircleShape).background(if (index == selected) O2Colors.Ink else Color.Transparent)
+                Text(text, Modifier.clip(CircleShape).background(if (index == selected) MaterialTheme.colorScheme.onSurface else Color.Transparent)
                     .selectable(index == selected, role = Role.RadioButton, onClick = { onSelect(index) })
                     .padding(horizontal = 12.dp, vertical = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     color = if (index == selected) Color.White else cs.onSurfaceVariant)
@@ -44,8 +44,8 @@ fun ReferenceSettingCheck(title: String, sub: String?, checked: Boolean, onChang
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             if (sub != null) Text(sub, fontSize = 12.sp, color = cs.onSurfaceVariant)
         }
-        Box(Modifier.size(16.dp).clip(RoundedCornerShape(3.dp)).background(if (checked) O2Colors.Ink else cs.surface)
-            .border(1.dp, if (checked) O2Colors.Ink else cs.outline, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(16.dp).clip(RoundedCornerShape(3.dp)).background(if (checked) MaterialTheme.colorScheme.onSurface else cs.surface)
+            .border(1.dp, if (checked) MaterialTheme.colorScheme.onSurface else cs.outline, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
             if (checked) Icon(O2Icons.Check, null, Modifier.size(13.dp), tint = Color.White)
         }
     }

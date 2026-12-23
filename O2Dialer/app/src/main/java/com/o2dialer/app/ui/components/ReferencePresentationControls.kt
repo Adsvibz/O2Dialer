@@ -34,7 +34,7 @@ import com.o2dialer.app.ui.theme.*
             Text(L(if (ReferenceAppearance.deviceFrame) R.string.ref_phone_view else R.string.ref_expanded_view), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Button({ ReferenceAppearance.toggleDeviceFrame() }, shape = CircleShape,
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp), colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White)) {
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = Color.White)) {
             Text(L(if (ReferenceAppearance.deviceFrame) R.string.ref_expand_view else R.string.ref_phone_frame), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
@@ -47,7 +47,7 @@ import com.o2dialer.app.ui.theme.*
         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("O2Dialer · Version 7.0", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
             Text(L(R.string.ref_product_tagline), fontSize = 11.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
-            Button({ open = true }, shape = CircleShape, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White)) {
+            Button({ open = true }, shape = CircleShape, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = Color.White)) {
                 Icon(O2Icons.FileCode, null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp))
                 Text(L(R.string.ref_handoff_action), fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
             }
@@ -76,7 +76,7 @@ import com.o2dialer.app.ui.theme.*
                 }
                 HorizontalDivider(color = cs.outlineVariant)
                 Button({ open = false }, Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 12.dp), shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White)) { Text(L(R.string.ref_done), fontSize = 12.5.sp) }
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = Color.White)) { Text(L(R.string.ref_done), fontSize = 12.5.sp) }
             }
         }
     }

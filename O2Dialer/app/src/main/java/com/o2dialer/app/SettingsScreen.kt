@@ -195,12 +195,12 @@ fun SettingsScreen() {
                     Row(Modifier.fillMaxWidth().heightIn(min = 30.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(n, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Dot(if (ok) Sem.success else Sem.danger, 6.dp)
+                            Dot(if (ok) positiveColor() else dangerColor(), 6.dp)
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 if (ok) L(R.string.ui_granted_8a550fc3) else L(R.string.ui_missing_3a72962b),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (ok) readable(Sem.success) else readable(Sem.danger)
+                                color = if (ok) readable(positiveColor()) else readable(dangerColor())
                             )
                         }
                     }

@@ -70,7 +70,7 @@ private fun ReferenceColorPicker(onDismiss: () -> Unit) {
                             pair.forEach { color ->
                                 val active = color.id == selected.id
                                 Row(Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                                    .background(if (active) O2Colors.Ink else cs.primaryContainer)
+                                    .background(if (active) MaterialTheme.colorScheme.onSurface else cs.primaryContainer)
                                     .selectable(active, role = Role.RadioButton, onClick = {
                                         ReferenceAppearance.select(color.id)
                                         onDismiss()

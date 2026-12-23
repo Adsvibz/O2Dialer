@@ -1,39 +1,38 @@
 package com.o2dialer.app.ui.theme
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.*
+import androidx.compose.ui.graphics.Color
 
 object O2Colors {
     val Accent: Color get() = ReferenceAppearance.selected.color
-    val Ink = Color(0xFF111318)
-    val Muted = Color(0xFF8A909E)
-    val LightCanvas = listOf(Color(0xFFFCFCFD), Color(0xFFF8F9FB), Color(0xFFF5F6F8))
-    val DarkCanvas = listOf(Color(0xFF131519), Color(0xFF171A20), Color(0xFF111317))
     val Light get() = lightColorScheme(
-        primary = Ink, onPrimary = Color.White,
-        primaryContainer = Ink.copy(alpha = .06f), onPrimaryContainer = Ink,
-        secondary = Accent, onSecondary = Color.White,
-        secondaryContainer = Accent.copy(alpha = .11f), onSecondaryContainer = Color(0xFFAA3C1D),
-        tertiary = Color(0xFF047857), onTertiary = Color.White,
-        tertiaryContainer = Color(0xFFDCFCE7), onTertiaryContainer = Color(0xFF065F46),
-        background = LightCanvas.first(), onBackground = Ink,
-        surface = Color.White, onSurface = Ink,
-        surfaceVariant = Color(0xFFF7F8FA), onSurfaceVariant = Color(0xFF6E7582),
-        outline = Color(0xFFE5E7EB), outlineVariant = Ink.copy(alpha = .06f),
-        error = Color(0xFFB42318), onError = Color.White,
-        errorContainer = Color(0xFFFEE2E2), onErrorContainer = Color(0xFF991B1B), surfaceTint = Color.Transparent
+        primary = Palette.Light.accent, onPrimary = Color.White,
+        primaryContainer = Palette.Light.accentSoft, onPrimaryContainer = Palette.Light.accent,
+        secondary = Palette.Light.accent, onSecondary = Color.White,
+        secondaryContainer = Palette.Light.accentSoft, onSecondaryContainer = Palette.Light.accent,
+        tertiary = Palette.Light.positive, onTertiary = Color.White,
+        tertiaryContainer = Palette.Light.accentSoft, onTertiaryContainer = Palette.Light.positive,
+        background = Palette.Light.canvas, onBackground = Palette.Light.ink,
+        surface = Palette.Light.surfaceMuted, onSurface = Palette.Light.ink,
+        surfaceVariant = Palette.Light.surfaceSunken, onSurfaceVariant = Palette.Light.inkMuted,
+        surfaceTint = Color.Transparent,
+        outline = Palette.Light.hairline, outlineVariant = Palette.Light.hairline,
+        error = Palette.Light.danger, onError = Color.White,
+        errorContainer = Palette.Light.accentSoft, onErrorContainer = Palette.Light.danger
     )
     val Dark get() = darkColorScheme(
-        primary = Color(0xFFF3F4F6), onPrimary = Ink,
-        primaryContainer = Color.White.copy(alpha = .08f), onPrimaryContainer = Color(0xFFF3F4F6),
-        secondary = Accent, onSecondary = Color.White,
-        secondaryContainer = Accent.copy(alpha = .15f), onSecondaryContainer = Color(0xFFFFA58C),
-        tertiary = Color(0xFF6EE7B7), onTertiary = Color(0xFF064E3B),
-        background = DarkCanvas.first(), onBackground = Color(0xFFF3F4F6),
-        surface = Color(0xFF1C1F26), onSurface = Color(0xFFF3F4F6),
-        surfaceVariant = Color(0xFF16191F), onSurfaceVariant = Color(0xFF9CA3AF),
-        outline = Color.White.copy(alpha = .14f), outlineVariant = Color.White.copy(alpha = .08f),
-        error = Color(0xFFFCA5A5), onError = Color(0xFF7F1D1D),
-        errorContainer = Color(0xFF451A1A), onErrorContainer = Color(0xFFFECACA), surfaceTint = Color.Transparent
+        primary = Palette.Dark.accent, onPrimary = Color.White,
+        primaryContainer = Palette.Dark.accentSoft, onPrimaryContainer = Palette.Dark.accent,
+        secondary = Palette.Dark.accent, onSecondary = Color.White,
+        secondaryContainer = Palette.Dark.accentSoft, onSecondaryContainer = Palette.Dark.accent,
+        tertiary = Palette.Dark.positive, onTertiary = Color.White,
+        tertiaryContainer = Palette.Dark.accentSoft, onTertiaryContainer = Palette.Dark.positive,
+        background = Palette.Dark.canvas, onBackground = Palette.Dark.ink,
+        surface = Palette.Dark.surfaceMuted, onSurface = Palette.Dark.ink,
+        surfaceVariant = Palette.Dark.surfaceSunken, onSurfaceVariant = Palette.Dark.inkMuted,
+        surfaceTint = Color.Transparent,
+        outline = Palette.Dark.hairline, outlineVariant = Palette.Dark.hairline,
+        error = Palette.Dark.danger, onError = Color.White,
+        errorContainer = Palette.Dark.accentSoft, onErrorContainer = Palette.Dark.danger
     )
 }

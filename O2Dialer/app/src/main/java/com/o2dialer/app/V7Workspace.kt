@@ -175,7 +175,7 @@ private fun PrecisionCampaignContent(
                 Box {
                     val csBar = MaterialTheme.colorScheme
                     Box(Modifier.size(44.dp)
-                        .shadow(4.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
+                        
                         .clip(CircleShape).background(csBar.surface)
                         .border(1.dp, csBar.outline.copy(alpha = 0.36f), CircleShape)
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) { sortMenu = true },
@@ -389,10 +389,7 @@ private fun PrecisionCampaignCard(
 
     Column(
         Modifier.fillMaxWidth()
-            .shadow(
-                if (selected) 0.dp else 5.dp, RoundedCornerShape(20.dp),
-                ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.07f)
-            )
+            
             .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surface)
             .border(if (selected) 2.dp else 1.dp, if (selected) Ink else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))

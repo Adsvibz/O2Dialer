@@ -74,7 +74,7 @@ private fun LogAction(icon: ImageVector, desc: String, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Box(
         Modifier.size(44.dp)
-            .shadow(4.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
+            
             .clip(CircleShape).background(cs.surface)
             .border(1.dp, cs.outline.copy(alpha = 0.36f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick),

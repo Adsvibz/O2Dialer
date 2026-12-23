@@ -343,7 +343,7 @@ private fun ReadyHero(selected: CallList?, p: Prog?, act: MainActivity) {
                 if (p.total == 0) { Store.selectedListId = selected.id; Store.tab = 0 }
                 else act.startCampaign(selected.id, p.called > 0 && p.remaining == 0)
             }, Modifier.heightIn(min = 46.dp).pressScale(startTouch), shape = CircleShape,
-                interactionSource = startTouch, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White), contentPadding = PaddingValues(horizontal = 24.dp)) {
+                interactionSource = startTouch, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = Color.White), contentPadding = PaddingValues(horizontal = 24.dp)) {
                 Icon(if(p.total == 0) O2Icons.PersonAdd else O2Icons.Phone, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(L(if(p.total == 0) R.string.ref_add_contacts else if(p.remaining == 0) R.string.ui_restart_campaign_062996bf else if(p.called > 0) R.string.ui_resume_1c6804ad else R.string.ui_start_campaign_28d1c94b), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -597,7 +597,7 @@ private fun ReferenceDialerHeader(selected: CallList?, state: CampState, onPicke
                         L(R.string.ui_ready_0c93aede) else sessionLabel(state),
                     color = when {
                         state.error -> cs.error
-                        state.status == CS.PAUSED -> Sem.warning
+                        state.status == CS.PAUSED -> warningColor()
                         else -> O2Colors.Accent
                     }
                 )
@@ -614,7 +614,7 @@ private fun DialerHeaderAction(icon: ImageVector, description: String, onClick: 
     val shape = CircleShape
     Box(
         Modifier.size(44.dp)
-            .shadow(4.dp, shape, ambientColor = Color.Black.copy(alpha = .05f), spotColor = Color.Black.copy(alpha = .12f))
+            
             .clip(shape)
             .background(cs.surface)
             .border(1.dp, cs.outline.copy(alpha = .36f), shape)

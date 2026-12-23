@@ -98,7 +98,7 @@ fun ReferenceWelcomeScreen() {
             Spacer(Modifier.width(8.dp))
             Button({ if (page == 2) Store.finishWelcome() else page++ }, modifier = Modifier.pressScale(continueTouch),
                 interactionSource = continueTouch, shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = if (page == 2) O2Colors.Accent else O2Colors.Ink, contentColor = Color.White), contentPadding = PaddingValues(horizontal = 20.dp)) {
+                colors = ButtonDefaults.buttonColors(containerColor = if (page == 2) O2Colors.Accent else MaterialTheme.colorScheme.onSurface, contentColor = Color.White), contentPadding = PaddingValues(horizontal = 20.dp)) {
                 Text(WelcomeCopy(if (page == 2) "Get Started" else "Continue"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(6.dp)); Icon(O2Icons.Forward, null, Modifier.size(14.dp))
             }
@@ -137,7 +137,7 @@ private fun WelcomeShowcase(page: Int) {
                         HorizontalDivider(Modifier.padding(top = 10.dp), color = cs.onSurface.copy(alpha = .06f))
                         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf("Skip" to O2Icons.Skip, "Pause" to O2Icons.Pause, "Stop" to O2Icons.Stop).forEachIndexed { i, (text, icon) ->
-                                Row(Modifier.weight(1f).height(32.dp).background(if (i == 1) O2Colors.Ink else if (i == 2) O2Colors.Accent.copy(alpha = .12f) else cs.onSurface.copy(alpha = .05f), CircleShape),
+                                Row(Modifier.weight(1f).height(32.dp).background(if (i == 1) MaterialTheme.colorScheme.onSurface else if (i == 2) O2Colors.Accent.copy(alpha = .12f) else cs.onSurface.copy(alpha = .05f), CircleShape),
                                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                                     val color = if (i == 1) Color.White else if (i == 2) O2Colors.Accent else cs.onSurface
                                     Icon(icon, null, Modifier.size(12.dp), tint = color); Spacer(Modifier.width(4.dp)); Text(WelcomeCopy(text), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = color)
@@ -161,7 +161,7 @@ private fun WelcomeShowcase(page: Int) {
         }
         if (page == 0) Row(welcomeFloat(true), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("CSV / TXT" to "Fast Import", "SIM 1 & 2" to "Dual Routing", "0 Dupes" to "Auto-Clean").forEachIndexed { i, (title, hint) ->
-                Column(Modifier.weight(1f).background(if (i == 1) O2Colors.Ink else cs.surface.copy(alpha = .9f), RoundedCornerShape(16.dp)).padding(horizontal = 10.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).background(if (i == 1) MaterialTheme.colorScheme.onSurface else cs.surface.copy(alpha = .9f), RoundedCornerShape(16.dp)).padding(horizontal = 10.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(title, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = if (i == 1) Color.White else if (i == 2) Color(0xFF047857) else cs.onSurface)
                     Text(WelcomeCopy(hint), fontSize = 9.5.sp, color = if (i == 1) Color.White.copy(alpha = .75f) else cs.onSurfaceVariant)
                 }
@@ -169,7 +169,7 @@ private fun WelcomeShowcase(page: Int) {
         }
         if (page == 2) Row(welcomeFloat(true).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             WelcomeBadge(WelcomeCopy("Potential"), Color(0xFF047857)); WelcomeBadge(WelcomeCopy("Call Back"), Color(0xFFB45309)); Spacer(Modifier.weight(1f))
-            Text("WhatsApp", Modifier.background(O2Colors.Ink, CircleShape).padding(horizontal = 12.dp, vertical = 4.dp), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text("WhatsApp", Modifier.background(MaterialTheme.colorScheme.onSurface, CircleShape).padding(horizontal = 12.dp, vertical = 4.dp), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
