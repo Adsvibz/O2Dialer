@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 object Radius {
     val card = 24.dp
     val inner = 18.dp
+    val input = 12.dp
     val pill = 50.dp
     val sheet = 28.dp
     val menu = 28.dp

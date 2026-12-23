@@ -28,6 +28,7 @@ object Size {
 
 object Stroke {
     val hairline = 1.dp
+    val selected = 1.5.dp
     val focus = 2.dp
 }
 

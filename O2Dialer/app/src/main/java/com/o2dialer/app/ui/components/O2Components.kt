@@ -50,7 +50,7 @@ import com.o2dialer.app.ui.theme.*
     val gradient=Brush.linearGradient(listOf(lerp(O2Colors.Accent,Color.White,.04f),lerp(O2Colors.Accent,Color(0xFF18181B),.16f)))
     Column(modifier
         .clip(O2Shape.Card).then(if(hero) Modifier.background(gradient) else Modifier.background(surface))
-        .border(1.dp,if(hero) Color.White.copy(alpha=.15f) else cs.outlineVariant,O2Shape.Card)) {
+        .border(Stroke.hairline,if(hero) Color.White.copy(alpha=.15f) else cs.outlineVariant,O2Shape.Card)) {
         CompositionLocalProvider(LocalContentColor provides if(hero) Color.White else cs.onSurface) { content() }
     }
 }
@@ -160,7 +160,7 @@ import com.o2dialer.app.ui.theme.*
         Row(Modifier.widthIn(max=390.dp).fillMaxWidth()
             
             .then(backdropBlur).clip(navShape).background(navFill)
-            .border(1.dp,navBorder,navShape).padding(6.dp),horizontalArrangement=Arrangement.SpaceBetween) {
+            .border(Stroke.hairline,navBorder,navShape).padding(6.dp),horizontalArrangement=Arrangement.SpaceBetween) {
             tabs.forEach { (id,icon,label) ->
                 val active=Store.tab==id
                 val reduced = LocalReducedMotion.current
