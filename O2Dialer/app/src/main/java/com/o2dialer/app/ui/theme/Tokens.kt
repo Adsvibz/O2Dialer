@@ -16,7 +16,8 @@ object Space {
 
 object Radius {
     val input = 12.dp
-    val card = 20.dp
+    val card = 24.dp
+    val cardSmall = 20.dp
     val sheet = 24.dp
     val pill = 50.dp
 }

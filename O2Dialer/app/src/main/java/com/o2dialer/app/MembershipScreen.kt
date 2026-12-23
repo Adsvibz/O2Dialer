@@ -200,7 +200,7 @@ fun MembershipScreen() {
     if (detail != null) {
         AlertDialog(
             onDismissRequest = { detailsId = null },
-            shape = RoundedCornerShape(Radius.card),
+            shape = RoundedCornerShape(Radius.cardSmall),
             containerColor = cardColor,
             tonalElevation = 0.dp,
             title = {
