@@ -41,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.TextUnit
-import com.o2dialer.app.ui.theme.Role
 import androidx.core.view.WindowCompat
 
 /**
@@ -99,8 +98,38 @@ const val APP_NAME = "O2Dialer"
 const val APP_VERSION = "7.0"
 
 // ------------------------------------------------------------------ design tokens
-/** Fixed ink for the brand mark; the logo keeps one tint in both themes. */
+/** Spacing scale (4-pt grid). */
+object Sp {
+    val xs = 4.dp
+    val s = 8.dp
+    val m = 12.dp
+    val l = 16.dp
+    val xl = 20.dp
+    val xxl = 24.dp
+    val xxxl = 32.dp
+}
+
+/** Corner radii. Softer than stock Material, still disciplined. */
+object Rd {
+    val xs = 10.dp
+    val s = 12.dp
+    val m = 24.dp
+    val l = 24.dp
+    val xl = 30.dp
+}
+
+/** Semantic status colours. */
+object Sem {
+    val success = Color(0xFF0D966A)
+    val warning = Color(0xFFD48B1E)
+    val danger = Color(0xFFB42318)
+    val info = Color(0xFF2457E7)
+}
+
+/** Supporting blue accent used sparingly for progress and emphasis. */
+val Brass = Color(0xFF5C7DFF)
 val Cream = Color(0xFFF7F9FC)
+val Sage = Color(0xFF7CA7E8)
 
 /** The dark "focus" surfaces: hero cards, live dialer, daily brief. */
 val InkCard = Color(0xFF101828)
@@ -108,7 +137,7 @@ val InkCardDark = Color(0xFF14213B)
 
 @Composable
 fun inkSurface(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Role.heroDark else Role.heroLight
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) InkCardDark else InkCard
 
 /** Primary accent from the executable AI Studio reference. */
 val Brand get() = com.o2dialer.app.ui.theme.O2Colors.Accent
@@ -138,10 +167,10 @@ private val LightC get() = com.o2dialer.app.ui.theme.O2Colors.Light
 val NocturneDark get() = com.o2dialer.app.ui.theme.O2Colors.Dark
 
 fun statusColor(s: Int): Color = when (s) {
-    St.ANSWERED -> com.o2dialer.app.ui.theme.Role.success
-    St.NO_ANSWER -> com.o2dialer.app.ui.theme.Role.warning
-    St.FAILED -> com.o2dialer.app.ui.theme.Role.danger
-    St.CALLING -> com.o2dialer.app.ui.theme.Role.info
+    St.ANSWERED -> Sem.success
+    St.NO_ANSWER -> Sem.warning
+    St.FAILED -> Sem.danger
+    St.CALLING -> Sem.info
     St.DONE -> Color(0xFF327A68)
     else -> Color(0xFF8A948C)
 }

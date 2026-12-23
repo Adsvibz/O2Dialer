@@ -12,9 +12,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.o2dialer.app.ui.theme.Radius
-import com.o2dialer.app.ui.theme.Space
-import com.o2dialer.app.ui.theme.Stroke
 
 /**
  * Quiet empty state: one soft icon tile, a title and a short help line.
@@ -27,26 +24,26 @@ fun EmptyStateCard(
 ) {
     val cs = MaterialTheme.colorScheme
     Column(
-        modifier.fillMaxSize().padding(Space.s32), horizontalAlignment = Alignment.CenterHorizontally,
+        modifier.fillMaxSize().padding(Sp.xxxl), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(
-            Modifier.size(84.dp).clip(RoundedCornerShape(Radius.card))
+            Modifier.size(84.dp).clip(RoundedCornerShape(Rd.l))
                 .background(cs.surfaceVariant.copy(alpha = 0.40f))
-                .border(Stroke.hairline, cs.outlineVariant, RoundedCornerShape(Radius.card)),
+                .border(1.dp, cs.outlineVariant, RoundedCornerShape(Rd.l)),
             Alignment.Center
         ) {
             Icon(icon, null, tint = subtleAccentIconColor(), modifier = Modifier.size(32.dp))
         }
-        Spacer(Modifier.height(Space.s20))
+        Spacer(Modifier.height(Sp.xl))
         Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(Space.s8))
+        Spacer(Modifier.height(Sp.s))
         Text(
             sub, color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.widthIn(max = 300.dp)
         )
         if (actionText != null && onAction != null) {
-            Spacer(Modifier.height(Space.s20))
+            Spacer(Modifier.height(Sp.xl))
             BButton(actionText, onAction, compact = true, icon = com.o2dialer.app.ui.components.O2Icons.Forward)
         }
     }

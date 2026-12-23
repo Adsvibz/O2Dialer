@@ -21,10 +21,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.o2dialer.app.ui.components.O2Icons
-import com.o2dialer.app.ui.theme.Space
-import com.o2dialer.app.ui.theme.Radius
-import com.o2dialer.app.ui.theme.Size
-import com.o2dialer.app.ui.theme.Stroke
 
 /**
  * Informational, visual-only membership page.
@@ -44,8 +40,8 @@ fun MembershipScreen() {
     val cs = MaterialTheme.colorScheme
     val accent = Brand
     val dark = isDarkTheme()
-    val cardColor = cs.surface
-    val lineColor = cs.outlineVariant
+    val cardColor = if (dark) cs.surface else Color.White
+    val lineColor = if (dark) cs.outline.copy(alpha = .23f) else Color(0xFFE8EBEF)
     var detailsId by remember { mutableStateOf<String?>(null) }
 
     // These are sample *descriptions*, not active products or confirmed price/feature promises.
@@ -102,19 +98,19 @@ fun MembershipScreen() {
         Column(
             Modifier.fillMaxSize().padding(inner)
                 .verticalScroll(rememberScrollState())
-                .padding(start = Space.s20, end = Space.s20, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
+                .padding(start = Sp.xl, end = Sp.xl, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // The billing system is not wired yet; never claim an actual active plan.
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
                     .background(cardColor)
-                    .border(Stroke.hairline, lineColor, RoundedCornerShape(17.dp))
+                    .border(1.dp, lineColor, RoundedCornerShape(17.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(O2Icons.CreditCard, contentDescription = null, modifier = Modifier.size(Size.iconS), tint = accent)
+                    Icon(O2Icons.CreditCard, contentDescription = null, modifier = Modifier.size(16.dp), tint = accent)
                     Text(
                         T("MONTHLY MEMBERSHIP", "العضوية الشهرية"),
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold),
@@ -200,7 +196,7 @@ fun MembershipScreen() {
     if (detail != null) {
         AlertDialog(
             onDismissRequest = { detailsId = null },
-            shape = RoundedCornerShape(Radius.cardSmall),
+            shape = RoundedCornerShape(20.dp),
             containerColor = cardColor,
             tonalElevation = 0.dp,
             title = {
@@ -245,7 +241,7 @@ private fun MembershipPlanCard(
     val outline = if (option.featured) accent.copy(alpha = .70f) else borderColor
     Column(
         Modifier.fillMaxWidth().clip(shape).background(background)
-            .border(Stroke.hairline, outline, shape).padding(16.dp),
+            .border(1.dp, outline, shape).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -314,10 +310,10 @@ private fun MembershipPlanCard(
         Box(
             Modifier.fillMaxWidth().heightIn(min = 43.dp)
                 .pressScale(interaction)
-                .clip(RoundedCornerShape(Radius.input))
+                .clip(RoundedCornerShape(12.dp))
                 .background(if (filled) accent else background)
-                .border(Stroke.hairline, if (filled) accent else borderColor, RoundedCornerShape(Radius.input))
-                .clickable(interactionSource = interaction, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onView)
+                .border(1.dp, if (filled) accent else borderColor, RoundedCornerShape(12.dp))
+                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onView)
                 .padding(horizontal = 12.dp, vertical = 11.dp),
             contentAlignment = Alignment.Center
         ) {

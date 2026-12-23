@@ -63,40 +63,6 @@ class DomainRegressionTest {
         assertEquals("" to "+201221234567", rows[2])
     }
 
-    @Test fun importIgnoresDateAndPriceColumnsAndPicksTheMobile() {
-        // A date column must never become the phone number.
-        val dated = parseLines("2024-12-20, Ahmed, 01001234567", "20")
-        assertEquals(1, dated.size)
-        assertEquals("Ahmed", dated[0].first)
-        assertEquals("+201001234567", smartNumber(dated[0].second, "20"))
-
-        // With a landline first, the mobile still wins and the landline stays visible in the name.
-        val two = parseLines("01001234567, 0223456789, Mona", "20")
-        assertEquals(1, two.size)
-        assertEquals("+201001234567", smartNumber(two[0].second, "20"))
-        assertTrue(two[0].first.contains("0223456789"))
-
-        // A row of only names and dates imports nothing.
-        assertTrue(parseLines("Ahmed, 2024-12-20", "20").isEmpty())
-
-        // A value with fewer than 7 digits is never stored as a number.
-        assertTrue(parseLines("12345, Ali").isEmpty())
-    }
-
-    @Test fun unverifiedCampaignNeverReportsZeroAnswersSilently() {
-        val entries = (1..10).map { Entry(number = "+2010000000$it", status = St.DONE) }
-        val p = Store.prog(CallList(name = "No log access", entries = entries))
-        assertEquals(0, p.answered)
-        assertEquals(10, p.unverified)
-        assertEquals(10, p.called)
-    }
-
-    @Test fun savedSessionRoundTripsThroughJson() {
-        val s = SavedSession("list-1", listOf("a", "b"), 2, mapOf("a" to 1), 1_700_000_000_000L)
-        assertEquals(s, SavedSession.fromJson(JSONObject(s.toJson().toString())))
-        assertNull(SavedSession.fromJson(JSONObject()))
-    }
-
     @Test fun existingConfigurationRoundTripsWithoutChangingSettings() {
         val cfg = Cfg(lang = 1, delaySec = 12, randomDelay = true, delayMaxSec = 25,
             retries = 3, loops = 2, countryCode = "20", autoSpeaker = false, themeMode = 2)

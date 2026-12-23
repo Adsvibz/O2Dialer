@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.o2dialer.app.ui.theme.Radius
 
 @Composable
 fun UpdateSettingsSection() {
@@ -60,7 +59,7 @@ fun UpdateHost(activity: Activity) {
         }
     }
     AlertDialog(
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(Radius.sheet),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
         containerColor = MaterialTheme.colorScheme.surface.copy(alpha=1f),
         tonalElevation = 0.dp,
         onDismissRequest = { AppUpdates.dismiss(activity) },

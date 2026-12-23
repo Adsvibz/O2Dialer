@@ -33,10 +33,10 @@ fun ReferenceSimPicker(selected: Int, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEachIndexed { index, (label, hint) ->
             val active = selected == index - 1
-            Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(Radius.input))
-                .background(if (active) O2Colors.Accent else cs.surfaceVariant)
-                .border(Stroke.hairline, if (active) O2Colors.Accent else cs.outlineVariant, RoundedCornerShape(Radius.input))
-                .selectable(active, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { onSelect(index - 1) })
+            Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
+                .background(if (active) O2Colors.Ink else cs.surfaceVariant)
+                .border(1.dp, if (active) O2Colors.Ink else cs.outlineVariant, RoundedCornerShape(12.dp))
+                .selectable(active, role = Role.RadioButton, onClick = { onSelect(index - 1) })
                 .padding(10.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(O2Icons.Smartphone, null, Modifier.size(14.dp), tint = if (active) Color.White else subtleAccentIconColor())
@@ -68,7 +68,7 @@ fun ReferenceCampaignForm(initial: CallList?, onDismiss: () -> Unit, onSave: (St
                                 fontSize = 12.sp, color = cs.onSurfaceVariant)
                         }
                         IconButton(onDismiss, Modifier.size(32.dp)) {
-                            Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(Size.iconS), tint = cs.onSurfaceVariant)
+                            Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(16.dp), tint = cs.onSurfaceVariant)
                         }
                     }
                     HorizontalDivider(color = cs.outlineVariant)
@@ -77,8 +77,8 @@ fun ReferenceCampaignForm(initial: CallList?, onDismiss: () -> Unit, onSave: (St
                             Text(L(R.string.ref_campaign_name_required), fontSize = 12.sp, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.height(6.dp))
                             BasicTextField(name, { name = it }, Modifier.fillMaxWidth().keepFieldVisible().height(40.dp)
-                                .background(cs.surfaceVariant, RoundedCornerShape(Radius.input))
-                                .border(Stroke.hairline, cs.outlineVariant, RoundedCornerShape(Radius.input)).padding(horizontal = 14.dp),
+                                .background(cs.surfaceVariant, RoundedCornerShape(12.dp))
+                                .border(1.dp, cs.outlineVariant, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp),
                                 singleLine = true, textStyle = TextStyle(color = cs.onSurface, fontSize = 13.5.sp,
                                     fontFamily = MaterialTheme.typography.bodyMedium.fontFamily), cursorBrush = SolidColor(cs.onSurface),
                                 decorationBox = { input -> Box(contentAlignment = Alignment.CenterStart) {
@@ -94,13 +94,13 @@ fun ReferenceCampaignForm(initial: CallList?, onDismiss: () -> Unit, onSave: (St
                         Column {
                             HorizontalDivider(color = cs.outlineVariant)
                             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                                TextButton(onDismiss, shape = RoundedCornerShape(Radius.input), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+                                TextButton(onDismiss, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
                                     Text(L(R.string.ref_cancel), fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
                                 }
                                 Button({ onSave(name.trim(), sim) }, enabled = name.isNotBlank(),
-                                    shape = RoundedCornerShape(Radius.input), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White,
-                                        disabledContainerColor = cs.onSurface.copy(alpha = .12f), disabledContentColor = cs.onSurface.copy(alpha = .40f))) {
+                                    shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White,
+                                        disabledContainerColor = O2Colors.Ink.copy(alpha = .4f), disabledContentColor = Color.White.copy(alpha = .4f))) {
                                     Text(action, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
                                 }
                             }

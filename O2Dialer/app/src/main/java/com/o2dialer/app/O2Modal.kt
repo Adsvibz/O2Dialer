@@ -22,7 +22,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import android.view.WindowManager
-import com.o2dialer.app.ui.theme.Stroke
 
 internal val LocalO2Modal = staticCompositionLocalOf { false }
 
@@ -77,7 +76,7 @@ internal fun O2Modal(
                     shape = shape,
                     color = cs.surface,
                     contentColor = cs.onSurface,
-                    border = BorderStroke(Stroke.hairline, cs.outlineVariant),
+                    border = BorderStroke(1.dp, cs.outlineVariant),
                     shadowElevation = if (bottomAligned) 0.dp else 12.dp
                 ) {
                     CompositionLocalProvider(LocalO2Modal provides true) {

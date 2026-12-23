@@ -51,7 +51,7 @@ fun ReferenceWelcomeScreen() {
             val data = ReferenceWelcomePages[current]
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.SpaceBetween) {
-                Surface(shape = RoundedCornerShape(28.dp), color = cs.surface.copy(alpha = .6f), border = BorderStroke(Stroke.hairline, Color.White.copy(alpha = .9f))) {
+                Surface(shape = RoundedCornerShape(28.dp), color = cs.surface.copy(alpha = .6f), border = BorderStroke(1.dp, Color.White.copy(alpha = .9f))) {
                     Column(Modifier.padding(16.dp)) { WelcomeShowcase(current) }
                 }
                 Column(Modifier.padding(vertical = 8.dp)) {
@@ -67,10 +67,10 @@ fun ReferenceWelcomeScreen() {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         data.features.forEach { feature ->
                             Row(Modifier.fillMaxWidth().background(cs.surface.copy(alpha = .6f), RoundedCornerShape(18.dp))
-                                .border(Stroke.hairline, Color.White.copy(alpha = .85f), RoundedCornerShape(18.dp)).padding(10.dp),
+                                .border(1.dp, Color.White.copy(alpha = .85f), RoundedCornerShape(18.dp)).padding(10.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Box(Modifier.size(36.dp).background(cs.onSurface.copy(alpha = .05f), RoundedCornerShape(Radius.input)), contentAlignment = Alignment.Center) {
-                                    Icon(feature.icon, null, Modifier.size(Size.iconS), tint = O2Colors.Accent)
+                                Box(Modifier.size(36.dp).background(cs.onSurface.copy(alpha = .05f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                                    Icon(feature.icon, null, Modifier.size(16.dp), tint = O2Colors.Accent)
                                 }
                                 Column(Modifier.weight(1f)) {
                                     Text(L(feature.title), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, lineHeight = 17.sp)
@@ -111,12 +111,12 @@ private fun WelcomeShowcase(page: Int) {
     val cs = MaterialTheme.colorScheme
     val floating = welcomeFloat(false)
     Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Surface(floating.fillMaxWidth(), shape = RoundedCornerShape(if (page == 1) 22.dp else 20.dp), color = cs.surface.copy(alpha = .95f), border = BorderStroke(Stroke.hairline, Color.Black.copy(alpha = .03f))) {
+        Surface(floating.fillMaxWidth(), shape = RoundedCornerShape(if (page == 1) 22.dp else 20.dp), color = cs.surface.copy(alpha = .95f), border = BorderStroke(1.dp, Color.Black.copy(alpha = .03f))) {
             Column(Modifier.padding(14.dp), horizontalAlignment = if (page == 1) Alignment.CenterHorizontally else Alignment.Start) {
                 when (page) {
                     0 -> {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.size(32.dp).background(O2Colors.Accent, RoundedCornerShape(Radius.input)), contentAlignment = Alignment.Center) { Icon(O2Icons.Megaphone, null, Modifier.size(Size.iconS), tint = Color.White) }
+                            Box(Modifier.size(32.dp).background(O2Colors.Accent, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Icon(O2Icons.Megaphone, null, Modifier.size(16.dp), tint = Color.White) }
                             Column(Modifier.weight(1f)) {
                                 Text(WelcomeCopy("Enterprise VIP Outbound Q4"), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(WelcomeCopy("120 contacts · SIM 1"), fontSize = 10.5.sp, color = cs.onSurfaceVariant)
@@ -154,7 +154,7 @@ private fun WelcomeShowcase(page: Int) {
                             Text(WelcomeCopy("Instant Outcome Analytics"), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                             Text(WelcomeCopy("5 Lead Stages · 1-Tap CSV Export"), fontSize = 10.5.sp, color = cs.onSurfaceVariant)
                         }
-                        Icon(O2Icons.CheckCircle, null, Modifier.size(Size.iconL), tint = Color(0xFF059669))
+                        Icon(O2Icons.CheckCircle, null, Modifier.size(20.dp), tint = Color(0xFF059669))
                     }
                 }
             }

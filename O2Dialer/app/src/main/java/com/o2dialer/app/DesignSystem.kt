@@ -64,11 +64,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.o2dialer.app.ui.theme.O2Shape
-import com.o2dialer.app.ui.theme.Radius
-import com.o2dialer.app.ui.theme.Size
-import com.o2dialer.app.ui.theme.Space
-import com.o2dialer.app.ui.theme.Stroke
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -92,19 +87,6 @@ fun Responsive(content: @Composable () -> Unit) {
 
 @Composable
 fun isCompact(): Boolean = LocalConfiguration.current.screenWidthDp < 360
-
-/** The only container treatments in the app. */
-@Composable
-fun Modifier.o2Surface(radius: Dp = 20.dp): Modifier = this
-    .clip(RoundedCornerShape(radius))
-    .background(MaterialTheme.colorScheme.surface)
-    .border(Stroke.hairline, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(radius))
-
-/** Tiles, chips and inline buttons that sit on a surface: border only, no fill. */
-@Composable
-fun Modifier.o2Inset(radius: Dp = 14.dp): Modifier = this
-    .clip(RoundedCornerShape(radius))
-    .border(Stroke.hairline, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(radius))
 
 // ====================================================================== motion + atoms
 @Composable
@@ -139,7 +121,7 @@ fun Skeleton(modifier: Modifier = Modifier, radius: Dp = 12.dp) {
 // ====================================================================== progress
 @Composable
 fun BProgress(
-    progress: Float, modifier: Modifier = Modifier, color: Color = Brand,
+    progress: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary,
     track: Color = MaterialTheme.colorScheme.outline, height: Dp = 8.dp
 ) {
     val p by animateFloatAsState(
@@ -190,10 +172,10 @@ fun BButton(
 ) {
     val src = remember { MutableInteractionSource() }
     val cs = MaterialTheme.colorScheme
-    val height = if (compact) Size.buttonSecondary else 48.dp
+    val height = if (compact) 44.dp else 48.dp
     val shape = CircleShape
     val brush = when (kind) {
-        BtnKind.Primary -> Brush.linearGradient(listOf(Brand, Brand))
+        BtnKind.Primary -> Brush.linearGradient(listOf(cs.primary, cs.primary))
         BtnKind.Danger -> Brush.linearGradient(listOf(cs.error, cs.error))
         BtnKind.Tonal -> Brush.linearGradient(
             listOf(cs.primaryContainer, cs.primaryContainer)
@@ -201,14 +183,14 @@ fun BButton(
         else -> Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
     }
     val fg = when (kind) {
-        BtnKind.Primary -> Color.White
+        BtnKind.Primary -> cs.onPrimary
         BtnKind.Danger -> cs.onError
         BtnKind.Tonal -> cs.onPrimaryContainer
         BtnKind.Outline, BtnKind.Ghost -> cs.onSurface
     }
     val border = when (kind) {
-        BtnKind.Outline -> Modifier.border(Stroke.hairline, cs.outline, shape)
-        BtnKind.Tonal -> Modifier.border(Stroke.hairline, cs.primary.copy(alpha = 0.18f), shape)
+        BtnKind.Outline -> Modifier.border(1.dp, cs.outline, shape)
+        BtnKind.Tonal -> Modifier.border(1.dp, cs.primary.copy(alpha = 0.18f), shape)
         else -> Modifier
     }
     val elevation = Modifier
@@ -220,7 +202,7 @@ fun BButton(
             .clip(shape)
             .background(brush)
             .then(border)
-            .clickable(interactionSource = src, indication = null, enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .padding(horizontal = if (iconOnly) 0.dp else if (compact) 12.dp else 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
@@ -252,8 +234,8 @@ fun SoftIconButton(
     Box(
         modifier.size(48.dp).pressScale(src)
             .clip(shape).background(container)
-            .border(Stroke.hairline, cs.outline.copy(alpha = 0.7f), shape)
-            .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+            .border(1.dp, cs.outline.copy(alpha = 0.7f), shape)
+            .clickable(interactionSource = src, indication = null, role = Role.Button, onClick = onClick),
         Alignment.Center
     ) {
         Icon(icon, desc, tint = if (tint == Color.Unspecified) subtleAccentIconColor() else tint,
@@ -282,8 +264,8 @@ fun CircleAction(
                     if (outlined) Modifier.background(container)
                     else Modifier.background(container)
                 )
-                .then(if (outlined) Modifier.border(Stroke.hairline, cs.outline, CircleShape) else Modifier)
-                .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button, enabled = enabled, onClick = onClick),
+                .then(if (outlined) Modifier.border(1.dp, cs.outline, CircleShape) else Modifier)
+                .clickable(interactionSource = src, indication = null, role = Role.Button, enabled = enabled, onClick = onClick),
             Alignment.Center
         ) { Icon(icon, null, tint = content, modifier = Modifier.size(25.dp)) }
         Text(
@@ -314,11 +296,11 @@ fun BTextField(
         TextField(
             value = value, onValueChange = onChange,
             modifier = Modifier.fillMaxWidth().keepFieldVisible()
-                .border(if (focused || isError) Stroke.selected else Stroke.hairline, line, RoundedCornerShape(Radius.input))
+                .border(if (focused || isError) 1.5.dp else 1.dp, line, RoundedCornerShape(12.dp))
                 .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
             singleLine = singleLine, minLines = minLines,
             maxLines = if (singleLine) 1 else maxOf(5, minLines),
-            isError = isError, shape = RoundedCornerShape(Radius.input),
+            isError = isError, shape = RoundedCornerShape(12.dp),
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 textDirection = if (keyboardType == KeyboardType.Phone || keyboardType == KeyboardType.Number)
                     TextDirection.Ltr else TextDirection.Content),
@@ -326,7 +308,7 @@ fun BTextField(
                 Text(placeholder, color = cs.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
             } } else null,
             leadingIcon = if (leading != null) { {
-                Icon(leading, null, modifier = Modifier.size(Size.iconL), tint = subtleAccentIconColor())
+                Icon(leading, null, modifier = Modifier.size(20.dp), tint = subtleAccentIconColor())
             } } else null,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType,
                 imeAction = if (singleLine) androidx.compose.ui.text.input.ImeAction.Done else androidx.compose.ui.text.input.ImeAction.Default),
@@ -334,7 +316,7 @@ fun BTextField(
             interactionSource = src,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = cs.surface,
-                unfocusedContainerColor = cs.surface,
+                unfocusedContainerColor = cs.surfaceVariant.copy(alpha = 0.35f),
                 errorContainerColor = cs.surface,
                 focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                 disabledIndicatorColor = Color.Transparent, errorIndicatorColor = Color.Transparent,
@@ -351,11 +333,11 @@ fun BTextField(
 @Composable
 fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(Radius.input)
+    val shape = RoundedCornerShape(Rd.s)
     BoxWithConstraints(
         Modifier.fillMaxWidth().height(50.dp).clip(shape)
             .background(cs.surfaceVariant.copy(alpha = 0.55f))
-            .border(Stroke.hairline, cs.outline.copy(alpha = 0.6f), shape).padding(4.dp)
+            .border(1.dp, cs.outline.copy(alpha = 0.6f), shape).padding(4.dp)
     ) {
         val n = options.size.coerceAtLeast(1)
         val slot = maxWidth / n
@@ -365,7 +347,7 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
             Modifier.offset(x = x).width(slot).fillMaxHeight()
                 .shadow(5.dp, RoundedCornerShape(11.dp), ambientColor = Color.Black.copy(alpha = 0.10f))
                 .clip(RoundedCornerShape(11.dp)).background(cs.surface)
-                .border(Stroke.hairline, cs.onSurface.copy(alpha = 0.04f), RoundedCornerShape(11.dp))
+                .border(1.dp, cs.onSurface.copy(alpha = 0.04f), RoundedCornerShape(11.dp))
         )
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { i, o ->
@@ -373,7 +355,7 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
                 val fg by animateColorAsState(if (on) cs.onSurface else cs.onSurfaceVariant, tween(200), label = "segFg")
                 Box(
                     Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(11.dp))
-                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) },
+                        .selectable(selected = on, role = Role.Tab) { onSelect(i) },
                     Alignment.Center
                 ) {
                     Text(
@@ -399,14 +381,14 @@ fun Panel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(Radius.card)
+    val shape = RoundedCornerShape(Rd.m)
     val interaction = remember { MutableInteractionSource() }
     val base = modifier
         .then(if (onClick != null) Modifier.pressScale(interaction, 0.99f) else Modifier)
         .clip(shape)
         .background(cs.surface)
-        .border(Stroke.hairline, accent?.copy(alpha = 0.5f) ?: cs.outlineVariant, shape)
-        .then(if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick) else Modifier)
+        .border(1.dp, accent?.copy(alpha = 0.5f) ?: if (isDarkTheme()) Color.White.copy(alpha=.08f) else Color.White.copy(alpha=.88f), shape)
+        .then(if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick) else Modifier)
     Column(base.fillMaxWidth(), content = content)
 }
 
@@ -414,7 +396,7 @@ fun Panel(
 @Composable
 fun Hairline(modifier: Modifier = Modifier, startIndent: Dp = 0.dp) {
     Box(
-        modifier.fillMaxWidth().padding(start = startIndent).height(Stroke.hairline)
+        modifier.fillMaxWidth().padding(start = startIndent).height(1.dp)
             .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
     )
 }
@@ -431,7 +413,7 @@ fun IconTile(icon: ImageVector, color: Color = Brand, size: Dp = 42.dp) {
     Box(
         Modifier.size(size).clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(Stroke.hairline, color.copy(alpha = 0.16f), shape), Alignment.Center
+            .border(1.dp, color.copy(alpha = 0.16f), shape), Alignment.Center
     ) {
         Icon(icon, null, tint = color, modifier = Modifier.size(size * 0.46f))
     }
@@ -444,7 +426,7 @@ fun Banner(
     actionText: String? = null, onAction: (() -> Unit)? = null,
     secondaryText: String? = null, onSecondary: (() -> Unit)? = null
 ) {
-    val c = when (kind) { Tk.SUCCESS -> com.o2dialer.app.ui.theme.Role.success; Tk.ERROR -> com.o2dialer.app.ui.theme.Role.danger; Tk.WARN -> com.o2dialer.app.ui.theme.Role.warning; else -> com.o2dialer.app.ui.theme.Role.info }
+    val c = when (kind) { Tk.SUCCESS -> Sem.success; Tk.ERROR -> Sem.danger; Tk.WARN -> Sem.warning; else -> Sem.info }
     val fg = readable(c)
     val icon = when (kind) {
         Tk.SUCCESS -> com.o2dialer.app.ui.components.O2Icons.CheckCircle
@@ -452,19 +434,19 @@ fun Banner(
         Tk.WARN -> com.o2dialer.app.ui.components.O2Icons.Warning
         else -> com.o2dialer.app.ui.components.O2Icons.Info
     }
-    val shape = RoundedCornerShape(Radius.input)
+    val shape = RoundedCornerShape(Rd.s)
     Row(
         modifier.fillMaxWidth().animateContentSize()
             .clip(shape)
             .background(c.copy(alpha = 0.07f))
-            .border(Stroke.hairline, c.copy(alpha = 0.20f), shape)
-            .padding(start = Space.s12, end = Space.s8, top = Space.s12, bottom = Space.s12),
+            .border(1.dp, c.copy(alpha = 0.20f), shape)
+            .padding(start = Sp.m, end = Sp.s, top = Sp.m, bottom = Sp.m),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(32.dp).clip(CircleShape).background(c.copy(alpha = 0.14f)), Alignment.Center) {
             Icon(icon, null, tint = fg, modifier = Modifier.size(17.dp))
         }
-        Spacer(Modifier.width(Space.s12))
+        Spacer(Modifier.width(Sp.m))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             if (message != null) Text(
@@ -509,7 +491,7 @@ fun ToastHost(modifier: Modifier = Modifier) {
     ) {
         val shown = t ?: last
         if (shown != null) {
-            val c = when (shown.kind) { Tk.SUCCESS -> com.o2dialer.app.ui.theme.Role.success; Tk.ERROR -> com.o2dialer.app.ui.theme.Role.danger; Tk.WARN -> com.o2dialer.app.ui.theme.Role.warning; else -> com.o2dialer.app.ui.theme.Role.info }
+            val c = when (shown.kind) { Tk.SUCCESS -> Sem.success; Tk.ERROR -> Sem.danger; Tk.WARN -> Sem.warning; else -> Sem.info }
             val icon = when (shown.kind) {
                 Tk.SUCCESS -> com.o2dialer.app.ui.components.O2Icons.CheckCircle
                 Tk.ERROR -> com.o2dialer.app.ui.components.O2Icons.Error
@@ -517,14 +499,14 @@ fun ToastHost(modifier: Modifier = Modifier) {
                 else -> com.o2dialer.app.ui.components.O2Icons.Info
             }
             Row(
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.shadow(18.dp, O2Shape.Pill, ambientColor = Color.Black.copy(alpha = 0.25f))
-                    .clip(O2Shape.Pill).background(MaterialTheme.colorScheme.inverseSurface)
-                    .border(Stroke.hairline, Color.White.copy(alpha = 0.08f), O2Shape.Pill)
-                    .padding(horizontal = Space.s16, vertical = Space.s12),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.shadow(18.dp, RoundedCornerShape(50), ambientColor = Color.Black.copy(alpha = 0.25f))
+                    .clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.inverseSurface)
+                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(50))
+                    .padding(horizontal = Sp.l, vertical = Sp.m),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(icon, null, tint = c, modifier = Modifier.size(Size.iconM))
-                Spacer(Modifier.width(Space.s8))
+                Icon(icon, null, tint = c, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(Sp.s))
                 Text(
                     shown.msg, color = MaterialTheme.colorScheme.inverseOnSurface,
                     style = MaterialTheme.typography.bodyMedium, maxLines = 2
@@ -541,7 +523,7 @@ fun EmptyState(
 ) {
     val cs = MaterialTheme.colorScheme
     Column(
-        modifier.fillMaxSize().padding(Space.s32), horizontalAlignment = Alignment.CenterHorizontally,
+        modifier.fillMaxSize().padding(Sp.xxxl), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(Modifier.size(136.dp), Alignment.Center) {
@@ -555,15 +537,15 @@ fun EmptyState(
                 Icon(icon, null, tint = subtleAccentIconColor(), modifier = Modifier.size(27.dp))
             }
         }
-        Spacer(Modifier.height(Space.s20))
+        Spacer(Modifier.height(Sp.xl))
         Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(Space.s8))
+        Spacer(Modifier.height(Sp.s))
         Text(
             sub, color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.widthIn(max = 300.dp)
         )
         if (actionText != null && onAction != null) {
-            Spacer(Modifier.height(Space.s20))
+            Spacer(Modifier.height(Sp.xl))
             BButton(actionText, onAction, compact = true, icon = com.o2dialer.app.ui.components.O2Icons.Forward)
         }
     }
@@ -602,7 +584,7 @@ fun Avatar(text: String, color: Color = MaterialTheme.colorScheme.primary, size:
     Box(
         Modifier.size(size).clip(CircleShape)
             .background(color.copy(alpha = 0.10f))
-            .border(Stroke.hairline, color.copy(alpha = 0.24f), CircleShape),
+            .border(1.dp, color.copy(alpha = 0.24f), CircleShape),
         Alignment.Center
     ) {
         Text(ch, color = readable(color), style = MaterialTheme.typography.titleMedium)
@@ -612,9 +594,9 @@ fun Avatar(text: String, color: Color = MaterialTheme.colorScheme.primary, size:
 @Composable
 fun Pill(text: String, color: Color, icon: ImageVector? = null, onClick: (() -> Unit)? = null) {
     val fg = readable(color)
-    val shape = O2Shape.Pill
-    var m = Modifier.clip(shape).background(color.copy(alpha = 0.11f)).border(Stroke.hairline, color.copy(alpha = 0.16f), shape)
-    if (onClick != null) m = m.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+    val shape = RoundedCornerShape(50)
+    var m = Modifier.clip(shape).background(color.copy(alpha = 0.11f)).border(1.dp, color.copy(alpha = 0.16f), shape)
+    if (onClick != null) m = m.clickable(role = Role.Button, onClick = onClick)
     Row(
         m.heightIn(min = if (onClick != null) 48.dp else 24.dp).padding(horizontal = 9.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -660,17 +642,17 @@ fun StatusDot(s: Int) {
 fun ActionChip(icon: ImageVector, label: String, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val src = remember { MutableInteractionSource() }
-    val shape = O2Shape.Pill
+    val shape = RoundedCornerShape(50)
     Row(
         Modifier.clip(shape)
             .background(cs.surface)
-            .border(Stroke.hairline, cs.outline.copy(alpha = 0.8f), shape)
+            .border(1.dp, cs.outline.copy(alpha = 0.8f), shape)
             .pressScale(src, TouchFeedback.COMPACT_SCALE)
-            .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button) { onClick() }
+            .clickable(interactionSource = src, indication = null, role = Role.Button) { onClick() }
             .heightIn(min = 48.dp).padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = subtleAccentIconColor(), modifier = Modifier.size(Size.iconS))
+        Icon(icon, null, tint = subtleAccentIconColor(), modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(7.dp))
         Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
@@ -682,7 +664,7 @@ fun WhatsAppButton(number: String, size: Dp = 40.dp) {
     val green = Color(0xFF1F8A70)
     Box(
         Modifier.size(maxOf(size, 48.dp)).clip(CircleShape).background(green.copy(alpha = 0.14f))
-            .border(Stroke.hairline, green.copy(alpha = 0.25f), CircleShape)
+            .border(1.dp, green.copy(alpha = 0.25f), CircleShape)
             .clickable { openWhatsApp(ctx, number) },
         Alignment.Center
     ) {
@@ -713,8 +695,8 @@ fun O2PinnedTopBar(content: @Composable RowScope.() -> Unit) {
         Modifier.fillMaxWidth()
             .statusBarsPadding()
             .padding(
-                start = Space.s20,
-                end = Space.s16,
+                start = Sp.xl,
+                end = Sp.l,
                 top = ScreenFrame.headerTop,
                 bottom = ScreenFrame.headerTop
             )
@@ -726,6 +708,24 @@ fun O2PinnedTopBar(content: @Composable RowScope.() -> Unit) {
 }
 
 @Composable
+private fun LivePill() {
+    val pct = Store.lists.find { it.id == Store.camp.listId }?.let { Store.prog(it).pct } ?: 0
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).background(Sem.success.copy(alpha = 0.10f))
+            .border(1.dp, Sem.success.copy(alpha = 0.18f), RoundedCornerShape(50))
+            .clickable { Store.tab = 1 }.heightIn(min = 32.dp).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PulseDot(Sem.success, 7.dp)
+        Spacer(Modifier.width(7.dp))
+        Text(
+            "${L(R.string.ui_live_e8a7c51c)} $pct%", color = readable(Sem.success),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+        )
+    }
+}
+
+@Composable
 fun BlendBar(
     title: String, onBack: (() -> Unit)? = null, showSettings: Boolean = false,
     subtitle: String? = null, showLanguage: Boolean = true,
@@ -734,7 +734,7 @@ fun BlendBar(
     O2PinnedTopBar {
             if (onBack != null) {
                 SoftIconButton(com.o2dialer.app.ui.components.O2Icons.Back, L(R.string.ui_back_794ab43a), onBack)
-                Spacer(Modifier.width(Space.s12))
+                Spacer(Modifier.width(Sp.m))
             }
             Column(Modifier.weight(1f)) {
                 O2FitTitle(title, MaterialTheme.typography.headlineLarge)
@@ -742,7 +742,11 @@ fun BlendBar(
             }
             if (showLanguage) {
                 SoftIconButton(com.o2dialer.app.ui.components.O2Icons.Globe,L(R.string.ui_change_language_1c32e0d1),{LanguageTransition.toggle()})
-                Spacer(Modifier.width(Space.s8))
+                Spacer(Modifier.width(Sp.s))
+            }
+            if (Store.campActive() && Store.tab != 1) {
+                LivePill()
+                Spacer(Modifier.width(Sp.s))
             }
             actions()
             if (showSettings) {
@@ -759,7 +763,7 @@ fun BDialog(
     content: @Composable ColumnScope.() -> Unit
 ) {
     O2Modal(onDismiss = onDismiss, maxWidth = 384.dp, outerPadding = 16.dp) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(Space.s16)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(Sp.l)) {
             if (title != null) Text(title, style = MaterialTheme.typography.titleLarge)
             content()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -786,8 +790,8 @@ fun BSheet(
     val cs = MaterialTheme.colorScheme
     O2Modal(onDismiss, bottomAligned = true, maxWidth = 560.dp, outerPadding = 0.dp, scrollable = scrollable) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = Space.s20, vertical = Space.s12),
-            verticalArrangement = Arrangement.spacedBy(Space.s16)
+            Modifier.fillMaxWidth().padding(horizontal = Sp.xl, vertical = Sp.m),
+            verticalArrangement = Arrangement.spacedBy(Sp.l)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -802,11 +806,11 @@ fun BSheet(
             // A lazy contacts list is kept bounded; other sheets scroll as one form.
             Column(
                 Modifier.fillMaxWidth().then(if (scrollable) Modifier else Modifier.weight(1f, fill = false)),
-                verticalArrangement = Arrangement.spacedBy(Space.s16), content = content
+                verticalArrangement = Arrangement.spacedBy(Sp.l), content = content
             )
             if (actions != null) {
                 HorizontalDivider(color = cs.outlineVariant)
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.s8), content = actions)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sp.s), content = actions)
             }
         }
     }
@@ -840,15 +844,15 @@ fun BrandFab(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Mod
     val src = remember { MutableInteractionSource() }
     Row(
         modifier.pressScale(src, TouchFeedback.COMPACT_SCALE)
-            .shadow(3.dp, shape, ambientColor = Brand.copy(alpha = 0.12f), spotColor = Brand.copy(alpha = 0.10f))
+            .shadow(3.dp, shape, ambientColor = cs.primary.copy(alpha = 0.12f), spotColor = cs.primary.copy(alpha = 0.10f))
             .clip(shape)
-            .background(Brush.horizontalGradient(listOf(Brand, Brand)))
-            .border(Stroke.hairline, Color.White.copy(alpha = 0.16f), shape)
-            .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .background(Brush.horizontalGradient(listOf(cs.primary, cs.primary)))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+            .clickable(interactionSource = src, indication = null, role = Role.Button, onClick = onClick)
             .heightIn(min = 54.dp).padding(horizontal = 19.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(Size.iconL))
-        Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge)
+        Icon(icon, null, tint = cs.onPrimary, modifier = Modifier.size(20.dp))
+        Text(text, color = cs.onPrimary, style = MaterialTheme.typography.labelLarge)
     }
 }

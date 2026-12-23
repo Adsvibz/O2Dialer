@@ -50,7 +50,7 @@ import com.o2dialer.app.ui.theme.*
     val gradient=Brush.linearGradient(listOf(lerp(O2Colors.Accent,Color.White,.04f),lerp(O2Colors.Accent,Color(0xFF18181B),.16f)))
     Column(modifier.shadow(if(hero) 10.dp else 3.dp,O2Shape.Card,ambientColor=Color.Black.copy(alpha=.05f),spotColor=if(hero) O2Colors.Accent.copy(alpha=.24f) else Color.Black.copy(alpha=.04f))
         .clip(O2Shape.Card).then(if(hero) Modifier.background(gradient) else Modifier.background(surface))
-        .border(Stroke.hairline,if(hero) Color.White.copy(alpha=.15f) else cs.outlineVariant,O2Shape.Card)) {
+        .border(1.dp,if(hero) Color.White.copy(alpha=.15f) else cs.outlineVariant,O2Shape.Card)) {
         CompositionLocalProvider(LocalContentColor provides if(hero) Color.White else cs.onSurface) { content() }
     }
 }
@@ -106,9 +106,9 @@ import com.o2dialer.app.ui.theme.*
 
 @Composable fun O2InputField(value:String,onChange:(String)->Unit,placeholder:String,modifier:Modifier=Modifier) {
     val cs = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().height(44.dp).background(cs.surface, CircleShape).border(Stroke.hairline, cs.outlineVariant, CircleShape).padding(horizontal=14.dp),
+    Row(modifier.fillMaxWidth().height(44.dp).background(cs.onSurface.copy(alpha=.04f), CircleShape).padding(horizontal=14.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        Icon(O2Icons.Search,null,Modifier.size(Size.iconS),tint=subtleAccentIconColor())
+        Icon(O2Icons.Search,null,Modifier.size(16.dp),tint=subtleAccentIconColor())
         androidx.compose.foundation.text.BasicTextField(value,onChange,Modifier.weight(1f).keepFieldVisible(),singleLine=true,
             textStyle=MaterialTheme.typography.bodyMedium.copy(fontSize=12.5.sp,color=cs.onSurface),cursorBrush=SolidColor(cs.onSurface),
             decorationBox={ field -> Box { if(value.isEmpty()) Text(placeholder,fontSize=12.5.sp,color=cs.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis); field() } })
@@ -131,7 +131,7 @@ import com.o2dialer.app.ui.theme.*
     val cs=MaterialTheme.colorScheme
     val dark=isDarkTheme()
     val count=Store.lists.count { Store.isRunningList(it.id) }
-    val tabs=listOf(Triple(0,O2Icons.Megaphone,L(R.string.ui_campaigns_d8df9f8a)),Triple(1,O2Icons.Phone,L(R.string.ui_dialer_bd42b0f9)),Triple(2,O2Icons.Chart,L(R.string.ui_results_e87ed283)),Triple(4,O2Icons.Settings,L(R.string.ui_settings_f3f3f790)))
+    val tabs=listOf(Triple(1,O2Icons.Phone,L(R.string.ui_dialer_bd42b0f9)),Triple(2,O2Icons.Chart,L(R.string.ui_results_e87ed283)),Triple(0,O2Icons.Megaphone,L(R.string.ui_campaigns_d8df9f8a)),Triple(3,O2Icons.Clock,L(R.string.ui_history_1bdd62e7)),Triple(5,O2Icons.CreditCard,T("Plans", "الباقات")),Triple(4,O2Icons.Settings,L(R.string.ui_settings_f3f3f790)))
     val navShape=RoundedCornerShape(32.dp)
     // Actual backdrop blur, NOT a tinted gradient. Haze samples the Compose
     // content behind this dock; icons remain sharp because only the source is blurred.
@@ -155,55 +155,30 @@ import com.o2dialer.app.ui.theme.*
         val navItemSize=when {
             maxWidth < 285.dp -> 36.dp
             maxWidth < 330.dp -> 42.dp
-            else -> Size.dockItem
+            else -> 46.dp
         }
-        Box(Modifier.widthIn(max=390.dp).fillMaxWidth()
+        Row(Modifier.widthIn(max=390.dp).fillMaxWidth()
             .shadow(16.dp,navShape,ambientColor=Color.Black.copy(alpha=.11f),spotColor=Color.Black.copy(alpha=.17f))
             .then(backdropBlur).clip(navShape).background(navFill)
-            .border(Stroke.hairline,navBorder,navShape).padding(6.dp)) {
-            val slotCount = tabs.size.coerceAtLeast(1)
-            val activeIndex = tabs.indexOfFirst { it.first == Store.tab }.coerceIn(0, slotCount - 1)
-            val slide by animateFloatAsState(
-                targetValue = activeIndex.toFloat(),
-                animationSpec = tween(if (LocalReducedMotion.current) 0 else 260, easing = ReferenceEase),
-                label = "navSlide"
-            )
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val slot = maxWidth / slotCount
-                // Wide accent pill that slides under the active tab, like the results segment.
-                Box(
-                    Modifier.offset(x = slot * slide).width(slot).height(navItemSize).padding(3.dp)
-                        .clip(O2Shape.Pill).background(O2Colors.Accent.copy(alpha = .16f))
-                        .border(Stroke.hairline, O2Colors.Accent.copy(alpha = .35f), O2Shape.Pill)
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-                    tabs.forEach { (id,icon,label) ->
-                        val active=Store.tab==id
-                        val reduced = LocalReducedMotion.current
-                        val pop = remember { Animatable(1f) }
-                        val interaction = remember { MutableInteractionSource() }
-                        LaunchedEffect(active, reduced) {
-                            if (active && !reduced) {
-                                // The selected tab settles gently instead of bouncing after release.
-                                pop.snapTo(.975f)
-                                pop.animateTo(1f, tween(145, easing = ReferenceEase))
-                            } else pop.snapTo(1f)
-                        }
-                        Box(Modifier.weight(1f).height(navItemSize), contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(navItemSize).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.pressScale(interaction, TouchFeedback.COMPACT_SCALE).clip(CircleShape)
-                                .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=androidx.compose.ui.semantics.Role.Tab }
-                                .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
-                                Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                                    Icon(icon,null,tint=Color.Black,modifier=Modifier.size(Size.iconM))
-                                    Spacer(Modifier.height(2.dp))
-                                    Text(label,color=if(active) cs.onSurface else cs.onSurfaceVariant,
-                                        fontSize=9.5.sp,fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                }
-                                // A dot replaces the cramped circular count badge; stays inside the tab's bounds.
-                                if(id==0 && count>0) Box(Modifier.align(Alignment.TopEnd).padding(top=9.dp,end=9.dp).size(7.dp).background(O2Colors.Accent,CircleShape))
-                            }
-                        }
-                    }
+            .border(1.dp,navBorder,navShape).padding(6.dp),horizontalArrangement=Arrangement.SpaceBetween) {
+            tabs.forEach { (id,icon,label) ->
+                val active=Store.tab==id
+                val reduced = LocalReducedMotion.current
+                val pop = remember { Animatable(1f) }
+                val interaction = remember { MutableInteractionSource() }
+                LaunchedEffect(active, reduced) {
+                    if (active && !reduced) {
+                        // The selected tab settles gently instead of bouncing after release.
+                        pop.snapTo(.975f)
+                        pop.animateTo(1f, tween(145, easing = ReferenceEase))
+                    } else pop.snapTo(1f)
+                }
+                Box(Modifier.size(navItemSize).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.pressScale(interaction, TouchFeedback.COMPACT_SCALE).clip(CircleShape).background(if(active) Color.Black.copy(alpha=if(dark) .12f else .085f) else Color.Transparent)
+                    .semantics { contentDescription=if(id==0 && count>0) "$label ($count)" else label; selected=active; role=Role.Tab }
+                    .clickable(interactionSource = interaction, indication = null) { if(id==4) Store.openSettings() else { if(id==0) Store.selectedListId=null; Store.tab=id } },contentAlignment=Alignment.Center) {
+                    Icon(icon,null,tint=Color.Black,modifier=Modifier.size(19.dp))
+                    // A dot replaces the cramped circular count badge; stays inside the tab's bounds.
+                    if(id==0 && count>0) Box(Modifier.align(Alignment.TopEnd).padding(top=9.dp,end=9.dp).size(7.dp).background(O2Colors.Accent,CircleShape))
                 }
             }
         }

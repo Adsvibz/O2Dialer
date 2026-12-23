@@ -1,18 +1,7 @@
-O2Dialer v7.0 (package com.o2dialer.app)
+O2Dialer v6.0 (package com.o2dialer.app)
 Push this project to your GitHub repo root (keep .github/workflows/build.yml), run Actions, download the O2Dialer-APK artifact.
 To rename the visible app name again: edit APP_NAME in Theme.kt and android:label in AndroidManifest.xml.
 License server (optional): see server/README.md. Add the LICENSE_URL secret in GitHub to turn licensing on; without it the app works exactly as before.
-
-v7.0 — repair brief
-- Navigation is four destinations with a label under each icon: Campaigns, Dial, Results, Settings.
-- History became a tab inside Results and reuses the same contact row; clearing the log moved to Settings → Data behind a confirmation.
-- Settings is four groups (Calls, Appearance, Data, About) with quiet dividers; a number field replaces the old slider.
-- Three accents only: the app orange, Nordic Slate and Stone Grey.
-- Live dialer: Pause is one full-width 52dp primary button, Skip and Stop are 44dp circles beside it, and the four live figures share one row.
-- Welcome is two pages: a real empty campaign, then real values from the saved settings. Sample contact data is gone.
-- The last running session is saved on the device, so the Dial tab offers to continue the campaign from where it stopped.
-- The membership screen is no longer reachable; About shows a disabled plans row.
-- License server: codes and devices default to 12 hours offline, and existing zero values are migrated once.
 
 v6.0 — “Nocturne” interface redesign
 - New art direction: warm ivory paper and deep forest green in light mode, black-green and mint in dark, with brass used only as an accent.

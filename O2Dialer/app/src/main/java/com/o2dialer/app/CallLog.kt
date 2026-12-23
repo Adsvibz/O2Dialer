@@ -24,18 +24,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.o2dialer.app.ui.components.O2Icons
-import com.o2dialer.app.ui.theme.Radius
-import com.o2dialer.app.ui.theme.Size
-import com.o2dialer.app.ui.theme.Space
-import com.o2dialer.app.ui.theme.Stroke
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
 // ============================================================ call log
-/** One digit style for the whole log: Latin digits, like the rest of the app. */
-private fun logDigits(s: String): String = latinDigits(s)
+/** One digit style for the whole log: Arabic digits when the app is Arabic. */
+private fun logDigits(s: String): String {
+    if (Store.cfg.lang != 1) return s
+    val out = StringBuilder(s.length)
+    for (c in s) out.append(if (c in '0'..'9') '\u0660' + (c - '0') else c)
+    return out.toString()
+}
 
 private fun dayStart(ms: Long): Long {
     val c = Calendar.getInstance()
@@ -75,10 +76,10 @@ private fun LogAction(icon: ImageVector, desc: String, onClick: () -> Unit) {
         Modifier.size(44.dp)
             .shadow(4.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.12f))
             .clip(CircleShape).background(cs.surface)
-            .border(Stroke.hairline, cs.outline.copy(alpha = 0.36f), CircleShape)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+            .border(1.dp, cs.outline.copy(alpha = 0.36f), CircleShape)
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
-    ) { Icon(icon, desc, Modifier.size(Size.iconM), tint = subtleAccentIconColor()) }
+    ) { Icon(icon, desc, Modifier.size(18.dp), tint = subtleAccentIconColor()) }
 }
 
 @Composable
@@ -88,20 +89,20 @@ private fun LogRow(l: LogItem, isFirst: Boolean, isLast: Boolean) {
     Column(
         Modifier.fillMaxWidth()
             .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(Radius.card))
+            .clip(RoundedCornerShape(Rd.m))
             .background(cs.surface)
-            .border(Stroke.hairline, cs.outlineVariant, RoundedCornerShape(Radius.card))
+            .border(1.dp, cs.outlineVariant, RoundedCornerShape(Rd.m))
     ) {
         Row(
-            Modifier.padding(start = Space.s16, end = Space.s16, top = 12.dp, bottom = 12.dp),
+            Modifier.padding(start = Sp.l, end = Sp.l, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 Modifier.size(38.dp).clip(CircleShape).background(color.copy(alpha = 0.10f))
-                    .border(Stroke.hairline, color.copy(alpha = 0.15f), CircleShape),
+                    .border(1.dp, color.copy(alpha = 0.15f), CircleShape),
                 Alignment.Center
-            ) { Icon(logIcon(l.status), null, tint = readable(color), modifier = Modifier.size(Size.iconM)) }
-            Spacer(Modifier.width(Space.s12))
+            ) { Icon(logIcon(l.status), null, tint = readable(color), modifier = Modifier.size(18.dp)) }
+            Spacer(Modifier.width(Sp.m))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     logDigits(l.name.ifBlank { l.number }), style = MaterialTheme.typography.titleSmall,
@@ -122,7 +123,7 @@ private fun LogRow(l: LogItem, isFirst: Boolean, isLast: Boolean) {
                     )
                 }
             }
-            Spacer(Modifier.width(Space.s8))
+            Spacer(Modifier.width(Sp.s))
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 NumText(clock(l.time), style = MaterialTheme.typography.labelMedium, color = cs.onSurface)
                 Text(
@@ -134,111 +135,18 @@ private fun LogRow(l: LogItem, isFirst: Boolean, isLast: Boolean) {
     }
 }
 
-/** The results header controls that drive the log list. */
-internal class LogViewState(searchOpen: Boolean = false) {
-    var searchOpen by mutableStateOf(searchOpen)
-    var confirmClear by mutableStateOf(false)
-}
-
-/** The log list itself: one scroll owner, used by the results screen and by the legacy screen. */
 @Composable
-internal fun CallLogBody(
-    contentPadding: PaddingValues,
-    state: LogViewState,
-    segment: (@Composable () -> Unit)? = null
-) {
+fun LogScreen() {
     val ctx = LocalContext.current
     var f by rememberSaveable { mutableIntStateOf(-1) }
     var query by rememberSaveable { mutableStateOf("") }
+    var confirm by remember { mutableStateOf(false) }
     val shown = Store.log.filter {
         (f == -1 || it.status == f) && (query.isBlank() ||
             it.name.contains(query, true) || it.number.contains(query) || it.listName.contains(query, true))
     }
     val groups = remember(shown, Store.cfg.lang) { shown.groupBy { dayLabel(it.time) } }
 
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = contentPadding
-    ) {
-        if (segment != null) item { segment() }
-        item {
-            V7HistoryHeader(
-                total = Store.log.size,
-                answered = Store.log.count { St.isConfirmedAnswered(it.status) },
-                missed = Store.log.count { it.status == St.NO_ANSWER || it.status == St.FAILED }
-            )
-        }
-        item { Spacer(Modifier.height(Space.s12)) }
-        if (state.searchOpen) {
-            item { com.o2dialer.app.ui.components.O2InputField(query, { query = it }, L(R.string.ui_search_history)) }
-            item { Spacer(Modifier.height(Space.s12)) }
-        }
-        item {
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(Space.s8)
-            ) {
-                listOf(
-                    -1 to L(R.string.ui_all_40d8dc7f), St.ANSWERED to L(R.string.ui_answered_8dc2cade),
-                    St.NO_ANSWER to L(R.string.ui_no_answer_7717c774), St.FAILED to L(R.string.ui_failed_5eae74b5),
-                    St.DONE to L(R.string.ui_unverified_23ef196a)
-                ).forEach { (k, n) -> FilterPill(n, f == k) { f = k } }
-            }
-        }
-        if (shown.isEmpty()) {
-            item {
-                // calm empty state: one soft tile, no rings
-                com.o2dialer.app.EmptyStateCard(
-                    O2Icons.Clock, L(R.string.ui_no_calls_logged_7ac9e8a0),
-                    L(R.string.ui_every_call_will_be_listed_here_7b214196),
-                    Modifier.fillParentMaxHeight(0.62f)
-                )
-            }
-        } else {
-            groups.forEach { (day, items) ->
-                item(key = "day-$day") {
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = Space.s16, bottom = Space.s8),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        SectionLabel(day)
-                        Spacer(Modifier.width(Space.s8))
-                        Box(
-                            Modifier.weight(1f).height(1.dp)
-                                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
-                        )
-                        Spacer(Modifier.width(Space.s8))
-                        Text(
-                            logDigits("${items.size}"), style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                itemsIndexed(items, key = { i, _ -> "$day-$i" }) { i, l ->
-                    LogRow(l, isFirst = i == 0, isLast = i == items.lastIndex)
-                }
-            }
-        }
-        item {
-            Spacer(Modifier.height(Space.s12))
-            BButton(
-                L(R.string.ui_share_log_92b24a45),
-                { if (shown.isNotEmpty()) shareText(ctx, Store.logReport(shown)) },
-                Modifier.fillMaxWidth(), kind = BtnKind.Outline, compact = true, icon = O2Icons.Share
-            )
-        }
-    }
-    if (state.confirmClear) ConfirmDialog(L(R.string.ui_clear_the_whole_call_log_db3c2744), { state.confirmClear = false }) {
-        Store.clearLog(); state.confirmClear = false; Store.notify(Tk.INFO, L(R.string.ui_call_log_cleared_1fd03b72))
-    }
-}
-
-/** Kept for the tab that used to show the log; the results screen now hosts the list. */
-@Composable
-fun LogScreen() {
-    val ctx = LocalContext.current
-    val shown = Store.log
-    val logState = remember { LogViewState(searchOpen = true) }
     Scaffold(
         topBar = {
             BlendBar(
@@ -249,6 +157,9 @@ fun LogScreen() {
                     LogAction(O2Icons.Share, L(R.string.ui_share_log_92b24a45)) {
                         if (shown.isNotEmpty()) shareText(ctx, Store.logReport(shown))
                     }
+                    LogAction(O2Icons.Trash, L(R.string.ui_clear_log_84f5bc4d)) {
+                        if (Store.log.isNotEmpty()) confirm = true
+                    }
                     LogAction(O2Icons.Globe, L(R.string.ui_change_language_1c32e0d1)) {
                         LanguageTransition.toggle()
                     }
@@ -257,14 +168,71 @@ fun LogScreen() {
         },
         containerColor = Color.Transparent
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad)) {
-            CallLogBody(
-                PaddingValues(
-                    start = Space.s20, end = Space.s20,
-                    top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom
-                ),
-                state = logState
+        LazyColumn(
+            Modifier.fillMaxSize().padding(pad),
+            contentPadding = PaddingValues(
+                start = Sp.xl, end = Sp.xl, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom
             )
+        ) {
+            item {
+                V7HistoryHeader(
+                    total = Store.log.size,
+                    answered = Store.log.count { St.isConfirmedAnswered(it.status) },
+                    missed = Store.log.count { it.status == St.NO_ANSWER || it.status == St.FAILED }
+                )
+            }
+            item { Spacer(Modifier.height(Sp.m)) }
+            item { com.o2dialer.app.ui.components.O2InputField(query, { query = it }, L(R.string.ui_search_history)) }
+            item { Spacer(Modifier.height(Sp.m)) }
+            item {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(Sp.s)
+                ) {
+                    listOf(
+                        -1 to L(R.string.ui_all_40d8dc7f), St.ANSWERED to L(R.string.ui_answered_8dc2cade),
+                        St.NO_ANSWER to L(R.string.ui_no_answer_7717c774), St.FAILED to L(R.string.ui_failed_5eae74b5),
+                        St.DONE to L(R.string.ui_unverified_23ef196a)
+                    ).forEach { (k, n) -> FilterPill(n, f == k) { f = k } }
+                }
+            }
+            if (shown.isEmpty()) {
+                item {
+                    // calm empty state: one soft tile, no rings
+                    com.o2dialer.app.EmptyStateCard(
+                        O2Icons.Clock, L(R.string.ui_no_calls_logged_7ac9e8a0),
+                        L(R.string.ui_every_call_will_be_listed_here_7b214196),
+                        Modifier.fillParentMaxHeight(0.62f)
+                    )
+                }
+            } else {
+                groups.forEach { (day, items) ->
+                    item(key = "day-$day") {
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = Sp.l, bottom = Sp.s),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            SectionLabel(day)
+                            Spacer(Modifier.width(Sp.s))
+                            Box(
+                                Modifier.weight(1f).height(1.dp)
+                                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                            )
+                            Spacer(Modifier.width(Sp.s))
+                            Text(
+                                logDigits("${items.size}"), style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    itemsIndexed(items, key = { i, _ -> "$day-$i" }) { i, l ->
+                        LogRow(l, isFirst = i == 0, isLast = i == items.lastIndex)
+                    }
+                }
+            }
         }
+    }
+    if (confirm) ConfirmDialog(L(R.string.ui_clear_the_whole_call_log_db3c2744), { confirm = false }) {
+        Store.clearLog(); confirm = false; Store.notify(Tk.INFO, L(R.string.ui_call_log_cleared_1fd03b72))
     }
 }

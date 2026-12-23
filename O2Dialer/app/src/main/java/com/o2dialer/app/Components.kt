@@ -47,9 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.o2dialer.app.ui.theme.Radius
-import com.o2dialer.app.ui.theme.Space
-import com.o2dialer.app.ui.theme.Stroke
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -132,7 +129,7 @@ fun ContactsDialog(onDismiss: () -> Unit, onAdd: (List<Pair<String, String>>) ->
         } else if (all.isEmpty()) {
             Text(L(R.string.ui_no_contacts_found_f9e393b9), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Sp.s)) {
                 TextButton(onClick = { sel.clear(); sel.addAll(shown.map { it.second }) }) {
                     Text(L(R.string.ui_select_all_e5bcdab4), style = MaterialTheme.typography.labelLarge)
                 }
@@ -143,13 +140,13 @@ fun ContactsDialog(onDismiss: () -> Unit, onAdd: (List<Pair<String, String>>) ->
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
                 items(shown, key = { it.second }) { (n, num) ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.input))
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(Rd.s))
                             .clickable { if (num in sel) sel.remove(num) else sel.add(num) }
                             .heightIn(min = 52.dp).padding(horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(checked = num in sel, onCheckedChange = null)
-                        Spacer(Modifier.width(Space.s8))
+                        Spacer(Modifier.width(Sp.s))
                         Column {
                             Text(n.ifBlank { num }, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             NumText(num, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -181,18 +178,18 @@ fun PermissionBanner(act: MainActivity) {
 @Composable
 fun StageTile(s: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = Stg.color(s)
-    val shape = RoundedCornerShape(Radius.card)
+    val shape = RoundedCornerShape(Rd.m)
     Row(
         modifier.clip(shape)
             .background(if (selected) c.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surface)
-            .border(if (selected) Stroke.selected else Stroke.hairline, c.copy(alpha = if (selected) 0.75f else 0.14f), shape)
-            .clickable { onClick() }.heightIn(min = 60.dp).padding(horizontal = Space.s12),
+            .border(if (selected) 1.5.dp else 1.dp, c.copy(alpha = if (selected) 0.75f else 0.14f), shape)
+            .clickable { onClick() }.heightIn(min = 60.dp).padding(horizontal = Sp.m),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(26.dp).clip(CircleShape).background(c.copy(alpha = if (selected) 0.20f else 0.10f)), Alignment.Center) {
             Icon(stageIcon(s), null, tint = readable(c), modifier = Modifier.size(15.dp))
         }
-        Spacer(Modifier.width(Space.s8))
+        Spacer(Modifier.width(Sp.s))
         Text(
             Stg.label(s), color = if (selected) readable(c) else MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp), maxLines = 2
@@ -245,14 +242,14 @@ fun SettingsSection(
         contentColor = cs.onSurface,
         tonalElevation = 0.dp,
         shadowElevation = if (expanded) 2.dp else 0.dp,
-        border = BorderStroke(Stroke.hairline, if (expanded) cs.outline.copy(alpha = .42f) else cs.outlineVariant)
+        border = BorderStroke(1.dp, if (expanded) cs.outline.copy(alpha = .42f) else cs.outlineVariant)
     ) {
         Column {
             Row(
                 Modifier.fillMaxWidth()
                     .clip(shape)
                     .semantics { stateDescription = if (expanded) T("Expanded", "مفتوح") else T("Collapsed", "مغلق") }
-                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
+                    .clickable(role = Role.Button, onClick = onToggle)
                     .heightIn(min = 64.dp)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -333,7 +330,7 @@ fun SwitchRow(title: String, sub: String?, checked: Boolean, onChange: (Boolean)
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
         }
-        Spacer(Modifier.width(Space.s12))
+        Spacer(Modifier.width(Sp.m))
         Switch(
             checked = checked, onCheckedChange = onChange,
             colors = SwitchDefaults.colors(

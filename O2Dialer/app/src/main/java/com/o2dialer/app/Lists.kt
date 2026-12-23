@@ -30,8 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.o2dialer.app.ui.theme.Radius
-import com.o2dialer.app.ui.theme.Space
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -105,7 +103,7 @@ fun ListDetail(listId: String, act: MainActivity) {
                             }
                         } ?: error("Cannot open file")
                         require(!text.contains('\u0000')) { "Not a text file" }
-                        parseLines(text, Store.defaultCc())
+                        parseLines(text)
                     }
                     if (!License.canImport) License.denyImport()
                     else if (parsed.isEmpty()) Store.notify(Tk.ERROR, L(R.string.ui_no_valid_numbers_found_in_the_file_0f3c8e51))
@@ -138,7 +136,7 @@ fun ListDetail(listId: String, act: MainActivity) {
             dlg = ""; importing = true
             scope.launch {
                 try {
-                    val parsed = withContext(Dispatchers.Default) { parseLines(t, Store.defaultCc()) }
+                    val parsed = withContext(Dispatchers.Default) { parseLines(t) }
                     if (License.canImport) reportAdded(Store.addEntries(listId, parsed)) else License.denyImport()
                 } finally { importing = false }
             }
@@ -161,19 +159,19 @@ fun EntryRow(
     val answered = St.isAnswered(e.status)
     var askDelete by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(
-        topStart = if (isFirst) Radius.card else 0.dp, topEnd = if (isFirst) Radius.card else 0.dp,
-        bottomStart = if (isLast) Radius.card else 0.dp, bottomEnd = if (isLast) Radius.card else 0.dp
+        topStart = if (isFirst) Rd.l else 0.dp, topEnd = if (isFirst) Rd.l else 0.dp,
+        bottomStart = if (isLast) Rd.l else 0.dp, bottomEnd = if (isLast) Rd.l else 0.dp
     )
     Column(Modifier.fillMaxWidth().clip(shape).background(cs.surface).clickable(onClick = onEdit)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = Space.s16, end = Space.s4, top = 13.dp, bottom = 13.dp),
+            Modifier.fillMaxWidth().padding(start = Sp.l, end = Sp.xs, top = 13.dp, bottom = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Avatar(
                 e.name.ifBlank { e.number },
                 if (e.stage != Stg.NONE) Stg.color(e.stage) else cs.primary, size = 40.dp
             )
-            Spacer(Modifier.width(Space.s12))
+            Spacer(Modifier.width(Sp.m))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     e.name.ifBlank { e.number },
@@ -205,7 +203,7 @@ fun EntryRow(
             }
             if (e.stage != Stg.NONE) {
                 WhatsAppButton(e.number, 32.dp)
-                Spacer(Modifier.width(Space.s4))
+                Spacer(Modifier.width(Sp.xs))
             }
             IconButton(onClick = { askDelete = true }, modifier = Modifier.size(40.dp)) {
                 Icon(

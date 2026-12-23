@@ -40,6 +40,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -127,7 +128,7 @@ private fun SetupInlineFact(
                     lineHeight = 18.sp,
                     fontWeight = FontWeight.SemiBold
                 ),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = Color(0xFF17191D),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -139,7 +140,7 @@ private fun SetupInlineFact(
                 lineHeight = 11.sp,
                 fontWeight = FontWeight.Medium
             ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Color(0xFF858B94),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -149,7 +150,6 @@ private fun SetupInlineFact(
 @Composable
 private fun RunSetupPanel() {
     val settings = Store.cfg
-    val cs = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val delay = if (settings.randomDelay) {
         "${settings.delaySec}–${maxOf(settings.delaySec, settings.delayMaxSec)}s"
@@ -162,12 +162,12 @@ private fun RunSetupPanel() {
             .heightIn(min = 52.dp)
             .pressScale(interaction)
             .clip(RoundedCornerShape(14.dp))
-            .background(cs.surface)
-            .border(com.o2dialer.app.ui.theme.Stroke.hairline, cs.outlineVariant, RoundedCornerShape(14.dp))
+            .background(Color.White)
+            .border(1.dp, Color(0xFFE9EBEF), RoundedCornerShape(14.dp))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                role = androidx.compose.ui.semantics.Role.Button,
+                role = Role.Button,
                 onClick = { Store.openSettings() }
             )
             .padding(horizontal = 8.dp, vertical = 7.dp),
@@ -242,7 +242,7 @@ private fun UpNext(list: CallList, remaining: Int) {
                         Modifier.fillMaxWidth()
                             .clip(rowShape)
                             .background(
-                                if (first) O2Colors.Accent.copy(alpha = .06f)
+                                if (first) cs.primary.copy(alpha = .055f)
                                 else Color.Transparent
                             )
                             .padding(start = 10.dp, end = 5.dp, top = 11.dp, bottom = 11.dp),
@@ -307,7 +307,7 @@ private fun UpNext(list: CallList, remaining: Int) {
                                 O2Icons.Close,
                                 contentDescription = L(R.string.ui_remove_from_the_queue_6ec0b8d7),
                                 tint = cs.onSurfaceVariant.copy(alpha = .67f),
-                                modifier = Modifier.size(Size.iconS)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
@@ -336,21 +336,15 @@ private fun ReadyHero(selected: CallList?, p: Prog?, act: MainActivity) {
         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(L(R.string.ui_ready_to_call_61a4b92c), fontSize = 12.sp, color = cs.onSurfaceVariant)
             Text(selected?.name ?: L(R.string.ref_no_campaign_selected), Modifier.padding(top = 4.dp), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (p == null) L(R.string.ref_pick_campaign_hint) else if(p.total == 0) L(R.string.ref_empty_campaign_hint) else L(R.string.ref_ready_remaining, p.remaining, p.total) + " · " + (if(selected?.simSlot == -1) L(R.string.ui_default_sim_bf6ca60e) else L(R.string.ui_sim_bcecb5b1, ((selected?.simSlot ?: 0) + 1).toString())),
+            Text(if (p == null) L(R.string.ref_pick_campaign_hint) else if(p.total == 0) L(R.string.ref_empty_campaign_hint) else L(R.string.ref_ready_remaining, p.remaining, p.total) + " · " + (if(selected?.simSlot == -1) L(R.string.ui_default_sim_bf6ca60e) else "SIM " + ((selected?.simSlot ?: 0) + 1)),
                 Modifier.padding(top = 4.dp, bottom = 16.dp), fontSize = 12.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
-            // A stopped campaign keeps its place on disk: offer to carry on from there.
-            val saved = Store.savedSession?.takeIf { it.listId == selected?.id }
-            if (saved != null && p != null && !Store.campActive()) {
-                Text(T("Continue from where you stopped", "كمّل من حيث وقفت") + " · " + p.remaining,
-                    Modifier.padding(bottom = 16.dp), fontSize = 12.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
-            }
             val startTouch = remember { MutableInteractionSource() }
             if (selected != null && p != null) Button({
                 if (p.total == 0) { Store.selectedListId = selected.id; Store.tab = 0 }
                 else act.startCampaign(selected.id, p.called > 0 && p.remaining == 0)
             }, Modifier.heightIn(min = 46.dp).pressScale(startTouch), shape = CircleShape,
-                interactionSource = startTouch, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White), contentPadding = PaddingValues(horizontal = 24.dp)) {
-                Icon(if(p.total == 0) O2Icons.PersonAdd else O2Icons.Phone, null, Modifier.size(Size.iconS))
+                interactionSource = startTouch, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White), contentPadding = PaddingValues(horizontal = 24.dp)) {
+                Icon(if(p.total == 0) O2Icons.PersonAdd else O2Icons.Phone, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(L(if(p.total == 0) R.string.ref_add_contacts else if(p.remaining == 0) R.string.ui_restart_campaign_062996bf else if(p.called > 0) R.string.ui_resume_1c6804ad else R.string.ui_start_campaign_28d1c94b), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
@@ -358,67 +352,153 @@ private fun ReadyHero(selected: CallList?, p: Prog?, act: MainActivity) {
     }
 }
 
-// ====================================================================== stopped
-/** One card closes a stopped campaign and offers the way on. */
 @Composable
-private fun StoppedSummaryCard(list: CallList, p: Prog, onContinue: () -> Unit, onViewResults: () -> Unit) {
+private fun CampaignPicker(selected: String?, onSelect: (String) -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Column(
-        Modifier.fillMaxWidth().o2Surface().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        O2StatusBadge(L(R.string.ui_session_summary_079d759d), O2Colors.Accent)
-        Text(
-            L(R.string.ui_contacts_processed_1073aee5, p.called),
-            fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = cs.onSurface, maxLines = 2
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
-            SummaryStat(L(R.string.ui_called_c764210c), p.called, Modifier.weight(1f))
-            SummaryStat(L(R.string.ref_answered), p.answered, Modifier.weight(1f))
-            SummaryStat(L(R.string.ui_unverified_23ef196a), p.unverified, Modifier.weight(1f))
-            SummaryStat(L(R.string.ui_no_answer_b66d7832) + " / " + L(R.string.ui_failed_5eae74b5), p.noAnswer + p.failed, Modifier.weight(1f))
-        }
-        val touch = remember { MutableInteractionSource() }
-        Button(
-            onClick = onContinue,
-            modifier = Modifier.fillMaxWidth().height(52.dp).pressScale(touch),
-            shape = CircleShape,
-            interactionSource = touch,
-            colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White),
-            contentPadding = PaddingValues(horizontal = 24.dp)
-        ) {
-            Icon(O2Icons.Play, null, Modifier.size(Size.iconS))
-            Spacer(Modifier.width(8.dp))
-            Text(
-                L(if (p.remaining > 0) R.string.ui_resume_1c6804ad else R.string.ui_restart_campaign_062996bf),
-                fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-            )
-        }
-        TextButton(
-            onClick = onViewResults,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        ) {
-            Text(
-                L(R.string.ui_view_campaign_results_4e1585fe),
-                color = O2Colors.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-            )
-        }
-    }
-}
+    val campaigns = Store.lists
 
-@Composable
-private fun SummaryStat(label: String, value: Int, modifier: Modifier = Modifier) {
-    val cs = MaterialTheme.colorScheme
+    // The sheet owns the heading. One clean surface and a single set of selection rows.
     Column(
-        modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        Modifier.fillMaxWidth().padding(bottom = Sp.s),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("$value", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = cs.onSurface, maxLines = 1)
-        Text(
-            label, fontSize = 10.5.sp, color = cs.onSurfaceVariant,
-            maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
-        )
+        if (campaigns.isEmpty()) {
+            Column(
+                Modifier.fillMaxWidth().padding(vertical = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    O2Icons.FolderOpen,
+                    contentDescription = null,
+                    modifier = Modifier.size(26.dp),
+                    tint = subtleAccentIconColor()
+                )
+                Text(
+                    T("No campaigns yet", "لا توجد حملات بعد"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant
+                )
+            }
+        }
+
+        campaigns.forEach { campaign ->
+            key(campaign.id) {
+                val progress = Store.prog(campaign)
+                val isSelected = campaign.id == selected
+                val interaction = remember { MutableInteractionSource() }
+                val shape = RoundedCornerShape(18.dp)
+                val rowColor by androidx.compose.animation.animateColorAsState(
+                    targetValue = if (isSelected) cs.primary.copy(alpha = .065f)
+                                  else cs.surfaceVariant.copy(alpha = .28f),
+                    animationSpec = tween(if (LocalReducedMotion.current) 0 else 180),
+                    label = "campaignPickerSurface"
+                )
+                val outlineColor by androidx.compose.animation.animateColorAsState(
+                    targetValue = if (isSelected) cs.primary.copy(alpha = .42f)
+                                  else cs.outlineVariant,
+                    animationSpec = tween(if (LocalReducedMotion.current) 0 else 180),
+                    label = "campaignPickerBorder"
+                )
+
+                Column(
+                    Modifier.fillMaxWidth()
+                        .pressScale(interaction, TouchFeedback.BUTTON_SCALE)
+                        .clip(shape)
+                        .background(rowColor)
+                        .border(1.dp, outlineColor, shape)
+                        .selectable(
+                            selected = isSelected,
+                            interactionSource = interaction,
+                            indication = null,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(campaign.id) }
+                        )
+                        .padding(horizontal = 15.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            Modifier.size(42.dp)
+                                .clip(RoundedCornerShape(13.dp))
+                                .background(
+                                    if (isSelected) Brand.copy(alpha = .10f)
+                                    else Brand.copy(alpha = .06f)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                O2Icons.FolderOpen,
+                                contentDescription = null,
+                                modifier = Modifier.size(19.dp),
+                                tint = subtleAccentIconColor()
+                            )
+                        }
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                campaign.name,
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                color = cs.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                L(R.string.ui_contacts_left_6c292586, progress.total, progress.remaining),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = cs.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            if (isSelected) {
+                                Box(
+                                    Modifier.size(23.dp).clip(CircleShape)
+                                        .background(cs.primary),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        O2Icons.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = cs.onPrimary
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    "${progress.pct}%",
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = cs.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                    LinearProgressIndicator(
+                        progress = progress.pct / 100f,
+                        modifier = Modifier.fillMaxWidth().height(3.dp)
+                            .clip(CircleShape),
+                        color = if (isSelected) cs.primary
+                                else cs.onSurfaceVariant.copy(alpha = .43f),
+                        trackColor = cs.onSurface.copy(alpha = .055f)
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -445,21 +525,20 @@ fun LiveScreen(act: MainActivity) {
     ) { pad ->
         Column(
             Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(start = Space.s20, end = Space.s20, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
-            verticalArrangement = Arrangement.spacedBy(Space.s12)
+                .padding(start = Sp.xl, end = Sp.xl, top = ScreenFrame.contentTop, bottom = ScreenFrame.contentBottom),
+            verticalArrangement = Arrangement.spacedBy(Sp.m)
         ) {
             AdminMessageBanner()
             if (showHero && heroList != null) {
-                val heroProg = Store.prog(heroList)
-                if (c.status == CS.FINISHED) StoppedSummaryCard(
-                    heroList, heroProg,
-                    onContinue = { act.startCampaign(heroList.id, restart = heroProg.remaining == 0) },
-                    onViewResults = { Store.resultsListId = heroList.id; Store.tab = 2 }
-                ) else V7LiveHero(c, heroList, heroProg, now) { if(active) CallControls(c.status == CS.PAUSED) }
+                V7LiveHero(c, heroList, Store.prog(heroList), now) { if(active) CallControls(c.status == CS.PAUSED) }
+                if(c.status == CS.FINISHED) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BButton(L(R.string.ui_view_campaign_results_4e1585fe), { Store.resultsListId = c.listId; Store.tab = 2 }, Modifier.weight(1f), kind = BtnKind.Tonal, compact = true)
+                    BButton(L(R.string.ui_choose_a_campaign_18062c29), { picking = true }, Modifier.weight(1f), compact = true)
+                }
             } else ReadyHero(selected, selected?.let { Store.prog(it) }, act)
             selected?.let { list ->
                 val progress = Store.prog(list)
-                if (!(c.status == CS.FINISHED && showHero)) O2MetricGrid(listOf(
+                O2MetricGrid(listOf(
                     { m -> O2StatWidget(L(R.string.ui_called_c764210c), progress.called.toString(), modifier=m, hero=true, progress=progress.pct/100f) },
                     { m -> O2StatWidget(L(R.string.ui_remaining_8cbe3646), progress.remaining.toString(), L(R.string.ref_total_contacts, progress.total), m) },
                     { m -> O2StatWidget(L(R.string.ref_answered), progress.answered.toString(), L(R.string.ref_connected_calls), m) },
@@ -470,15 +549,12 @@ fun LiveScreen(act: MainActivity) {
             RunSetupPanel()
         }
     }
-    if (picking) CampaignPickerPopup(
-        Store.lists, selected?.id ?: "",
-        onDismiss = { picking = false },
-        onPick = { id ->
+    if(picking) BSheet(L(R.string.ui_choose_a_campaign_eb7e0334), { picking = false }) {
+        CampaignPicker(selected?.id) { id ->
             if (Store.campActive() && id != Store.camp.listId) Store.notify(Tk.INFO, L(R.string.ref_stop_before_switch))
-            else { Store.runListId = id; picking = false }
-        },
-        alignment = Alignment.TopStart, offsetY = 40.dp
-    )
+            else { Store.runListId = id; if(!Store.campActive()) Store.camp = CampState(); picking = false }
+        }
+    }
     if(operational) BSheet(L(R.string.ref_operational_status), { operational = false }) {
         LicenseBanner(); PermissionBanner(act)
         Text(c.message.ifBlank { sessionLabel(c) }, fontSize = 13.sp)
@@ -489,7 +565,7 @@ fun LiveScreen(act: MainActivity) {
 @Composable
 private fun ReferenceDialerHeader(selected: CallList?, state: CampState, onPicker: () -> Unit, onOperational: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -499,37 +575,52 @@ private fun ReferenceDialerHeader(selected: CallList?, state: CampState, onPicke
                 Text(L(R.string.ui_dialer_bd42b0f9), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 // Place campaign selection alongside the title; ellipsize long names.
                 Row(
-                    Modifier.weight(1f).heightIn(min = 32.dp)
-                        .clickable(onClick = onPicker)
-                        .padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    Modifier.weight(1f).clickable(onClick = onPicker),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         selected?.name ?: L(R.string.ref_select_campaign),
                         Modifier.weight(1f, fill = false),
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = cs.onSurface,
+                        color = cs.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.width(4.dp))
-                    Icon(O2Icons.Chevron, null, Modifier.size(14.dp), tint = O2Colors.Accent)
+                    Icon(O2Icons.Chevron, null, Modifier.size(14.dp), tint = subtleAccentIconColor())
                 }
             }
             // The colored campaign state now sits directly underneath Dialer.
-            Box(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOperational)) {
+            Box(Modifier.clickable(role = Role.Button, onClick = onOperational)) {
                 O2StatusBadge(
                     text = if (state.status == CS.IDLE && selected != null)
                         L(R.string.ui_ready_0c93aede) else sessionLabel(state),
                     color = when {
                         state.error -> cs.error
-                        state.status == CS.PAUSED -> com.o2dialer.app.ui.theme.Role.warning
+                        state.status == CS.PAUSED -> Sem.warning
                         else -> O2Colors.Accent
                     }
                 )
             }
         }
-        SoftIconButton(O2Icons.Globe, L(R.string.ui_change_language_1c32e0d1), { LanguageTransition.toggle() })
+        DialerHeaderAction(O2Icons.Globe, L(R.string.ui_change_language_1c32e0d1)) { LanguageTransition.toggle() }
+    }
+}
+
+/** Bounded, accessible actions that remain distinct from the pale dialer canvas. */
+@Composable
+private fun DialerHeaderAction(icon: ImageVector, description: String, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val shape = CircleShape
+    Box(
+        Modifier.size(44.dp)
+            .shadow(4.dp, shape, ambientColor = Color.Black.copy(alpha = .05f), spotColor = Color.Black.copy(alpha = .12f))
+            .clip(shape)
+            .background(cs.surface)
+            .border(1.dp, cs.outline.copy(alpha = .36f), shape)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, description, Modifier.size(18.dp), tint = subtleAccentIconColor())
     }
 }

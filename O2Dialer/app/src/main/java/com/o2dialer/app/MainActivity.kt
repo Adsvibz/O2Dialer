@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.haze
-import com.o2dialer.app.ui.theme.Space
 
 class MainActivity : ComponentActivity() {
 
@@ -160,8 +159,6 @@ class MainActivity : ComponentActivity() {
             when (gate) {
                 License.Gate.ALLOWED -> requestCallPermissions {
                     if (!Store.campActive()) {
-                        // Resume only the saved list; a different start drops the old session.
-                        Store.savedSession?.let { if (it.listId != listId) Store.clearSession() }
                         Store.runListId = listId
                         Store.tab = 1
                         runCatching { DialerService.send(this, DialerService.ACT_START, listId, restart) }
@@ -311,7 +308,7 @@ fun Root(act: MainActivity) {
                 exit = fadeOut(tween(if (reducedMotion) 0 else 300)) + slideOutVertically(tween(if (reducedMotion) 0 else 300)) { (20 * density).toInt() }
             ) { AppNavBar(navHazeState) }
             ToastHost(
-                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = Space.s12, start = Space.s16, end = Space.s16)
+                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = Sp.m, start = Sp.l, end = Sp.l)
             )
             Store.stageTarget?.let { (lid, eid) -> StageSheet(lid, eid) }
             if (License.showActivation) ActivationDialog(act)

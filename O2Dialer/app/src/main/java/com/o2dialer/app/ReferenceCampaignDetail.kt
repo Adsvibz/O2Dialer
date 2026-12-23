@@ -35,13 +35,13 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
     Column(Modifier.fillMaxSize()) {
         O2PinnedTopBar {
             IconButton(onClick = { Store.selectedListId = null }, modifier = Modifier.size(40.dp)) {
-                Icon(O2Icons.Back, L(R.string.ui_campaigns_d8df9f8a), modifier = Modifier.size(Size.iconM), tint = cs.onSurface)
+                Icon(O2Icons.Back, L(R.string.ui_campaigns_d8df9f8a), modifier = Modifier.size(18.dp), tint = cs.onSurface)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(list.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(latinDigits(L(R.string.ui_contacts_a01f7e45, p.total)) + " · " +
-                    (if (list.simSlot < 0) L(R.string.ui_default_sim_bf6ca60e) else L(R.string.ui_sim_bcecb5b1, (list.simSlot + 1).toString())) + " · " + status,
+                Text(L(R.string.ui_contacts_a01f7e45, p.total) + " · " +
+                    (if (list.simSlot < 0) L(R.string.ui_default_sim_bf6ca60e) else "SIM ${list.simSlot + 1}") + " · " + status,
                     fontSize = 10.5.sp, color = cs.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -90,7 +90,7 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
                             Text(L(R.string.ui_called_c764210c), Modifier.weight(1f), fontSize = 12.sp)
                             Text("${p.pct}%", Modifier.background(Color.White.copy(alpha = .2f), CircleShape).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        Spacer(Modifier.height(8.dp)); Text(java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(p.called), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(8.dp)); Text(java.text.NumberFormat.getIntegerInstance().format(p.called), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.height(10.dp)); O2Progress(p.pct / 100f, Color.White)
                     }
                 } },
@@ -109,11 +109,11 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
                 buttons.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         pair.forEach { (key, icon, label) ->
-                            Row(Modifier.weight(1f).o2Surface(14.dp)
+                            Row(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(cs.surface.copy(alpha = .6f))
                                 .clickable { onTool(key) }.heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Box(Modifier.size(32.dp).background(Brand.copy(alpha = .075f), CircleShape), contentAlignment = Alignment.Center) {
-                                    Icon(icon, null, Modifier.size(Size.iconS), tint = subtleAccentIconColor())
+                                    Icon(icon, null, Modifier.size(16.dp), tint = subtleAccentIconColor())
                                 }
                                 Text(L(label), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
@@ -125,14 +125,13 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
             Spacer(Modifier.height(14.dp))
         }
         item {
-            val blockShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = if (shown.isEmpty()) 24.dp else 0.dp, bottomEnd = if (shown.isEmpty()) 24.dp else 0.dp)
-            Box(Modifier.fillMaxWidth().clip(blockShape).background(cs.surface).border(Stroke.hairline, cs.outlineVariant, blockShape)) {
+            Surface(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = if (shown.isEmpty()) 24.dp else 0.dp, bottomEnd = if (shown.isEmpty()) 24.dp else 0.dp), color = cs.surface.copy(alpha = .6f)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     O2InputField(query, onQuery, L(R.string.ref_search_contacts))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(-1 to L(R.string.ui_all_40d8dc7f), St.PENDING to L(R.string.ref_pending), St.ANSWERED to L(R.string.ref_answered),
                             St.NO_ANSWER to L(R.string.ref_no_answer), St.FAILED to L(R.string.ref_failed), St.DONE to L(R.string.ref_unverified)).forEach { (value, label) ->
-                            Box((if (filter == value) Modifier.clip(CircleShape).background(O2Colors.Accent) else Modifier.o2Inset(Radius.pill))
+                            Box(Modifier.clip(CircleShape).background(if (filter == value) O2Colors.Ink else cs.onSurface.copy(alpha = .04f))
                                 .clickable { filter = value }.heightIn(min = 34.dp).padding(horizontal = 12.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
                                 Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (filter == value) Color.White else cs.onSurfaceVariant)
                             }
@@ -144,8 +143,7 @@ fun ReferenceCampaignDetail(list: CallList, act: MainActivity, importing: Boolea
             }
         }
         itemsIndexed(shown, key = { _, entry -> entry.id }) { index, entry ->
-            val rowShape = RoundedCornerShape(bottomStart = if (index == shown.lastIndex) 24.dp else 0.dp, bottomEnd = if (index == shown.lastIndex) 24.dp else 0.dp)
-            Box(Modifier.fillMaxWidth().clip(rowShape).background(cs.surface).border(Stroke.hairline, cs.outlineVariant, rowShape)) {
+            Surface(shape = RoundedCornerShape(bottomStart = if (index == shown.lastIndex) 24.dp else 0.dp, bottomEnd = if (index == shown.lastIndex) 24.dp else 0.dp), color = cs.surface.copy(alpha = .6f)) {
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     ReferenceContactRow(entry, list.id) { onEditContact(entry) }
                     if (index < shown.lastIndex) HorizontalDivider(color = cs.onSurface.copy(alpha = .04f))
@@ -171,7 +169,7 @@ private fun ReferenceDetailStat(modifier: Modifier, title: String, value: Int, s
     O2Card(modifier.heightIn(min = minHeight.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Text(title, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp)); Text(java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(value), fontSize = size.sp, fontWeight = FontWeight.ExtraBold, color = color)
+            Spacer(Modifier.height(8.dp)); Text(java.text.NumberFormat.getIntegerInstance().format(value), fontSize = size.sp, fontWeight = FontWeight.ExtraBold, color = color)
             if (hint.isNotEmpty()) Text(hint, Modifier.padding(top = 6.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -180,8 +178,8 @@ private fun ReferenceDetailStat(modifier: Modifier, title: String, value: Int, s
 @Composable
 private fun ReferenceDetailPill(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, enabled: Boolean = true) {
     TextButton(onClick, enabled = enabled, modifier = Modifier.heightIn(min = 44.dp), shape = CircleShape,
-        colors = ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 14.dp)) {
-        Icon(icon, null, Modifier.size(Size.iconS), tint = subtleAccentIconColor()); Spacer(Modifier.width(6.dp)); Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        colors = ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = .6f), contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 14.dp)) {
+        Icon(icon, null, Modifier.size(16.dp), tint = subtleAccentIconColor()); Spacer(Modifier.width(6.dp)); Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 

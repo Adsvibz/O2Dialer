@@ -34,7 +34,7 @@ import com.o2dialer.app.ui.theme.*
             Text(L(if (ReferenceAppearance.deviceFrame) R.string.ref_phone_view else R.string.ref_expanded_view), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Button({ ReferenceAppearance.toggleDeviceFrame() }, shape = CircleShape,
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp), colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White)) {
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp), colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White)) {
             Text(L(if (ReferenceAppearance.deviceFrame) R.string.ref_expand_view else R.string.ref_phone_frame), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
@@ -43,11 +43,11 @@ import com.o2dialer.app.ui.theme.*
 @Composable fun ReferenceInformationCard() {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(Radius.sheet), color = cs.surface.copy(alpha = .6f)) {
+    Surface(shape = RoundedCornerShape(24.dp), color = cs.surface.copy(alpha = .6f)) {
         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("O2Dialer · Version 7.0", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
             Text(L(R.string.ref_product_tagline), fontSize = 11.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
-            Button({ open = true }, shape = CircleShape, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White)) {
+            Button({ open = true }, shape = CircleShape, colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White)) {
                 Icon(O2Icons.FileCode, null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp))
                 Text(L(R.string.ref_handoff_action), fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
             }
@@ -57,9 +57,9 @@ import com.o2dialer.app.ui.theme.*
         Surface(Modifier.padding(16.dp).widthIn(max = 512.dp).fillMaxWidth().fillMaxHeight(.88f), shape = RoundedCornerShape(16.dp), color = cs.surface) {
             Column {
                 Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(O2Icons.FileCode, null, Modifier.size(Size.iconS))
+                    Icon(O2Icons.FileCode, null, Modifier.size(16.dp))
                     Text(L(R.string.ref_handoff_title), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    IconButton({ open = false }, Modifier.size(32.dp)) { Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(Size.iconS)) }
+                    IconButton({ open = false }, Modifier.size(32.dp)) { Icon(O2Icons.Close, L(R.string.ref_close), Modifier.size(16.dp)) }
                 }
                 HorizontalDivider(color = cs.outlineVariant)
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -67,16 +67,16 @@ import com.o2dialer.app.ui.theme.*
                         R.string.ref_handoff_2_title to R.string.ref_handoff_2_body,
                         R.string.ref_handoff_3_title to R.string.ref_handoff_3_body,
                         R.string.ref_handoff_4_title to R.string.ref_handoff_4_body).forEach { (title, body) ->
-                        Column(Modifier.fillMaxWidth().background(cs.surfaceVariant, RoundedCornerShape(Radius.input))
-                            .border(Stroke.hairline, cs.outlineVariant, RoundedCornerShape(Radius.input)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.fillMaxWidth().background(cs.surfaceVariant, RoundedCornerShape(12.dp))
+                            .border(1.dp, cs.outlineVariant, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(L(title), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Text(L(body), fontSize = 12.sp, color = cs.onSurfaceVariant)
                         }
                     }
                 }
                 HorizontalDivider(color = cs.outlineVariant)
-                Button({ open = false }, Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 12.dp), shape = RoundedCornerShape(Radius.input),
-                    colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Accent, contentColor = Color.White)) { Text(L(R.string.ref_done), fontSize = 12.5.sp) }
+                Button({ open = false }, Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 12.dp), shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = O2Colors.Ink, contentColor = Color.White)) { Text(L(R.string.ref_done), fontSize = 12.5.sp) }
             }
         }
     }
